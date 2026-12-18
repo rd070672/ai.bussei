@@ -1,3 +1,4 @@
+import { analyticsScript } from './theme/analytics.mjs'
 import { defineConfig } from 'vitepress'
 const origin = 'https://ai.bussei.jp'
 const description = 'arXivの研究動向と材料の物性を可視化。二元系状態図、非晶質合金、軟磁性材料、結晶の弾性特性を検索し、選んだデータをCSVで取得できます。'
@@ -6,6 +7,7 @@ export default defineConfig({
   title:'AI | Bussei.jp',lang:'ja-JP',description,srcDir:'src',cleanUrls:true,
   sitemap:{hostname:origin},
   head:[
+    ['script', {}, analyticsScript(origin)],
     ['style',{},':root{--cover:url("'+cover+'")}'],
     ['link',{rel:'icon',type:'image/svg+xml',href:'/bussei.svg'}],
     ['meta',{property:'og:type',content:'website'}],
