@@ -8,6 +8,7 @@
 }
 .series-entrance .VPHome .VPHero.VPHomeHero .heading .text {margin:0}
 .series-entrance .VPHero .tagline {line-height:1.6;font-weight:500}
+.series-entrance .VPHome .VPHero.VPHomeHero .tagline {margin-bottom:2lh}
 .explorer {
   --line:var(--vp-c-divider);
   --muted:var(--vp-c-text-2);
