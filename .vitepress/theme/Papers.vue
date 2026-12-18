@@ -92,17 +92,23 @@ function saveTrend(){
  <div class="controls">
   <label style="flex:1 1 225px">論文検索<input type="search" v-model="query" placeholder="タイトル・特徴語・分類・ID" aria-label="タイトル・特徴語・分類・ID"></label>
   <label style="max-width:min(100%,285px)">主分類<select v-model="category"><option value="">全{{categories.length}}分類</option><option v-for="[c,n] in categories" :key="c" :value="c">{{label(c)}}{{names[c]?' / '+c:''}} ({{n}})</option></select></label>
-  <label>初回投稿日<input v-model="start" type="date" :min="first" :max="end||last"></label>
-  <label>終了日<input v-model="end" type="date" :min="start||first" :max="last"></label>
-  <button class="secondary" @click="reset">解除</button>
+  <label>初回投稿日（開始）<input v-model="start" type="date" :min="first" :max="end||last"></label>
+  <label>初回投稿日（終了）<input v-model="end" type="date" :min="start||first" :max="last"></label>
+  <button class="secondary" @click="reset">絞り込みを解除</button>
   <button class="export push" @click="download" :disabled="!selected.length">論文一覧をCSVで保存</button>
+ </div>
+ <div class="row examples">
+  <span>検索例</span>
+  <button v-for="word in ['spin Hall','superconductivity','graphene']" :key="word" type="button" class="link" @click="query=word">{{word}}</button>
+  <span>空白で区切ると、すべての語を含む論文を検索します。</span>
  </div>
  <div class="workspace" ref="panel">
   <section class="chart">
    <div class="row"><h3>研究テーマの分布</h3><strong role="status">{{fmt(selected.length)}} / {{fmt(data.length)}} 件</strong></div>
    <div class="map">
     <canvas ref="canvas" @pointermove="hit($event)" @pointerleave="hint=''" @click="hit($event,true)" role="img" aria-label="論文の類似度マップ。下の一覧からも論文を選べます。"></canvas>
-    <p v-if="!selected.length">該当する論文がありません。条件を変更してください。</p>
+    <p v-if="start && end && start>end" role="alert">終了日には開始日以降の日付を指定してください。</p>
+    <p v-else-if="!selected.length" role="status">該当する論文がありません。検索語を減らすか、投稿日を収録期間（{{first}} 〜 {{last}}）内で広げてください。</p>
    </div>
    <p class="readout">{{hint||'点を選ぶと、タイトルと関連する論文を表示します。'}}</p>
    <div class="legend">
@@ -138,6 +144,8 @@ function saveTrend(){
  <p class="hint">Thank you to arXiv for use of its open access interoperability.　<a href="https://review.bussei.jp/">Review の論文解説へ ↗</a></p>
 </template>
 <style scoped>
+.examples {font-size:14px;color:var(--vp-c-text-2);justify-content:flex-start!important;margin:10px 0;gap:4px 16px!important}
+.examples button {min-height:36px}
 .map{position:relative}
 .map p{position:absolute;top:38%;inset-inline:22px;text-align:center}
 canvas{cursor:crosshair;display:block;width:100%;height:clamp(315px,43vw,575px);background:var(--wash);border-radius:8px}

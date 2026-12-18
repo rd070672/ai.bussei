@@ -1,4 +1,5 @@
 <script setup>
+import ResetButton from './ResetButton.vue'
 import {shallowRef,ref,onMounted} from 'vue'
 import {useData} from 'vitepress'
 import {sources} from './research.mjs'
@@ -6,6 +7,15 @@ const {page}=useData()
 const {name}=defineProps({name:String})
 const data=shallowRef(null),failed=ref(false)
 const source=sources[name]
+const version=ref(0)
+const hasFile=ref(false)
+function restore(){
+ hasFile.value=false
+ version.value++
+}
+function checkFile(event){
+ if(name==='local' && event.target.type==='file')hasFile.value=!!event.target.files?.length
+}
 async function load(){
  failed.value=false
  if(name==='local'){data.value=[];return}
@@ -22,9 +32,12 @@ onMounted(load)
 <template>
  <main class="bussei-frame explorer lab" :class="'lab-'+name">
   <nav class="crumb"><a href="/#catalog">AI</a> / {{page.title}}</nav>
-  <header class="heading"><div><h1>{{page.title}}</h1><p>{{page.description}}</p></div></header>
+  <header class="heading"><div><h1>{{page.title}}</h1><p>{{page.description}}</p></div>
+   <ResetButton v-if="data" @reset="restore"
+     :confirm-reset="hasFile ? '読み込んだCSVを画面から外します。元のファイルは変更されません。初期状態に戻しますか？' : ''" />
+  </header>
   <p v-if="failed" class="empty" role="alert">データを取得できませんでした。<button class="link" @click="load">再試行</button></p>
-  <slot v-else-if="data" :data="data"/>
+  <div v-else-if="data" :key="version" @change="checkFile"><slot :data="data"/></div>
   <p v-else class="empty" role="status">データを読み込んでいます…</p>
   <footer class="references">
    <p v-if="source">出典　<a :href="source[1].startsWith('10.')?'https://doi.org/'+source[1]:'https://info.arxiv.org/help/api/tou.html'">{{source[0]}}</a> · <a :href="source[2]">{{name==='papers'?'CC0 1.0':name==='glass'?'MIT':'CC BY 4.0'}}</a>　収録範囲、加工内容、引用文献は<a href="/about#datasets">データの出典</a>をご覧ください。</p>

@@ -47,7 +47,7 @@ function output(){
     </g>
     <circle :cx="sx(x(picked))" :cy="sy(picked[key])" r="5" fill="currentColor" pointer-events="none"/>
    </Axes>
-   <p v-else class="empty">測定値のある試料を選択してください。</p>
+   <p v-else class="empty">現在の条件では表示できる試料がありません。<button class="link" @click="enabled=series.filter(s=>s.points.length).map(s=>s.name)">測定値のある試料をすべて選択</button></p>
    <p class="hint">線に触れると最も近い測定周波数の値を表示します。線は測定点を順につないでいます。</p>
   </section>
   <aside class="detail">

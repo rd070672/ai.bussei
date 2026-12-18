@@ -34,9 +34,17 @@ async function open(event){
  <button class="export push" @click="save('local',subset(headers),matches.map(subset))" :disabled="!matches.length||!chosen.length">選択した行と列を保存</button></div>
  <p v-if="error" role="alert">{{error}}</p>
  <section v-if="table.length">
+  <div class="row">
+   <span>ファイルを開いたまま、全行・全列を選び直せます。</span>
+   <button class="link" type="button" @click="term='';column=-1;cols=indices.slice()">検索と列選択だけを戻す</button>
+  </div>
   <div class="row"><h3>出力する列</h3><div><button class="link" @click="cols=indices.slice()">全選択</button>　<button class="link" @click="cols=[]">選択解除</button></div></div>
   <div class="checks"><label v-for="i in indices" :key="i"><input type="checkbox" v-model="cols" :value="i">{{i+1}}　{{headers[i]}}</label></div>
-  <p class="readout">{{fmt(matches.length)}} 行 × {{chosen.length}} 列（最初の20行を表示）</p>
+  <p class="readout" role="status">{{fmt(matches.length)}} 行 × {{chosen.length}} 列
+   <template v-if="!chosen.length">　保存する列を選んでください。</template>
+   <template v-else-if="!matches.length">　検索語を短くするか、検索対象を「全列」に変更してください。</template>
+   <template v-else-if="matches.length>20">　先頭20行を表示しています。保存対象は該当する全行です。</template>
+  </p>
   <div class="scrolltable"><table><thead><tr><th v-for="i in chosen" :key="i">{{headers[i]}}</th></tr></thead>
   <tbody><tr v-for="(r,j) in matches.slice(0,20)" :key="j"><td v-for="i in chosen" :key="i">{{r[i]}}</td></tr></tbody></table></div>
  </section>

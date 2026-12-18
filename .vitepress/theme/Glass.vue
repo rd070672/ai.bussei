@@ -34,6 +34,10 @@ function predictionCsv(){
   <button class="export push" v-if="estimate" @click="predictionCsv" :disabled="!predictions.length">推定値をCSVで保存</button>
   <button class="export push" v-else @click="output(points)" :disabled="!points.length">実験結果をCSVで保存</button>
  </div>
+ <p v-if="estimate && !predictions.length" role="status">この条件では推定に必要な近傍の実験点が不足しています。
+  <button class="link" @click="method='meltspin';system='B-Fe-Si';type=''">液体急冷法の B–Fe–Si 系で推定例を見る</button>
+ </p>
+ <p v-else-if="!estimate && !points.length" role="status">この条件に一致する測定例がありません。<button class="link" @click="type=''">すべての生成相を表示</button></p>
  <div class="workspace">
   <section class="chart">
    <div class="row"><h3>{{system}} 系　組成（at.%）</h3><strong>{{estimate?predictions.length+' 格子点':points.length+' 件'}}</strong></div>

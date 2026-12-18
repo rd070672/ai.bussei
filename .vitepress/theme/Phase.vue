@@ -71,7 +71,7 @@ const exportData=()=>save('phase',['assessment','component_A','component_B','typ
    <h3>不変反応</h3>
    <p class="hint">各相の {{diagram.elements[1]}} 濃度（mol%）。同一の反応を複数回検出した場合も原データの記録を残しています。</p>
    <div style="max-height:255px;overflow:auto">
-    <p v-if="!invariants.length">選択範囲の記録はありません。</p>
+    <p v-if="!invariants.length">選択範囲に不変反応の記録がありません。<button v-if="phase" class="link" @click="phase=''">すべての相を表示</button></p>
     <p v-for="(v,i) in invariants" :key="i"><b>{{temp(v.T).toFixed(2)}} {{unit}}</b><br>
      <span v-for="(p,j) in v.points" :key="j">{{p.phase}} ({{(p.x*100).toFixed(2)}})　</span></p>
    </div>

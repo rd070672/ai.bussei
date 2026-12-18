@@ -38,5 +38,5 @@ const output=()=>save('composites',['row','MgO_nm','pressure_MPa','T_C','time_mi
    <p class="small">入力は MgO 粒径、圧力、熱処理温度、時間、雰囲気です。特性の測定値は入力から除きました。新規材料や別の実験装置への適用性は未検証です。</p>
   </aside>
  </div>
- <p v-else>該当する実験がありません。</p>
+ <p v-else>この熱処理条件と粒径の組み合わせに該当する実験がありません。<button class="link" @click="env='';size=''">すべての実験を表示</button></p>
 </template>

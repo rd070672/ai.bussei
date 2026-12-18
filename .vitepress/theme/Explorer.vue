@@ -1,4 +1,5 @@
 <script setup>
+import ResetButton from './ResetButton.vue'
 import { ref, shallowRef, computed, onMounted, nextTick, watch } from 'vue'
 import Scatter from './Scatter.vue'
 import { fields, matches, csv, system, number, neighbors } from './materials.mjs'
@@ -34,6 +35,15 @@ async function load(){
   }catch {failed.value=true}
 }
 onMounted(load)
+const version=ref(0)
+function restore() {
+  reset()
+  selectedId.value='mp-13'
+  sortKey.value='material_id'
+  ascending.value=true
+  page.value=0
+  version.value++
+}
 function reset() {
   term.value=''; crystal.value=''; group.value=''
 }
@@ -68,11 +78,14 @@ function download() {
         <p>第一原理計算（DFT）による1,181件のデータ
           <a href="/about#rights">出典と利用条件</a></p>
       </div>
+      <div class="row">
+      <ResetButton v-if="db" @reset="restore" />
       <button type="button" class="export" :disabled="!results.length" @click="download">
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
           <path d="M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5"/>
         </svg>検索結果をCSVで保存
       </button>
+      </div>
     </header>
     <p v-if="failed" role="alert">データを読み込めませんでした。<button class="link" @click="load">再読み込み</button></p>
     <p v-else-if="!db" role="status">データを読み込んでいます…</p>
@@ -91,7 +104,7 @@ function download() {
           <option v-for="c in groups" :key="c" :value="c">クラスタ {{c}}</option>
         </select>
         <div class="count"><strong role="status">{{results.length.toLocaleString('ja-JP')}} 件</strong>
-          <button type="button" class="link" @click="reset" :disabled="!hidden">条件をクリア</button>
+          <button type="button" class="link" @click="reset" :disabled="!hidden">絞り込みを解除</button>
         </div>
       </div>
 
@@ -107,7 +120,7 @@ function download() {
               <h3 id="graph">物性値の比較</h3>
               <a href="/about#fields">物理量と単位</a>
             </div>
-            <Scatter :rows="filtered" :selected="picked" @choose="row=>select(row,'plot')" />
+            <Scatter :key="version" :rows="filtered" :selected="picked" @choose="row=>select(row,'plot')" />
             <div class="legend">
               <span>クラスタ</span>
               <button v-for="c in groups" :class="'group-'+c" :key="c" @click="group=group===c?'':c"
