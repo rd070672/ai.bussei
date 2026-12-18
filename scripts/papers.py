@@ -49,7 +49,8 @@ def collect():
             corpus.append(title+" "+title+" "+entry.findtext("{*}summary"))
         print("arXiv",start+1000,flush=True)
     if len(records)<4700: raise ValueError("too many duplicates")
-    return list(records.values()),corpus
+    ordered=sorted(zip(records.values(),corpus),key=lambda item:item[0]["date"],reverse=True)
+    return [x[0] for x in ordered],[x[1] for x in ordered]
 
 
 def main():

@@ -3,7 +3,14 @@ name: Deploy VitePress site to Pages
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: '42 2 * * 6'
   workflow_dispatch:
+    inputs:
+      update_papers:
+        description: 'arXiv から再取得して論文マップを学習し直す'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -32,6 +39,22 @@ jobs:
         uses: actions/configure-pages@v6
       - name: Install dependencies
         run: npm ci
+      - name: Set up Python for arXiv
+        if: github.event_name == 'schedule' || inputs.update_papers
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Rebuild paper map from arXiv
+        if: github.event_name == 'schedule' || inputs.update_papers
+        env:
+          OPENBLAS_NUM_THREADS: '2'
+          OMP_NUM_THREADS: '2'
+        run: |
+          python -m pip install -r scripts/requirements.txt
+          python scripts/papers.py
+      - name: Keep a newer published map on normal deploys
+        if: github.event_name != 'schedule' && !inputs.update_papers
+        run: node scripts/latest.mjs
       - run: node --test tests/*.test.mjs
       - run: npm run docs:build
       - name: Record the deployed commit

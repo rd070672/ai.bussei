@@ -12,6 +12,9 @@
     "docs:preview": "vitepress preview",
     "test": "node --test tests/*.test.mjs",
     "data:fetch": "python scripts/collect.py",
+    "predocs:dev": "node .vitepress/digest.mjs",
+    "data:experiments": "python scripts/experiments.py",
+    "data:papers": "python scripts/papers.py",
     "predocs:build": "node .vitepress/digest.mjs"
   },
   "private": true

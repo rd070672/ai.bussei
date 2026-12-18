@@ -149,3 +149,4 @@ dist
 /data/*.tmp
 __pycache__/
 *.pyc
+/.venv/

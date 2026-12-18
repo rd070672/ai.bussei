@@ -1,0 +1,152 @@
+<script setup>
+import {ref,computed,watch,watchEffect,onMounted,onBeforeUnmount} from 'vue'
+import {useData} from 'vitepress'
+import {fmt,save,tally,trend} from './research.mjs'
+const {data}=defineProps({data:Array})
+const {isDark}=useData()
+const category=ref(''),query=ref(''),chosen=ref(data.find(r=>r.category==='cond-mat.mtrl-sci')?.id||''),start=ref(''),end=ref(''),limit=ref(20),canvas=ref(),hint=ref('')
+const all=new Map(data.map(r=>[r.id,r]))
+const categories=tally(data.map(r=>r.category))
+const classes=categories.slice(0,7).map(r=>r[0])
+const names={'cond-mat.mtrl-sci':'材料科学','cond-mat.mes-hall':'メゾスコピック系・量子ホール効果','cond-mat.str-el':'強相関電子系','cond-mat.stat-mech':'統計力学','cond-mat.soft':'ソフトマター','cond-mat.supr-con':'超伝導','cond-mat.quant-gas':'量子気体','cond-mat.dis-nn':'ランダム系・ニューラルネットワーク','cond-mat.other':'その他の物性物理','quant-ph':'量子物理'}
+const palette=['#268e90','#627dd7','#d166a5','#dc762c','#269e61','#9c72d2','#b29437','#929cad']
+const group=s=>classes.indexOf(s)<0?7:classes.indexOf(s)
+const label=s=>names[s]||s
+const first=data.at(-1).date,last=data[0].date
+const selected=computed(()=>{
+ const terms=query.value.trim().toLowerCase().split(/\s+/).filter(Boolean)
+ return data.filter(r=>(!category.value||r.category===category.value)&&(!start.value||r.date>=start.value)&&(!end.value||r.date<=end.value)&&
+ terms.every(t=>[r.title,r.id,...r.tags,...r.words].join(' ').toLowerCase().includes(t)))
+})
+const current=computed(()=>selected.value.find(r=>r.id===chosen.value)||selected.value[0])
+const related=computed(()=>current.value?.related.map(([id,score])=>[all.get(id),score])||[])
+const weeks=computed(()=>trend(data,selected.value))
+const peak=computed(()=>Math.max(1,...weeks.value.map(w=>w[1])))
+const keywords=computed(()=>tally(selected.value.flatMap(r=>r.words)).slice(0,10))
+const distribution=computed(()=>tally(selected.value.map(r=>r.category)))
+const selectedSet=computed(()=>new Set(selected.value))
+watch(selected,()=>{limit.value=20;hint.value=''})
+function reset(){category.value='';query.value='';start.value='';end.value=''}
+function choose(r){
+ if(!selectedSet.value.has(r))reset()
+ chosen.value=r.id
+ hint.value=r.title
+}
+const panel=ref()
+function focusPaper(r){
+ choose(r)
+ panel.value?.scrollIntoView({block:'start',behavior:'instant'})
+}
+const bound=key=>{const a=data.map(r=>r[key]);return [Math.min(...a),Math.max(...a)]}
+const [xmin,xmax]=bound('x'),[ymin,ymax]=bound('y')
+let coordinates=new Map(),observer
+function draw(){
+ const el=canvas.value
+ if(!el)return
+ const w=el.clientWidth,h=el.clientHeight,dpr=Math.min(window.devicePixelRatio||1,3)
+ el.width=w*dpr;el.height=h*dpr
+ const ctx=el.getContext('2d')
+ ctx.scale(dpr,dpr)
+ const s=Math.min((w-24)/(xmax-xmin),(h-24)/(ymax-ymin))
+ const xy=r=>[w/2+(r.x-(xmin+xmax)/2)*s,h/2-(r.y-(ymin+ymax)/2)*s]
+ coordinates=new Map()
+ const mark=(r,size,color)=>{
+  const [x,y]=xy(r);ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,size,0,Math.PI*2);ctx.fill()
+ }
+ const ink=isDark.value?'#ffefe4':'#191f37'
+ for(const r of selected.value){
+  coordinates.set(r,xy(r));mark(r,selected.value.length<400?3.8:Math.max(1.5,w/330),palette[group(r.category)]+'ca')
+ }
+ const active=current.value
+ if(!active)return
+ const connected=related.value.filter(([r])=>coordinates.has(r))
+ ctx.strokeStyle=ink;ctx.lineWidth=1.3;ctx.beginPath()
+ for(const [r] of connected){ctx.moveTo(...xy(active));ctx.lineTo(...xy(r))}
+ ctx.stroke()
+ for(const [r] of connected){mark(r,5,ink);mark(r,3,palette[group(r.category)])}
+ mark(active,8,ink);mark(active,5,'#fff');mark(active,3.5,'#df6200')
+}
+watchEffect(draw,{flush:'post'})
+onMounted(()=>{observer=new ResizeObserver(draw);observer.observe(canvas.value)})
+onBeforeUnmount(()=>observer?.disconnect())
+function hit(event,commit=false){
+ const rect=canvas.value.getBoundingClientRect()
+ let best=commit?400:80,point
+ for(const [r,[x,y]] of coordinates){
+  const d=(x+rect.left-event.clientX)**2+(y+rect.top-event.clientY)**2
+  if(d<best){best=d;point=r}
+ }
+ hint.value=point?.title||''
+ if(commit&&point)choose(point)
+}
+const link=r=>'https://arxiv.org/abs/'+r.id
+function download(){
+ save('papers',['id','submitted_utc','title','primary_category','categories','keywords','tsne_x','tsne_y','similar_ids','cosine_scores','url'],
+ selected.value.map(r=>[r.id,r.date,r.title,r.category,r.tags.join(' '),r.words.join(' '),r.x,r.y,r.related.map(t=>t[0]).join(' '),r.related.map(t=>t[1]).join(' '),link(r)]),'Bussei.jp / TF-IDF, SVD and t-SNE on '+first+' to '+last)
+}
+function saveTrend(){
+ save('papers',['week_start_utc','matched','corpus','share','first_date','last_date','primary_category','query','from','through'],weeks.value.map(w=>[...w,first,last,category.value,query.value,start.value,end.value]),'Bussei.jp / weekly counts')
+}
+</script>
+<template>
+ <div class="controls">
+  <label style="flex:1 1 225px">論文検索<input type="search" v-model="query" placeholder="タイトル・特徴語・分類・ID" aria-label="タイトル・特徴語・分類・ID"></label>
+  <label style="max-width:min(100%,285px)">主分類<select v-model="category"><option value="">全{{categories.length}}分類</option><option v-for="[c,n] in categories" :key="c" :value="c">{{label(c)}}{{names[c]?' / '+c:''}} ({{n}})</option></select></label>
+  <label>初回投稿日<input v-model="start" type="date" :min="first" :max="end||last"></label>
+  <label>終了日<input v-model="end" type="date" :min="start||first" :max="last"></label>
+  <button class="secondary" @click="reset">解除</button>
+  <button class="export push" @click="download" :disabled="!selected.length">論文一覧をCSVで保存</button>
+ </div>
+ <div class="workspace" ref="panel">
+  <section class="chart">
+   <div class="row"><h3>研究テーマの分布</h3><strong role="status">{{fmt(selected.length)}} / {{fmt(data.length)}} 件</strong></div>
+   <div class="map">
+    <canvas ref="canvas" @pointermove="hit($event)" @pointerleave="hint=''" @click="hit($event,true)" role="img" aria-label="論文の類似度マップ。下の一覧からも論文を選べます。"></canvas>
+    <p v-if="!selected.length">該当する論文がありません。条件を変更してください。</p>
+   </div>
+   <p class="readout">{{hint||'点を選ぶと、タイトルと関連する論文を表示します。'}}</p>
+   <div class="legend">
+    <button v-for="(c,i) in classes" :key="c" :style="{'--point':palette[i]}" @click="category=category===c?'':c" :aria-pressed="category===c"><i/>{{label(c)}}</button>
+    <span style="--point:#929cad"><i/>その他</span>
+   </div>
+  </section>
+  <aside class="detail" v-if="current">
+   <div class="row"><span class="hint">{{current.date}} · {{current.category}}</span><a :href="link(current)" target="_blank" rel="noopener">arXiv ↗</a></div>
+   <h3>{{current.title}}</h3>
+   <p class="small">{{current.words.join(' · ')}}</p>
+   <h4>類似論文</h4>
+   <button class="paper-link text-btn" v-for="[r,score] in related" :key="r.id" @click="choose(r)"><b>{{score.toFixed(3)}}</b> {{r.title}}</button>
+   <p class="hint">各行の数値はタイトルと抄録のコサイン類似度です。全件から上位5件を選び、表示範囲内の論文と線で結びます。範囲外の論文を選ぶと絞り込みを解除します。</p>
+  </aside>
+ </div>
+ <p class="lab-note">{{first}} 〜 {{last}}（UTC）に初回投稿された、cond-mat.* を分類に含む取得分です。色は主分類、点の配置は TF-IDF、特異値分解、t-SNE によるものです。近傍のまとまりを読むための図で、軸の向きや遠く離れた群の距離に物理的な意味はありません。線は引用関係を表しません。</p>
+ <section class="listing">
+  <div class="row"><h3>週ごとの投稿数と構成比</h3><button class="secondary" @click="saveTrend">週別集計をCSVで保存 ↓</button></div>
+  <div v-for="[date,n,total,f] in weeks" :key="date" class="week"><time>{{date.slice(5).replace('-','/')}}〜</time><span><em :style="{width:(100*n/peak)+'%'}"/></span><b>{{n}} / {{total}}</b><span>{{(100*f).toFixed(1)}}%</span></div>
+  <p class="hint">月曜始まり。分母はその週に収録した論文の全件数です。期間の両端や日付で絞り込んだ週は一部の日のみを含みます。arXiv 全体の割合とは異なります。</p>
+  <h4>特徴語の出現論文数</h4>
+  <div class="legend"><button class="link" v-for="[k,n] in keywords" :key="k" @click="query=k">{{k}} {{n}}</button></div>
+  <details><summary>主分類ごとの内訳（{{distribution.length}}分類）</summary><div class="legend"><button v-for="[c,n] in distribution" :key="c" @click="category=c">{{c}}　{{n}}</button></div></details>
+ </section>
+ <section v-if="selected.length" class="listing">
+  <h3>論文一覧</h3>
+  <div class="scrolltable"><table><thead><tr><th>投稿日</th><th>タイトルを選んで図に表示</th><th>主分類</th><th>原文</th></tr></thead>
+   <tbody><tr v-for="r in selected.slice(0,limit)" :key="r.id" :class="{active:r===current}"><td>{{r.date}}</td><td><button class="text-btn" @click="focusPaper(r)">{{r.title}}</button></td><td>{{r.category}}</td><td><a :href="link(r)">arXiv ↗</a></td></tr></tbody>
+  </table></div>
+  <button class="secondary" v-if="limit<selected.length" @click="limit+=50">さらに表示 ↓</button>
+ </section>
+ <p class="hint">Thank you to arXiv for use of its open access interoperability.　<a href="https://review.bussei.jp/">Review の論文解説へ ↗</a></p>
+</template>
+<style scoped>
+.map{position:relative}
+.map p{position:absolute;top:38%;inset-inline:22px;text-align:center}
+canvas{cursor:crosshair;display:block;width:100%;height:clamp(315px,43vw,575px);background:var(--wash);border-radius:8px}
+.paper-link{display:block;width:100%;font-size:14px;padding:11px 0;border-top:1px solid var(--line)}
+.paper-link b{color:var(--accent-ink);margin-right:6px}
+.week{display:grid;grid-template-columns:58px 1fr 85px 62px;gap:14px;align-items:center;margin-block:10px;text-align:right;font-size:14px}
+.week span:first-of-type{background:var(--wash)}
+.week em{display:block;height:14px;background:var(--accent-ink)}
+summary{cursor:pointer}
+h4{margin-top:20px}
+@media(max-width:600px){.week{grid-template-columns:47px 1fr 68px 48px;gap:4px;font-size:12px}}
+</style>

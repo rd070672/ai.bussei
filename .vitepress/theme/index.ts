@@ -4,6 +4,7 @@ import PageScroll from './components/PageScroll.vue'
 import Bussei from './Bussei.vue'
 import './brand.css'
 import './accent.css'
+import './labs.css'
 
 export default {
   extends: DefaultTheme,

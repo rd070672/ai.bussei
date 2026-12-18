@@ -1,4 +1,5 @@
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+import { readFileSync, writeFileSync, mkdirSync,copyFileSync } from 'node:fs'
+import { gunzipSync } from 'node:zlib'
 import { analyze } from '../scripts/analysis.mjs'
 import { csv } from './theme/materials.mjs'
 const source = JSON.parse(readFileSync('data/elastic-2015.json','utf8'))
@@ -7,7 +8,15 @@ const dir = 'src/public/data/'
 mkdirSync(dir,{recursive:true})
 writeFileSync(dir+'elastic.json',JSON.stringify(database)+'\n')
 writeFileSync(dir+'elastic.csv',csv(database.records))
+for(const key of ['composites','ribbons','glass','papers'])copyFileSync('data/'+key+'.json',dir+key+'.json')
+const diagrams=JSON.parse(gunzipSync(readFileSync('data/diagrams.json.gz')))
+const index=diagrams.map(({tdb,elements},i)=>({tdb,elements,bucket:Math.floor(i/32)}))
+for(let i=0;i<diagrams.length;i+=32)writeFileSync(dir+'phase-'+(i/32)+'.json',JSON.stringify(diagrams.slice(i,i+32)))
+writeFileSync(dir+'phase.json',JSON.stringify(index))
+const papers=JSON.parse(readFileSync('data/papers.json'))
 writeFileSync('src/public/digest.json',JSON.stringify([
-  {title:'無機結晶の弾性特性',path:'/#database',detail:'第一原理計算・'+database.records.length.toLocaleString('ja-JP')+'件'}
+ {title:'arXiv 論文マップ',path:'/papers',detail:papers[0].date+' までの '+papers.length.toLocaleString('ja-JP')+'件'},
+ {title:'二元系状態図',path:'/phase',detail:'熱力学計算 ・ '+index.length.toLocaleString('ja-JP')+'件'},
+ {title:'三元合金の非晶質形成',path:'/glass',detail:'実験データと組成ごとの推定'}
 ],null,2)+'\n')
-console.log('Elastic records:',database.records.length)
+console.log('Elastic',database.records.length,'Diagrams',index.length,'Papers',papers.length)

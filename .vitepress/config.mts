@@ -1,6 +1,6 @@
 import { defineConfig } from 'vitepress'
 const origin = 'https://ai.bussei.jp'
-const description = '無機結晶の第一原理計算データを散布図で比較し、機械学習で物性の近い材料を探せます。検索結果はCSVで取得できます。'
+const description = 'arXivの研究動向と材料の物性を可視化。二元系状態図、非晶質合金、軟磁性材料、結晶の弾性特性を検索し、選んだデータをCSVで取得できます。'
 const cover = '/images/top21.png'
 export default defineConfig({
   title:'AI | Bussei.jp',lang:'ja-JP',description,srcDir:'src',cleanUrls:true,
@@ -22,7 +22,7 @@ export default defineConfig({
       ['meta',{property:'og:description',content:pageData.description||description}]
     ]
     if(url===origin+'/') tags.push(['script',{type:'application/ld+json'},JSON.stringify({
-      '@context':'https://schema.org','@type':'Dataset',name:'無機結晶の弾性特性',description,url,
+      '@context':'https://schema.org','@type':'Dataset',name:'無機結晶の弾性特性',description:'無機結晶1,181件の弾性特性とクラスタ分類',url:url+'#database',
       isBasedOn:['https://doi.org/10.5061/dryad.h505v','https://doi.org/10.6084/m9.figshare.7108787.v2'],
       citation:'https://doi.org/10.1038/sdata.2015.9',
       variableMeasured:['Bulk modulus','Shear modulus','Poisson ratio','Universal elastic anisotropy'],
@@ -32,7 +32,7 @@ export default defineConfig({
   },
   themeConfig:{
     siteTitle:'AI',
-    nav:[{text:'材料検索',link:'/#database'},{text:'使い方と出典',link:'/about'}],
+    nav:[{text:'データ一覧',link:'/#catalog'},{text:'論文マップ',link:'/papers'},{text:'使い方と出典',link:'/about'}],
     outline:{label:'目次'},returnToTopLabel:'ページ上部へ',
     socialLinks:[{icon:'github',link:'https://github.com/rd070672/ai.bussei'}],
     footer:{

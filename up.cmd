@@ -30,7 +30,7 @@ node --test tests/*.test.mjs || exit /b 1
 node .vitepress/digest.mjs || exit /b 1
 node node_modules/vitepress/bin/vitepress.js build || exit /b 1
 if /i "%~1"=="--build" exit /b 0
-git add -- src data scripts tests .vitepress/theme .vitepress/config.mts .vitepress/digest.mjs package.json package-lock.json README.md up.cmd .github/workflows .gitignore .gitattributes .node-version || exit /b 1
+git add -- src data/elastic-2015.json data/ribbons.json data/composites.json data/glass.json data/diagrams.json.gz data/papers.json scripts tests .vitepress/theme .vitepress/config.mts .vitepress/digest.mjs package.json package-lock.json README.md up.cmd .github/workflows .gitignore .gitattributes .node-version || exit /b 1
 git -c core.whitespace=cr-at-eol diff --cached --check || exit /b 1
 git diff --cached --quiet
 if errorlevel 1 git commit -m "Update AI materials database"
