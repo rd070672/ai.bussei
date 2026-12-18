@@ -1,6 +1,14 @@
 export const cc='https://creativecommons.org/licenses/by/4.0/'
 const mit='https://ai.bussei.jp/matminer-license.txt'
 export const sources={
+ core:['Princeton University / MagNet','https://huggingface.co/datasets/minjiechen/MagNet',cc],
+ magnets:['W. Xia et al. / NovoMag','10.5281/zenodo.17399362',cc],
+ xanes:['T. Chamarelli Felipe et al. / Fe and Mn K-edge XANES reference standards','10.5281/zenodo.22554443',cc],
+ glassmd:['M. Wang / Zr44Cu56','10.5281/zenodo.18066041',cc],
+ coatings:['H. Ke et al. / Interfacial spin-order engineering','10.6084/m9.figshare.31444576.v1',cc],
+ process:['D. Taniushkina et al. / Steel process–property dataset','10.5281/zenodo.24231683',cc],
+ transport:['D. Kaczorowski / EuIn₂As₂','10.5281/zenodo.19160605',cc],
+ trends:['arXiv API / cond-mat.*','https://info.arxiv.org/help/api/tou.html','https://creativecommons.org/publicdomain/zero/1.0/'],
  heusler:['Hacking Materials / Citrine (2018)','10.6084/m9.figshare.7250429.v1',mit],
  steel:['Hacking Materials / Citrine (2018)','10.6084/m9.figshare.7250453.v1',mit],
  thermoelectric:['Hacking Materials / UCSB (2021)','10.6084/m9.figshare.14746212.v1',cc],

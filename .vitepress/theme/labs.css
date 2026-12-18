@@ -64,3 +64,17 @@
  .lab .chart .row{gap:7px}
  .lab button{white-space:normal}
 }
+.catalog-section{margin-top:36px}
+.explorer .catalog-section h3{font-size:18px;color:var(--accent-ink);font-weight:650}
+.catalog-section .lab-list{margin-top:10px}
+.lab .workspace{margin:22px 0 30px}
+.lab .workspace .chart,.lab .workspace .detail{min-width:0}
+.lab :is(.detail,.chart) svg{display:block;width:100%;max-width:100%}
+.lab .controls input[type=range]{appearance:auto;padding:0;accent-color:var(--vp-c-brand-1)}
+.lab .detail input[type=range]{appearance:auto;padding:0;accent-color:var(--vp-c-brand-1)}
+.lab input[type=file]{max-width:100%;font-size:13px;padding:6px}
+.lab .controls input[type=search]{width:165px}
+.lab :is(label,select,button){max-width:100%}
+.lab .controls .export{justify-content:center}
+.lab .detail select{min-width:0}
+@media(max-width:639px){.lab .controls input[type=search]{width:100%}.lab .detail svg{font-size:21px}.lab .controls select{width:100%;font-size:16px}}

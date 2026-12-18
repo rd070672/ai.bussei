@@ -30,7 +30,7 @@ if errorlevel 1 exit /b 1
 git fetch --no-tags origin main || exit /b 1
 git merge-base --is-ancestor origin/main HEAD || exit /b 1
 :publish
-git add -- src data/elastic-2015.json data/ribbons.json data/composites.json data/glass.json data/diagrams.json.gz data/papers.json data/heusler.json data/steel.json data/thermoelectric.json data/dielectric.json scripts tests .vitepress/theme .vitepress/config.mts .vitepress/digest.mjs package.json package-lock.json README.md up.cmd test.cmd .github/workflows .gitignore .gitattributes .node-version || exit /b 1
+git add -- src data/elastic-2015.json data/ribbons.json data/composites.json data/glass.json data/diagrams.json.gz data/papers.json data/heusler.json data/steel.json data/thermoelectric.json data/dielectric.json data/history.json data/lab/*.json.gz scripts tests .vitepress/theme .vitepress/config.mts .vitepress/digest.mjs package.json package-lock.json README.md up.cmd test.cmd .github/workflows .gitignore .gitattributes .node-version || exit /b 1
 git -c core.whitespace=cr-at-eol diff --cached --check || exit /b 1
 git diff --cached --quiet
 if errorlevel 1 git commit -m "Update AI materials database"

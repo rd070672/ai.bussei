@@ -12,6 +12,16 @@ const {data:all,error,loading}=usePart(computed(()=>block.value[2]))
 watch(block,()=>{temp.value='';loops.value=false})
 const rows=computed(()=>all.value.filter(r=>(temp.value===''||r[3]===temp.value)&&(!loops.value||r[9])&&(axis.value!==5||r[6]!=null)))
 const {chosen,current:c}=selection(rows)
+const pinned=ref()
+function toggleReference(){
+ pinned.value=pinned.value?null:{row:c.value,material:material.value,wave:waves[wave.value]}
+}
+const curves=computed(()=>{
+ const loop=(r,color)=>line('行 '+r[0],r[9].map(([b,h])=>[h,b]),color)
+ const series=[loop(c.value,'D')]
+ if(pinned.value&&pinned.value.row[0]!==c.value[0])series.push(loop(pinned.value.row,'A'))
+ return series
+})
 const fields=['元データ行','周波数（kHz）','磁束密度（mT）','温度（°C）','直流磁場（A/m）','鉄損・実測（kW/m³）','鉄損・予測（kW/m³）','正側デューティ比','負側デューティ比']
 const y=computed(()=>axis.value===5?6:5)
 const dots=computed(()=>sample(rows.value).map(r=>[r[axis.value],r[y.value],r,'A',r[0]]))
@@ -39,10 +49,12 @@ function output(){
   </section>
   <aside class="detail"><h3>実測 B–H 曲線</h3>
    <template v-if="c[9]">
-    <Figure x="H（A/m）" y="B（mT）" :lines="[line('行 '+c[0],c[9].map(([b,h])=>[h,b]),'D')]"/>
+    <Figure x="H（A/m）" y="B（mT）" :lines="curves"/>
+    <button v-if="!pinned" class="link" @click="toggleReference">比較用にこの曲線を固定</button>
     <button class="link" @click="save('core',['source_row','sample_index','B_mT','H_A_m'],c[9].map((r,i)=>[c[0],4*i,...r]),'every fourth sample')">この曲線をCSVで保存</button>
    </template>
    <p v-else>選択行には波形を収録していません。<button v-if="block[4]" class="link" @click="loadLoops">曲線のある行に絞る</button><span v-else>別の励磁波形を選択してください。</span></p>
+   <p v-if="pinned" class="small">固定中　{{pinned.material}} ・ {{pinned.wave}} ・ {{pinned.row[1]}} kHz ・ {{num(pinned.row[2])}} mT ・ {{pinned.row[3]}} °C。別の波形を選ぶと重ねて表示します。<button class="link" @click="toggleReference">固定を解除</button></p>
    <dl><div v-for="i in [1,2,3,4,5,6,7,8]" :key="i"><dt>{{fields[i]}}</dt><dd>{{num(c[i])}}</dd></div></dl>
    <p class="small">予測欄は評価用の行だけに値が入ります。</p>
   </aside>

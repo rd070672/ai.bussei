@@ -10,10 +10,10 @@ const rows=computed(()=>data.filter(r=>r[0]===element.value))
 const names=computed(()=>unique(rows.value.map(r=>r[1])))
 const label=k=>({Magnet:'Fe₃O₄',Hematita:'赤鉄鉱',Goet:'針鉄鉱',FeFoil:'Fe箔',MnFoil:'Mn箔'})[k]||k
 const grid=computed(()=>rows.value[0][4].map((_,i)=>rows.value[0][3]+i*.5))
-const y=computed(()=>own.value||rows.value[scan.value][4])
+const y=computed(()=>(mode.value!==2&&own.value)||rows.value[scan.value][4])
 const reference=k=>rows.value.find(r=>r[1]===k)[4]
 const result=computed(()=>mix(y.value,reference(a.value),reference(b.value)))
-const similar=computed(()=>rows.value.map((r,i)=>[i,rmse(y.value,r[4])]).filter(([i])=>own.value||i!==scan.value).sort((a,b)=>a[1]-b[1]).slice(0,4))
+const similar=computed(()=>rows.value.map((r,i)=>[i,rmse(y.value,r[4])]).filter(([i])=>(mode.value!==2&&own.value)||i!==scan.value).sort((a,b)=>a[1]-b[1]).slice(0,4))
 function peak(v){const d=derivative(v);return grid.value[d.indexOf(Math.max(...d))]}
 const lines=computed(()=>[[own.value?'手元の測定':'選択した測定',y.value],[label(a.value),reference(a.value)],[label(b.value),reference(b.value)],...(result.value?[['合成',result.value.fit]]:[])].map(([k,v],j)=>line(k,(mode.value===1?derivative(v):v).map((u,i)=>[grid.value[i],u]),'DABF'[j])))
 function clear(){own.value=null;error.value='';if(file.value)file.value.value=''}
@@ -32,7 +32,7 @@ function output(){
  const aFile=rows.value.find(r=>r[1]===a.value)[2],bFile=rows.value.find(r=>r[1]===b.value)[2]
  const dy=derivative(y.value)
  const values=grid.value.map((v,i)=>[v,y.value[i],dy[i],reference(a.value)[i],reference(b.value)[i],result.value?.fit[i],result.value?.f])
- save(own.value?'local':'xanes',['energy_eV',own.value?'local_normalized':rows.value[scan.value][2],'dmu_dE',aFile,bFile,'fit','weight_A'],values, 'Normalized, two-standard fit')
+ save('xanes',['energy_eV',own.value?'local_normalized':rows.value[scan.value][2],'dmu_dE','A_'+aFile,'B_'+bFile,'fit','weight_A'],values, own.value?'Source and license refer to standards A/B only. User measurement normalized locally, two-standard fit.':'Normalized, two-standard fit')
 }
 </script>
 <template>

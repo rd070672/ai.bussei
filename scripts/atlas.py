@@ -124,6 +124,7 @@ def coatings():
             a,b=(2*j,2*j+1) if letter in 'bc' else (0,j+1)
             series.append([letter,rows[0][b],[[r[a],r[b]] for r in rows[1:] if all(isinstance(r[k],(float,int)) for k in (a,b))]])
     for letter in 'def':
+        if letter!='d': continue
         rows=list(wb['Fig. 2'+letter].values)
         for j in range(1,len(rows[0])):
             vals=[[r[0],r[j]] for r in rows[1:] if all(isinstance(r[k],(float,int)) for k in (0,j))]
@@ -133,12 +134,12 @@ def coatings():
 def process():
     z=zipfile.ZipFile(root/'steel_pp_v1_data.zip')
     def load(k):return list(csv.DictReader(io.StringIO(z.read('steel_pp_v1/'+k+'.csv').decode('utf-8-sig'))))
-    src={r['source_id']:r['doi'] for r in load('sources')}
+    src={r['source_id']:[r['doi'],int(r['published'][:4])] for r in load('sources')}
     states={r['state_id']:r for r in load('states')}
     data=[]
     for m in load('measurements'):
         s=states[m['state_id']]
-        data.append([m[k] for k in 'measurement_id property value unit value_stat value_nature orientation test_method source_location state_id'.split()]+[s[k] for k in 'material_designation steel_class composition_wt_pct processing_route heat_treatment test_temperature_C specimen_type ht_status'.split()]+[src[s['source_id']]])
+        data.append([m[k] for k in 'measurement_id property value unit value_stat value_nature orientation test_method source_location state_id'.split()]+[s[k] for k in 'material_designation steel_class composition_wt_pct processing_route heat_treatment test_temperature_C specimen_type ht_status'.split()]+src[s['source_id']])
     assert len(data)==18663 and len(states)==7341
     emit('process',data)
 

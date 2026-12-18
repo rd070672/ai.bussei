@@ -37,6 +37,40 @@ python -m venv .venv
 - properties.py はホイスラー合金、鋼、熱電材料、誘電体の Figshare 固定版を照合します。再生成には --check を外します。データ更新時は出典・件数・欠測と単位を確認し、.vitepress/theme/properties.mjs の比較項目と tests/properties.test.mjs を併せて見直します。
 - 解析・加工の方法は [データの出典](https://ai.bussei.jp/about#datasets) にあります。ORCHID、HEFMAG、Fe/MgO、UCSB の CC BY 4.0 データは引用情報を保持します。Figshare の MIT 配布版には [許諾表示](src/public/matminer-license.txt) を添えています。原著、転載図、データの権利はそれぞれの権利者に帰属します。
 
+## 追加した8ページを管理する
+
+画面の入口は `src/index.md`、各ページは `src/ページ名.md`、出典と条件は `src/about.md` です。CSVの引用情報は `.vitepress/theme/research.mjs` にあります。
+
+| ページ | 操作と比較の例 | 生成元 |
+| --- | --- | --- |
+| /core | 波形のある行に絞り、比較用に曲線を固定して別の測定を選択 | MagNet、loops.py と core.py |
+| /magnets | 希土類なしで絞り、異方性、相安定性、UMAPを順に確認 | NovoMag、atlas.py magnets |
+| /xanes | FeまたはMnを指定し、エネルギーと吸収の2列CSVを開いて標準試料を選択 | 標準試料、atlas.py xanes |
+| /glassmd | 冷却条件と焼鈍温度を固定し、配置1と200の動径分布関数を比較 | ZrCu、structures.py と atlas.py glassmd |
+| /coatings | 被覆材を選択し、周波数や磁束密度を動かして鉄損を比較 | 図表データ、atlas.py coatings |
+| /process | 特性・単位を選択し、試料状態から原論文へ移動 | 鋼、atlas.py process |
+| /transport | 実測の磁場掃引、2キャリア計算、角度解析、楕円体モデルを切替 | EuIn₂As₂、atlas.py transport と transport.mjs |
+| /trends | 年別推移、直近の特徴語、分野間の共起を表示 | history.py と論文マップ |
+
+日常の更新には下記の再計算は不要です。配信用の `data/lab/*.json.gz` をビルド時に展開し、大きなデータは選択条件ごとに読み込みます。元の測定データとPython環境はリポジトリ外に置きます。再生成時はPython 3.12の仮想環境で次のコマンドを順に実行し、途中で失敗した場合は後続処理を止めてください。
+
+```powershell
+$cache = Join-Path $env:LOCALAPPDATA BusseiAtlas
+python -m pip install numpy==2.2.6 scipy==1.15.3 scikit-learn==1.7.2 pyarrow==20.0.0 umap-learn==0.5.9.post2 numba==0.61.2 openpyxl
+python scripts/fetch_atlas.py $cache
+python scripts/loops.py $cache
+python scripts/core.py $cache
+python scripts/structures.py $cache
+python scripts/atlas.py $cache magnets xanes glassmd coatings process transport
+python scripts/history.py $cache
+.\test
+.\up --build
+```
+
+fetch_atlas.py は6ファイルのSHA-256を照合します。loops.py と structures.py は配布ファイルの一部だけを取得します。atlas.py は末尾に対象名を1つだけ指定して再計算できます。学習結果はライブラリや実行環境により変動する場合があります。
+
+arXivの年別統計は2016〜2025年の固定集計で、取得済みの応答を再利用します。再照会には別の空のキャッシュを指定します。対象年を繰り上げるときは history.py、tests/atlas.test.mjs と出典の期間を合わせます。最近の特徴語と共起図は週次更新の論文マップに連動します。テストとビルドに成功したら差分を確認して `.\up` で公開します。
+
 ## ページを追加する
 
 1. 公開許諾、引用情報、単位、欠損処理、版と取得日を記録します。私有データ・APIキーをリポジトリや公開ファイルに置かないでください。公開できないデータは利用条件の範囲内で /local から端末上で処理します。

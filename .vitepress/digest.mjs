@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync, mkdirSync,copyFileSync } from 'node:fs'
+import { readFileSync, writeFileSync, mkdirSync,copyFileSync,readdirSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
 import { analyze } from '../scripts/analysis.mjs'
 import { csv } from './theme/materials.mjs'
@@ -6,6 +6,10 @@ const source = JSON.parse(readFileSync('data/elastic-2015.json','utf8'))
 const database = analyze(source)
 const dir = 'src/public/data/'
 mkdirSync(dir,{recursive:true})
+for(const file of readdirSync('data/lab').filter(f=>f.endsWith('.json.gz'))){
+  writeFileSync(dir+file.slice(0,-3),gunzipSync(readFileSync('data/lab/'+file)))
+}
+copyFileSync('data/history.json',dir+'history.json')
 writeFileSync(dir+'elastic.json',JSON.stringify(database)+'\n')
 writeFileSync(dir+'elastic.csv',csv(database.records))
 for(const key of ['composites','ribbons','glass','papers','heusler','steel','thermoelectric','dielectric'])copyFileSync('data/'+key+'.json',dir+key+'.json')
@@ -16,6 +20,8 @@ writeFileSync(dir+'phase.json',JSON.stringify(index))
 const papers=JSON.parse(readFileSync('data/papers.json'))
 writeFileSync('src/public/digest.json',JSON.stringify([
  {title:'arXiv 論文マップ',path:'/papers',detail:papers[0].date+' までの '+papers.length.toLocaleString('ja-JP')+'件'},
+ {title:'軟磁性材料の鉄損とB–H曲線',path:'/core',detail:'15材種の実測値と鉄損予測'},
+ {title:'Fe・Mn K端のXANES',path:'/xanes',detail:'標準試料と手元の測定を比較'},
  {title:'二元系状態図',path:'/phase',detail:'熱力学計算 ・ '+index.length.toLocaleString('ja-JP')+'件'},
  {title:'三元合金の非晶質形成',path:'/glass',detail:'実験データと組成ごとの推定'}
 ],null,2)+'\n')
