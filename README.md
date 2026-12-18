@@ -26,6 +26,7 @@ python -m venv .venv
 .\.venv\Scripts\python -m pip install -r scripts/requirements.txt
 .\.venv\Scripts\python scripts/collect.py --check
 .\.venv\Scripts\python scripts/experiments.py --check
+.\.venv\Scripts\python scripts/properties.py --check
 .\.venv\Scripts\python scripts/papers.py
 .\up --build
 ```
@@ -33,7 +34,8 @@ python -m venv .venv
 - collect.py は無機結晶の弾性特性、experiments.py は二元系状態図、三元非晶質合金、圧粉磁心、薄帯の固定版を照合します。保存する場合のみ --check を外します。原典のハッシュが変化したら、配布条件、版、列と単位を確認してから対応します。
 - papers.py は arXiv API に5秒以上の間隔で順にアクセスします。分類に cond-mat.* を含む最大5,000件の初回投稿を対象に、TF-IDF と特異値分解、t-SNE で配置を計算します。公開するのは書誌情報と解析結果です。抄録、PDF、取得時のXMLは含みません。
 - 毎週土曜 11:42 JST に GitHub Actions が論文マップを更新します。Actions → Deploy VitePress site to Pages → Run workflow の再取得オプションでも実行できます。データの取得失敗やテスト不合格時は公開処理を中止し、前回の公開を維持します。自動更新結果は Pages にだけ反映し、リポジトリに自動コミットしません。通常の配信時は、公開中の論文データの日付がより新しければそちらを使います。公開時の版を残すには /data/papers.json を日付とともに保存してください。
-- 解析・加工の方法は [データの出典](https://ai.bussei.jp/about#datasets) にあります。ORCHID、HEFMAG、Fe/MgO の CC BY 4.0 データは引用情報を保持します。Figshare の2つの MIT 配布版には [許諾表示](src/public/matminer-license.txt) を添えています。原著、転載図、データの権利はそれぞれの権利者に帰属します。
+- properties.py はホイスラー合金、鋼、熱電材料、誘電体の Figshare 固定版を照合します。再生成には --check を外します。データ更新時は出典・件数・欠測と単位を確認し、.vitepress/theme/properties.mjs の比較項目と tests/properties.test.mjs を併せて見直します。
+- 解析・加工の方法は [データの出典](https://ai.bussei.jp/about#datasets) にあります。ORCHID、HEFMAG、Fe/MgO、UCSB の CC BY 4.0 データは引用情報を保持します。Figshare の MIT 配布版には [許諾表示](src/public/matminer-license.txt) を添えています。原著、転載図、データの権利はそれぞれの権利者に帰属します。
 
 ## ページを追加する
 

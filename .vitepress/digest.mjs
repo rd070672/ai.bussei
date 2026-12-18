@@ -8,7 +8,7 @@ const dir = 'src/public/data/'
 mkdirSync(dir,{recursive:true})
 writeFileSync(dir+'elastic.json',JSON.stringify(database)+'\n')
 writeFileSync(dir+'elastic.csv',csv(database.records))
-for(const key of ['composites','ribbons','glass','papers'])copyFileSync('data/'+key+'.json',dir+key+'.json')
+for(const key of ['composites','ribbons','glass','papers','heusler','steel','thermoelectric','dielectric'])copyFileSync('data/'+key+'.json',dir+key+'.json')
 const diagrams=JSON.parse(gunzipSync(readFileSync('data/diagrams.json.gz')))
 const index=diagrams.map(({tdb,elements},i)=>({tdb,elements,bucket:Math.floor(i/32)}))
 for(let i=0;i<diagrams.length;i+=32)writeFileSync(dir+'phase-'+(i/32)+'.json',JSON.stringify(diagrams.slice(i,i+32)))

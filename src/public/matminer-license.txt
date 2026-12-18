@@ -5,6 +5,11 @@ Y. Kawazoe, T. Masumoto, K. Suzuki, A. Inoue, A.- P. Tsai, J.-Z. Yu, T. Aihara J
 https://doi.org/10.6084/m9.figshare.7108787.v2
 Jong, Maarten De, Chen, Wei, Angsten, Thomas, Anubhav Jain, Notestine, Randy, Gamst, Anthony, Sluiter, Marcel, Chaitanya Krishna Ande, Zwaag, Sybrand Van Der, Plata, Jose J., Toher, Cormac, Curtarolo, Stefano, Ceder, Gerbrand, Persson, Kristin, Asta, Mark, Hacking Materials (2018)
 
+https://doi.org/10.6084/m9.figshare.7250429.v1 and https://doi.org/10.6084/m9.figshare.7250453.v1
+Hacking Materials (2018)
+https://doi.org/10.6084/m9.figshare.7108790.v2
+Ioannis Petousis, David Mrdjenovich, Eric Ballouz, Miao Liu, Donald Winston, Wei Chen, Tanja Graf, Thomas D. Schladt, Kristin Persson, Fritz B. Prinz, Hacking Materials (2018)
+
 MIT License
 
 

@@ -1,5 +1,10 @@
 export const cc='https://creativecommons.org/licenses/by/4.0/'
+const mit='https://ai.bussei.jp/matminer-license.txt'
 export const sources={
+ heusler:['Hacking Materials / Citrine (2018)','10.6084/m9.figshare.7250429.v1',mit],
+ steel:['Hacking Materials / Citrine (2018)','10.6084/m9.figshare.7250453.v1',mit],
+ thermoelectric:['Hacking Materials / UCSB (2021)','10.6084/m9.figshare.14746212.v1',cc],
+ dielectric:['I. Petousis et al. / Hacking Materials (2018)','10.6084/m9.figshare.7108790.v2',mit],
  phase:['R. Arróyave, J. Saal & D. Shin, ORCHID (2026)','10.5281/zenodo.24909113',cc],
  glass:['Y. Kawazoe et al. (1997) / matminer','10.6084/m9.figshare.7230788.v1','https://ai.bussei.jp/matminer-license.txt'],
  composites:['V. Milyutin et al. (v2)','10.6084/m9.figshare.25975198.v2',cc],
