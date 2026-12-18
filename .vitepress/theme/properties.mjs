@@ -18,7 +18,7 @@ export const specs={
   ],processing:'Scalar fields, excluding 72 incomplete triclinic records'
  },
  steel:{
-  method:'実験値',example:'Ni Co',filter:'炭素量（質量%）',
+  method:'実験値',example:'N Ti',filter:'炭素量（質量%）',
   group:r=>r.C_wt_pct<0.05?'0.05 未満':r.C_wt_pct<0.2?'0.05 以上 0.2 未満':'0.2 以上',
   views:[
    ['強度と延性','elongation_pct','UTS_MPa','輪郭を結んだ点は、表示範囲で引張強さと伸びを同時に上回る鋼がないパレート最適な試料です。線は試料間の補間を意味しません。'],
@@ -54,15 +54,30 @@ export function matches(r,q,key) {
  })
 }
 export function pareto(rows){
- let best=-Infinity
+ let best=-Infinity,elongation
  return [...rows].sort((a,b)=>b.elongation_pct-a.elongation_pct||b.UTS_MPa-a.UTS_MPa)
-  .filter(r=>{if(r.UTS_MPa<=best)return false;best=r.UTS_MPa;return true})
+  .filter(r=>{
+   if(r.UTS_MPa===best)return r.elongation_pct===elongation
+   if(r.UTS_MPa<best)return false
+   best=r.UTS_MPa
+   elongation=r.elongation_pct
+   return true
+  })
 }
 export function bounds(rows,key){
  const a=rows.map(r=>r[key]),lo=Math.min(...a),hi=Math.max(...a)
- const pad=(hi-lo||Math.abs(hi)||1)*0.055
- const step=10**Math.floor(Math.log10(pad))
- return [Math.floor((lo-pad)/step)*step,Math.ceil((hi+pad)/step)*step]
+ const span=hi-lo||Math.abs(hi)*0.2||1
+ const unit=10**Math.floor(Math.log10(span/5))
+ const step=[1,1.5,2,2.5,3,4,5,6,8,10].find(v=>v*unit>=span/5)*unit
+ const start=Math.floor((lo-0.04*span)/step)*step
+ const end=Math.ceil((hi+0.04*span)/step)*step
+ return [lo>=0?Math.max(0,start):start,end]
+}
+export function ticks([a,b]){
+ const unit=10**Math.floor(Math.log10((b-a)/5))
+ const step=unit*[1,1.5,2,2.5,3,4,5,6,8,10].find(n=>n*unit>=(b-a)/5)
+ const first=Math.ceil(a/step-1e-8)*step
+ return Array.from({length:Math.floor((b-first)/step+1e-8)+1},(_,i)=>Number((first+i*step).toPrecision(8)))
 }
 export function usable(row,x,y){
  return Number.isFinite(row[x])&&Number.isFinite(row[y])&&!(y==='zT'&&row.T_K===null)

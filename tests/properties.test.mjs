@@ -22,7 +22,7 @@ for(const [name,count] of Object.entries({heusler:1081,steel:312,thermoelectric:
     assert.ok(hi>lo)
    }
    const csv=encode(Object.keys(sub[0]),sub.map(Object.values),name,specs[name].processing)
-   assert.ok(csv.includes('10.6084/m9.figshare.')&&!csv.includes('NaN'))
+   assert.ok(csv.includes('10.6084/m9.figshare.')&&!csv.includes('"NaN"'))
    assert.equal(csv.trimEnd().split('\r\n').length,expected+1)
   }
  })

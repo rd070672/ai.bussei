@@ -2,7 +2,7 @@
 import {computed,ref,watch} from 'vue'
 import Axes from './Axes.vue'
 import {unique,save,fmt} from './research.mjs'
-import {specs,labels,pareto,bounds,matches,usable} from './properties.mjs'
+import {specs,labels,pareto,bounds,matches,usable,ticks} from './properties.mjs'
 const {data,name}=defineProps({data:Array,name:String})
 const spec=specs[name],group=spec.group
 const index=ref(0),query=ref(''),filter=ref(''),temperature=ref(''),pin=ref(''),selected=ref(null)
@@ -20,8 +20,10 @@ if(name==='steel')fields.push('yield_ratio','Ni_wt_pct')
 if(name==='thermoelectric')fields.push('sigma_S_cm')
 const front=computed(()=>name==='steel'&&!index.value?pareto(rows.value):[])
 const rules=computed(()=>name==='heusler'&&!index.value?[['フル',24],['ハーフ',18]].filter(([g])=>!filter.value||filter.value===g):[])
-const xr=computed(()=>name==='heusler'&&!index.value?[10,40]:bounds(rows.value,x.value))
-const yr=computed(()=>name==='heusler'&&!index.value?[0,10]:bounds(rows.value,y.value))
+const logScale=ref(true)
+const logY=computed(()=>y.value==='epsilon_static'&&logScale.value)
+const xr=computed(()=>x.value==='Nv'?[10,40]:x.value==='T_K'?[250,1050]:bounds(rows.value,x.value))
+const yr=computed(()=>logY.value?[1,300]:x.value==='Nv'?[0,10]:bounds(rows.value,y.value))
 const order=ref(''),limit=ref(25)
 const sorted=computed(()=>order.value?[...rows.value].sort((a,b)=>b[order.value]-a[order.value]):rows.value)
 watch(rows,()=>{order.value='';limit.value=25})
@@ -60,7 +62,9 @@ const ionic=computed(()=>current.value.epsilon_ionic/current.value.epsilon_stati
     <div class="legend">
      <button v-for="g in groups" :key="g" :class="color(data.find(r=>group(r)===g))" :aria-pressed="g===filter" @click="filter=g===filter?'':g"><i/>{{g}}</button>
     </div>
-    <Axes :x="xr" :y="yr" :xlabel="labels[x]" :ylabel="labels[y]" v-slot="{sx,sy}">
+    <div v-if="y==='epsilon_static'" class="checks"><label><input type="checkbox" v-model="logScale">縦軸を対数目盛にする</label></div>
+    <Axes :x="xr" :y="yr" :xlabel="labels[x]" :ylabel="labels[y]+(logY?'（対数目盛）':'')"
+       :x-ticks="x==='T_K'?[300,400,700,1000]:ticks(xr)" :y-ticks="logY?[1,3,10,30,100,300]:ticks(yr)" :log-y="logY" v-slot="{sx,sy}">
      <line v-for="([g,n],i) in rules" :key="g" :x1="sx(n)" :x2="sx(n+10)" :y1="sy(0)" :y2="sy(10)" stroke="currentColor" stroke-width="1.6" stroke-dasharray="6 5"/>
      <polyline v-if="front.length" :points="front.map(r=>sx(r[x])+','+sy(r[y])).join(' ')" stroke="currentColor" fill="none" stroke-width="1.8"/>
      <circle v-for="r in rows" :key="r.row" class="plot-point" :class="color(r)"
