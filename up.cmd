@@ -13,24 +13,24 @@ if not "%BRANCH%"=="main" (echo Expected main. 1>&2 & exit /b 1)
 if not "%TARGET%"=="https://rd070672@github.com/rd070672/ai.bussei.git" (echo Unexpected push target. 1>&2 & exit /b 1)
 if /i "%~1"=="--check" (
   git status --short --branch
-  node --test tests/*.test.mjs || exit /b 1
+  if errorlevel 1 exit /b 1
   exit /b 0
 )
-if /i "%~1"=="--build" goto build
+if /i "%~1"=="--build" (
+  node .vitepress/digest.mjs || exit /b 1
+  node node_modules/vitepress/bin/vitepress.js build || exit /b 1
+  exit /b 0
+)
 if not "%~1"=="" (echo Usage: .\up [--check ^| --build] & exit /b 2)
 git diff --cached --quiet || exit /b 1
 git ls-remote --exit-code --heads origin main >nul
 if errorlevel 3 exit /b 1
-if errorlevel 2 goto build
+if errorlevel 2 goto publish
 if errorlevel 1 exit /b 1
 git fetch --no-tags origin main || exit /b 1
 git merge-base --is-ancestor origin/main HEAD || exit /b 1
-:build
-node --test tests/*.test.mjs || exit /b 1
-node .vitepress/digest.mjs || exit /b 1
-node node_modules/vitepress/bin/vitepress.js build || exit /b 1
-if /i "%~1"=="--build" exit /b 0
-git add -- src data/elastic-2015.json data/ribbons.json data/composites.json data/glass.json data/diagrams.json.gz data/papers.json scripts tests .vitepress/theme .vitepress/config.mts .vitepress/digest.mjs package.json package-lock.json README.md up.cmd .github/workflows .gitignore .gitattributes .node-version || exit /b 1
+:publish
+git add -- src data/elastic-2015.json data/ribbons.json data/composites.json data/glass.json data/diagrams.json.gz data/papers.json scripts tests .vitepress/theme .vitepress/config.mts .vitepress/digest.mjs package.json package-lock.json README.md up.cmd test.cmd .github/workflows .gitignore .gitattributes .node-version || exit /b 1
 git -c core.whitespace=cr-at-eol diff --cached --check || exit /b 1
 git diff --cached --quiet
 if errorlevel 1 git commit -m "Update AI materials database"

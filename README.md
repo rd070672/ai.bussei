@@ -9,9 +9,10 @@ Node.js 24 を用意し、初回は npm.cmd ci を実行します。PowerShell �
 | コマンド | 内容 |
 | --- | --- |
 | `npm.cmd run docs:dev` | データを生成し、ローカルでプレビュー |
-| `.\up --check` | 変更一覧を表示し、テストを実行 |
-| `.\up --build` | データを生成しテストと本番ビルドを実行。送信なし |
-| `.\up` | テスト・ビルド後に対象をコミットして main に送信 |
+| `.\up --check` | 変更一覧だけを表示 |
+| `.\test` | AI の単体テストだけを実行。送信なし |
+| `.\up --build` | データを生成し本番ビルドを実行。テスト・送信なし |
+| `.\up` | 変更をコミットして main に送信。テストとビルドは GitHub Actions で実行 |
 | `..\up-all --check` と `..\up-all` | 親の GitHub フォルダに置いたコマンドで5サイトを確認・更新 |
 
 表紙と一覧は src/index.md、背景は src/public/images/top21.png、出典は src/about.md、収録データは data/ です。共通メニューの原本は bussei/portal/.vitepress/theme/Bussei.vue です。
