@@ -1,0 +1,114 @@
+:root {--accent:#C24C0B}
+.series-entrance .VPHome .VPHero.VPHomeHero {
+  padding-top:calc(var(--vp-nav-height) + var(--vp-layout-top-height) + clamp(62px,7vw,100px));
+  padding-bottom:clamp(80px,8vw,114px);
+  background:linear-gradient(180deg,#020c24b5,transparent 45%),
+    linear-gradient(90deg,#041029d9 0%, #04102965 38%, transparent 80%),
+    #0a1633 var(--cover) center center/cover no-repeat;
+}
+.series-entrance .VPHome .VPHero.VPHomeHero .heading .text {margin:0}
+.series-entrance .VPHero .tagline {line-height:1.6;font-weight:500}
+.explorer {
+  --line:var(--vp-c-divider);
+  --muted:var(--vp-c-text-2);
+  --accent-ink:var(--vp-c-brand-1);
+  --wash:var(--vp-c-bg-soft);
+  padding:clamp(29px,3.5vw,48px) 0 56px;
+  font-size:15px; line-height:1.7;
+  font-variant-numeric:tabular-nums;
+}
+.explorer .group-A {--point:#277f8e}
+.explorer .group-B {--point:#536bc5}
+.explorer .group-C {--point:#b44988}
+.explorer .group-D {--point:#d46108}
+.dark .explorer .group-A {--point:#58cabc}
+.dark .explorer .group-B {--point:#92acff}
+.dark .explorer .group-C {--point:#df8dcb}
+.dark .explorer .group-D {--point:#ff9a4c}
+.explorer i {display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--point);margin-right:6px}
+.explorer :is(.heading,.row,.pager,.controls,.sort,.count,.legend,.export) {display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.explorer :is(.heading,.row,.count) {justify-content:space-between}
+.explorer h2 {font-size:clamp(23px,2.1vw,31px);font-weight:700;line-height:1.4;letter-spacing:.01em}
+.explorer h3 {font-size:20px;font-weight:650}
+.explorer h4 {font-size:16px;font-weight:650}
+.explorer .heading p {font-size:14px;color:var(--muted);margin-top:6px}
+.explorer .heading p a {display:inline-block;margin-left:10px}
+.explorer :is(.link,a) {color:var(--accent-ink);text-underline-offset:4px}
+.explorer :is(.link,a):hover {text-decoration:underline}
+.explorer button:disabled {cursor:default;opacity:.55}
+.explorer .export {
+  background:var(--vp-c-brand-1);color:var(--vp-button-brand-text);padding:11px 19px;
+  font-size:15px;font-weight:600;justify-content:center;gap:8px;border-radius:9px;
+}
+.explorer .export:enabled:hover {background:var(--vp-c-brand-2)}
+.explorer :is(input,select,.pager button) {border:1px solid var(--vp-c-divider);border-radius:8px;height:42px;padding:0 12px;background:var(--vp-c-bg);color:var(--vp-c-text-1)}
+.explorer select {appearance:auto;cursor:pointer}
+.explorer :is(a,button,input,select):focus-visible {outline:2px solid var(--vp-c-brand-1);outline-offset:3px}
+.explorer .controls {padding:18px 0;margin:22px 0 30px;border-block:1px solid var(--line);gap:12px}
+.explorer .search {position:relative;flex:1;min-width:230px}
+.explorer .search svg {position:absolute;left:13px;top:12px;color:var(--muted)}
+.explorer .search input {width:100%;padding-left:40px;background:var(--wash);font-size:15px}
+.explorer .count strong {min-width:66px;text-align:right}
+.explorer .count button {font-size:13px}
+.explorer .workspace {display:grid;grid-template-columns:minmax(0,1.85fr) minmax(335px,1fr);gap:clamp(26px,3.2vw,52px)}
+.explorer .row a {font-size:13px}
+.explorer .chart>.row {margin-bottom:17px}
+.explorer .legend {font-size:14px;color:var(--muted);gap:9px}
+.explorer .legend button {padding:3px 8px;border:1px solid transparent;border-radius:6px;color:var(--vp-c-text-1)}
+.explorer .legend button:hover,.explorer .legend button[aria-pressed=true] {border-color:var(--point)}
+.explorer .legend a {margin-left:auto;font-size:13px}
+.explorer .hint,.explorer .identity {color:var(--muted);font-size:13px;margin-top:7px}
+.explorer .detail {padding-left:clamp(20px,2.5vw,38px);border-left:1px solid var(--line);min-width:0}
+.explorer .detail h3 {font-size:25px;line-height:1.35;overflow-wrap:anywhere}
+.explorer .identity span {margin-left:12px;white-space:nowrap}
+.explorer dl {margin:14px 0 19px;border-block:1px solid var(--line);padding:11px 0}
+.explorer dl div {display:flex;align-items:baseline;justify-content:space-between;gap:8px;line-height:2.15;font-size:14px}
+.explorer dd {font-weight:600;white-space:nowrap}
+.explorer .detail ul {margin:6px 0 0;list-style:none;padding:0}
+.explorer .detail li button {display:grid;grid-template-columns:1fr 1fr auto;align-items:baseline;text-align:left;width:100%;font-size:14px;padding:6px 0;gap:5px}
+.explorer .detail li button b {font-weight:600;overflow-wrap:anywhere}
+.explorer .detail li button>span:first-of-type {font-size:12px;color:var(--muted)}
+.explorer .detail li button>span:last-child {color:var(--accent-ink)}
+.explorer .detail li button:hover {background:var(--wash)}
+.explorer .empty {padding:38px 0}
+.explorer .listing {margin-top:36px}
+.explorer .sort {font-size:14px}
+.explorer .sort select {height:38px}
+.explorer .scrolltable {overflow-x:auto;margin-top:16px}
+.explorer table {border-collapse:collapse;width:100%;text-align:right;font-size:14px;white-space:nowrap}
+.explorer :is(th,td) {padding:11px 10px;border-bottom:1px solid var(--line)}
+.explorer th {text-align:left;font-weight:600}
+.explorer thead th {font-size:13px;background:var(--wash)}
+.explorer thead th:nth-child(n+4) {text-align:right}
+.explorer tbody td:nth-child(-n+3) {text-align:left}
+.explorer tbody :is(th,td) {background:var(--vp-c-bg)}
+.explorer tbody .active :is(th,td) {background:color-mix(in srgb,var(--accent) 9%,var(--vp-c-bg))}
+.explorer th:first-child {position:sticky;left:0}
+.explorer .pager {justify-content:center;margin:19px 0;font-size:14px}
+.explorer .pager button:enabled:hover {color:var(--accent-ink);border-color:currentColor}
+.explorer .references {margin-top:44px;padding-top:24px;border-top:1px solid var(--line);font-size:14px}
+.explorer .references p {margin-top:10px}
+.explorer .references nav {display:flex;flex-wrap:wrap;gap:10px 25px;margin-top:15px}
+@media(max-width:1050px){
+  .explorer .search {flex-basis:100%}
+  .explorer .count {margin-left:auto}
+}
+@media(max-width:959px) {
+  .explorer .workspace {grid-template-columns:minmax(0,1fr)}
+  .explorer .detail {padding:22px 0 0;border:0;border-top:1px solid var(--line)}
+}
+@media(max-width:639px) {
+  .explorer .heading {align-items:stretch;flex-direction:column}
+  .explorer .heading p a {margin-left:0;display:block}
+  .explorer .controls {gap:10px;margin:16px 0 22px;padding:14px 0}
+  .explorer .count {width:100%}
+  .explorer .count strong {text-align:left}
+  .explorer .controls select {min-width:0;flex:1;padding:0 4px;font-size:14px}
+  .explorer .legend {font-size:13px;gap:4px}
+  .explorer .legend button {padding:6px}
+  .explorer .search input {font-size:16px}
+  .explorer .search input::placeholder {font-size:12px}
+  .explorer .sort select {font-size:16px}
+  .explorer .pager {padding-right:20px;gap:10px}
+  .series-entrance .VPHome .VPHero.VPHomeHero {padding-block:155px 68px}
+}

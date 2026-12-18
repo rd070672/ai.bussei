@@ -1,0 +1,43 @@
+import { defineConfig } from 'vitepress'
+const origin = 'https://ai.bussei.jp'
+const description = '無機結晶の第一原理計算データを散布図で比較し、機械学習で物性の近い材料を探せます。検索結果はCSVで取得できます。'
+const cover = '/images/top21.png'
+export default defineConfig({
+  title:'AI | Bussei.jp',lang:'ja-JP',description,srcDir:'src',cleanUrls:true,
+  sitemap:{hostname:origin},
+  head:[
+    ['style',{},':root{--cover:url("'+cover+'")}'],
+    ['link',{rel:'icon',type:'image/svg+xml',href:'/bussei.svg'}],
+    ['meta',{property:'og:type',content:'website'}],
+    ['meta',{property:'og:site_name',content:'AI | Bussei.jp'}],
+    ['meta',{property:'og:image',content:origin+cover}]
+  ],
+  transformHead({pageData}) {
+    if(pageData.isNotFound) return [['meta',{name:'robots',content:'noindex'}]]
+    const url=origin+'/'+pageData.relativePath.replace(/^(index)?\.md$|\.md$/,'')
+    const tags:any[]=[
+      ['link',{rel:'canonical',href:url}],
+      ['meta',{property:'og:url',content:url}],
+      ['meta',{property:'og:title',content:pageData.title||'AI | Bussei.jp'}],
+      ['meta',{property:'og:description',content:pageData.description||description}]
+    ]
+    if(url===origin+'/') tags.push(['script',{type:'application/ld+json'},JSON.stringify({
+      '@context':'https://schema.org','@type':'Dataset',name:'無機結晶の弾性特性',description,url,
+      isBasedOn:['https://doi.org/10.5061/dryad.h505v','https://doi.org/10.6084/m9.figshare.7108787.v2'],
+      citation:'https://doi.org/10.1038/sdata.2015.9',
+      variableMeasured:['Bulk modulus','Shear modulus','Poisson ratio','Universal elastic anisotropy'],
+      distribution:['csv','json'].map(ext=>({'@type':'DataDownload',encodingFormat:ext==='csv'?'text/csv':'application/json',contentUrl:origin+'/data/elastic.'+ext}))
+    })])
+    return tags
+  },
+  themeConfig:{
+    siteTitle:'AI',
+    nav:[{text:'材料検索',link:'/#database'},{text:'使い方と出典',link:'/about'}],
+    outline:{label:'目次'},returnToTopLabel:'ページ上部へ',
+    socialLinks:[{icon:'github',link:'https://github.com/rd070672/ai.bussei'}],
+    footer:{
+      message:'<a href="/about">使い方と出典</a> <a href="/privacy">プライバシーポリシー</a> <a href="https://bussei.jp/contact">お問い合わせ</a>',
+      copyright:'<a href="/about#rights">© 2026– Bussei.jp. All rights reserved.</a>'
+    }
+  }
+})
