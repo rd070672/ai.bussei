@@ -7,6 +7,7 @@ export const catalog={
  transport:'EuIn₂As₂ の抵抗率',phase:'二元系状態図の不変反応',papers:'論文の特徴語',trends:'研究動向の年別比較'
 }
 const settings={
+ property:['property_value',/^MagpieData mean /,'formula'],
  supercon:['Tc_K',/^MagpieData mean /,'formula'],
  xafs:['K_reference_eV',/^mu_/],steel:['UTS_MPa',/_wt_pct$/,'formula'],
  composites:['Hc_measured_A_m',/^(MgO_nm|pressure_MPa|T_C|time_min|air|nitrogen)$/],

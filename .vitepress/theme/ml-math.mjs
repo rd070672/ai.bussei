@@ -1,8 +1,9 @@
+import {supervised,regression,correlation} from './regression.mjs'
 import {Matrix,EigenvalueDecomposition} from 'ml-matrix'
 import {UMAP} from 'umap-js'
 import {forest} from './ml-forest.mjs'
 
-export const limits={isomap:350,rf:5000,pca:100000,tsne:1000,umap:5000}
+export const limits={elastic:250000,pls:250000,gam:250000,isomap:350,rf:5000,pca:250000,tsne:1000,umap:5000}
 export function random(seed=42){
  return ()=>{
   seed=(Math.imul(seed,1664525)+1013904223)>>>0
@@ -117,7 +118,7 @@ export function isomap(x,k){
  const idx=vals.map((_,i)=>i).sort((a,b)=>vals[b]-vals[a]).slice(0,2)
  return x.map((_,i)=>idx.map(j=>Math.sqrt(Math.max(0,vals[j]))*ev.eigenvectorMatrix.get(i,j)))
 }
-export function analyze({method,X,y,groups,seed,neighbors,minDist,maxDepth=8},notify=()=>{}){
+export function analyze({method,X,y,groups,seed,neighbors,minDist,maxDepth=8,...config},notify=()=>{}){
  const rng=random(seed)
  const ids=Array.from({length:X.length},(_,i)=>i)
  const limit=limits[method]
@@ -130,11 +131,12 @@ export function analyze({method,X,y,groups,seed,neighbors,minDist,maxDepth=8},no
   ids.sort((a,b)=>a-b)
  }
  const rows=ids.map(i=>X[i]),m=rows.length
- if(m<(method==='rf'?20:method==='pca'?3:6))throw Error('有効な行が不足しています。選択した列の欠測を確認してください。')
- if(method==='rf'){
-  const res=forest(rows,ids.map(i=>y[i]),ids.map(i=>groups[i]),rng,notify,maxDepth)
+ if(m<(supervised(method)?20:method==='pca'?3:6))throw Error('有効な行が不足しています。選択した列の欠測を確認してください。')
+ if(supervised(method)){
+  const train=method==='rf'?forest:(X,y,g,rng,notify)=>regression(X,y,g,rng,{method,...config},notify)
+  const res=train(rows,ids.map(i=>y[i]),ids.map(i=>groups[i]),rng,notify,maxDepth)
   if(!res.pred.every(Number.isFinite)||!Number.isFinite(res.rmse))throw Error('予測値が数値範囲外です。単位を調整してください。')
-  return {...res,ids:res.test.map(i=>ids[i]),xy:res.test.map((i,k)=>[y[ids[i]],res.pred[k]])}
+  return {...res,R:correlation(res.pred,res.test.map(i=>y[ids[i]])),ids:res.test.map(i=>ids[i]),xy:res.test.map((i,k)=>[y[ids[i]],res.pred[k]])}
  }
  const {z,keep,omitted}=projectInput(rows)
  if(method==='pca')return {...pca(z),ids,keep,omitted}

@@ -23,7 +23,7 @@ function checkFile(event){
 async function load(){
  const selected=period.value
  failed.value=false
- if(name==='local'||name==='ml'){data.value=[];return}
+ if(name==='properties'||name==='local'||name==='ml'){data.value=[];return}
  try{
   if(name==='papers'&&!periods.value.length){
    const list=await fetch('/data/paper-periods.json')
@@ -61,7 +61,7 @@ onMounted(load)
      <a href="/pilot">機械学習の解析例を見る →</a>
      <a href="/benchmark">データ別の精度を確認する →</a>
     </template>
-    <template v-else-if="name!=='local'">
+    <template v-else-if="name!=='local'&&name!=='properties'">
      <a :href="'/ml?data='+name">収録データの標準設定で解析 →</a>
      <a v-for="[key,title] in examples.filter(e=>e[3]===name)" :key="key" :href="'/pilot?view='+key">{{title}}の例 →</a>
      <a href="/local">手元のCSVを使う →</a>

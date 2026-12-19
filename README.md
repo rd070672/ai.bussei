@@ -167,3 +167,21 @@ node --test tests/supercon.test.mjs
 ### 超伝導体の材料系別表示
 
 材料系は `scripts/supercon_stats.py` の system 関数で組成ごとに一つ決め、全データと材料系ごとに相関を計算します。分類を修正したら上記のコマンドでデータを再生成します。名称とライト・ダークの色は `.vitepress/theme/supercon.mjs` の systems、凡例と分類条件は Supercon.vue にあります。分類は組成に基づく目安です。
+
+
+## 物性別の相関と候補探索
+
+[物性別の相関と候補探索](https://ai.bussei.jp/properties) で10物性を切り替えます。材料系、元素、構造、出典の順に絞り込み、相関ランキングの名前で横軸を変更します。チェックした列は機械学習とCSVに引き継ぎます。未選択時は Magpie の組成加重平均22列を使います。
+
+- 出典と定義は `.vitepress/theme/property-meta.mjs` にあります。原データはリポジトリ外に保存します。再配布条件を確認してから、取得先と SHA-256 を `scripts/property-files.json` に追記します。
+- Python 3.12、matminer 0.10.1 とその依存ライブラリ、spglib、openpyxl を使います。下記はリポジトリ直下から実行します。原典を変更したときは毎回空の作業ディレクトリを指定し、MP の構造中間ファイルも再計算します。
+- 構造・磁気状態・測定条件が異なるものは別の観測です。同じ原子比の比較は探索用です。原子配置の等価性まで同定したことにはなりません。温度の自動抽出候補は原論文と照合してください。
+- 全件の分布と相関を計算します。機械学習は500万入力セルが上限です。標準設定で3回帰モデルと PCA は現在の各物性の全対象行を扱えます。RF・UMAP は最大5000行、t-SNE は1000行、Isomap は350行です。
+- シード値42、組成ごとに分割した評価の再現コマンドは `node scripts/property-trial.mjs` です。出力を確認し、更新時には UTF-8 の `src/public/property-trial.tsv` と解説を合わせます。通常の公開時に学習は再実行しません。
+
+```powershell
+python scripts/property_catalog.py ../property-cache
+node scripts/property-trial.mjs
+node --test tests/*.test.mjs
+npm run docs:build
+```

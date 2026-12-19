@@ -21,7 +21,7 @@ onUnmounted(()=>window.removeEventListener('hashchange',legacy))
   </section>
   <section id="catalog">
    <header class="heading"><h2>データベース</h2><a href="/local">手元のCSVを使う →</a></header>
-   <p class="lab-note"><a class="link" href="/about#datasets">データ別の収録範囲・原論文・利用条件</a></p>
+   <p class="lab-note"><a class="link" href="/about#datasets">データ別の収録範囲・原論文・利用条件</a>　<a class="link" href="/properties">10物性の相関・機械学習・候補探索 →</a></p>
    <p class="how">グラフや表でデータを絞り込み、そのまま機械学習に使ったり、CSVで保存したりできます。</p>
    <div class="find">
     <input type="search" aria-label="データベースを検索" placeholder="検索　例　鉄損、XAFS、鋼" v-model="term">

@@ -1,4 +1,5 @@
 <script setup>
+import {regressors,supervised} from './regression.mjs'
 import References from './References.vue'
 import {computed,ref,shallowRef,onBeforeUnmount,onMounted,watch} from 'vue'
 import {catalog,preset,describe,prepare} from './ml-data.mjs'
@@ -9,18 +10,21 @@ import XafsPlot from './XafsPlot.vue'
 import MLResult from './MLResult.vue'
 import {labels} from './properties.mjs'
 import {fmt,sources} from './research.mjs'
-const methods={rf:'ランダムフォレスト ＋ SHAP',pca:'PCA',tsne:'t-SNE',umap:'UMAP',isomap:'Isomap'}
+const methods={rf:'ランダムフォレスト ＋ SHAP',pca:'PCA',tsne:'t-SNE',umap:'UMAP',isomap:'Isomap',...regressors}
 const hints={
+ elastic:'似た説明変数が多いときに、正則化で係数を縮めて寄与の向きを調べます。α が大きいほど強く縮み、L1 比率が高いほど変数が絞られます。',
+ pls:'物性と共変動する成分を抽出します。相関の強い特徴量を含む表や分光データで、成分数と評価精度の関係を調べます。',
+ gam:'各変数と予測値の関係を折れ線で近似し、足し合わせます。分位点の数を変えて、飽和やしきい値の候補を探せます。',
  isomap:'近い試料同士を結び、経路に沿った距離を二次元で近似します。グラフが分かれるときは近傍数を増やします。',
  rf:'組成や測定条件から物性を予測し、どの変数が予測に寄与したかをSHAPで調べます。',
  pca:'多数の変数を2つの主成分にまとめます。試料の分布と、各軸に効く変数を確認できます。',
  tsne:'元のデータでよく似た試料が近くに集まるように配置します。局所的なまとまりに注目してください。',
  umap:'試料どうしの近さを二次元で表します。近傍数を変えて、まとまり方の変化を確認できます。'
 }
-const caps={isomap:350,rf:5000,pca:100000,tsne:1000,umap:5000}
-const depth=ref(8)
+const caps={elastic:250000,pls:250000,gam:250000,isomap:350,rf:5000,pca:250000,tsne:1000,umap:5000}
+const depth=ref(8),alpha=ref(.03),ratio=ref(.5),knots=ref(6),components=ref(3)
 const firstQuery=new URLSearchParams(globalThis.location?.search)
-const names={...labels,K_reference_eV:'K端基準 (eV)',Hc_measured_A_m:'保磁力（A/m）',J_T:'磁気分極（T）',loss_kW_m3:'鉄損（kW/m³）',mu_real:'透磁率の実部',K_VRH_GPa:'体積弾性率（GPa）',AM:'完全非晶質の有無',icosahedra:'正二十面体型の原子数',resistivity_uOhm_cm:'抵抗率（μΩ cm）',edge_eV:'微分最大のエネルギー（eV）'}
+const names={property_value:"選択した物性",...labels,K_reference_eV:'K端基準 (eV)',Hc_measured_A_m:'保磁力（A/m）',J_T:'磁気分極（T）',loss_kW_m3:'鉄損（kW/m³）',mu_real:'透磁率の実部',K_VRH_GPa:'体積弾性率（GPa）',AM:'完全非晶質の有無',icosahedra:'正二十面体型の原子数',resistivity_uOhm_cm:'抵抗率（μΩ cm）',edge_eV:'微分最大のエネルギー（eV）'}
 const table=shallowRef(null),meta=shallowRef(null),answer=shallowRef(null)
 const source=ref('steel'),method=ref('rf'),target=ref(-1),features=ref([]),group=ref(-1),seed=ref(42),neighbors=ref(15),minDist=ref(.15)
 const selected=ref(false),file=ref(null),busy=ref(false),progress=ref(0),loading=ref(''),error=ref(''),filename=ref('')
@@ -29,16 +33,16 @@ const title=i=>{const h=columns.value[i];return (names[h]?names[h]+' ・ ':'')+h
 const eligible=computed(()=>meta.value?.numeric.filter(c=>!c.skip&&target.value!==c.i)||[])
 const active=computed(()=>features.value.filter(i=>i!==target.value).sort((a,b)=>a-b))
 const tooLarge=computed(()=>table.value?.rows.length*active.value.length>5000000)
-const valid=computed(()=>table.value&&active.value.length&&!tooLarge.value?prepare(table.value,active.value,target.value,method.value==='rf'?group.value:-2):null)
+const valid=computed(()=>table.value&&active.value.length&&!tooLarge.value?prepare(table.value,active.value,target.value,predictive.value?group.value:-2):null)
 const rowCount=computed(()=>valid.value?.X.length||0)
 const maximum=computed(()=>caps[method.value])
-const rf=computed(()=>method.value==='rf')
+const predictive=computed(()=>supervised(method.value))
 let worker,ctrl,ticket=0
 function stop(){
  worker?.terminate();worker=null;busy.value=false;progress.value=0
 }
 function invalidate(){stop();answer.value=null;error.value=''}
-watch([method,target,features,seed,group,neighbors,minDist,depth],invalidate,{flush:'sync'})
+watch([method,target,features,seed,group,neighbors,minDist,depth,alpha,ratio,knots,components],invalidate,{flush:'sync'})
 watch(target,i=>{features.value=features.value.filter(f=>f!==i);if(group.value===i)group.value=-1},{flush:'sync'})
 onBeforeUnmount(()=>{ticket++;stop();ctrl?.abort()})
 function defaults(){
@@ -59,13 +63,19 @@ function init(t,run=true){
  table.value=withComparison(t,base)
  meta.value=table.value===t?base:{...base,numeric:describe(table.value).numeric}
  defaults()
- if(!meta.value.numeric.length){error.value='変化のある数値列が見つかりません。見出しと単位を確認してください。';return}
+ if(t.key==='property'){
+   features.value=base.numeric.filter(c=>c.i>=12).map(c=>c.i)
+   if(base.target!==3){error.value='目的物性が一定です。材料系や絞り込み条件を変更してください。';target.value=-1;return}
+   if(!features.value.length){error.value='変化のある特徴量を選んでください。';return}
+   meta.value={...base,features:features.value}
+  }
+  if(!meta.value.numeric.length){error.value='変化のある数値列が見つかりません。見出しと単位を確認してください。';return}
  if(run){
-  method.value=['steel','composites'].includes(t.key)&&t.rows.length>=20?'rf':'pca'
+  method.value=t.key==='property'?(t.rows.length>=20?'pls':'pca'):['steel','composites'].includes(t.key)&&t.rows.length>=20?'rf':'pca'
   const requested=firstQuery.get('method')
   if(firstQuery.get('data')===source.value&&Object.hasOwn(methods,requested))method.value=requested
   firstQuery.delete('method')
-  if(!rf.value&&active.value.length===1&&target.value>=0&&!meta.value.numeric.find(c=>c.i===target.value)?.skip){
+  if(!predictive.value&&active.value.length===1&&target.value>=0&&!meta.value.numeric.find(c=>c.i===target.value)?.skip){
    const previous=target.value;target.value=-1;features.value=[...features.value,previous]
   }
   if(active.value.length)execute()
@@ -119,15 +129,15 @@ async function read(e){
 }
 function execute(){
  invalidate()
- if(!active.value.length||(!rf.value&&active.value.length<2)){error.value=rf.value?'説明変数を1列以上選んでください。':'低次元化には説明変数を2列以上選んでください。';return}
- if(rf.value&&target.value<0){error.value='予測する物性を選んでください。';return}
+ if(!active.value.length||(!predictive.value&&active.value.length<2)){error.value=predictive.value?'説明変数を1列以上選んでください。':'低次元化には説明変数を2列以上選んでください。';return}
+ if(predictive.value&&target.value<0){error.value='予測する物性を選んでください。';return}
  if(!Number.isInteger(seed.value)||seed.value<0||seed.value>4294967295){error.value='シード値は0〜4294967295の整数です。';return}
  if(tooLarge.value){error.value='計算量を抑えるため、入力を500万セル以内に絞ってください。';return}
  if(!valid.value?.ids.length){error.value='有効な行がありません。欠測の多い列を外してください。';return}
  const ds=valid.value
- if(rf.value&&active.value.some((_,j)=>ds.X.every((r,i)=>r[j]===ds.y[i]))){error.value='目的変数と同じ値の説明変数があります。該当列を外してください。';return}
+ if(predictive.value&&active.value.some((_,j)=>ds.X.every((r,i)=>r[j]===ds.y[i]))){error.value='目的変数と同じ値の説明変数があります。該当列を外してください。';return}
  busy.value=true
- const config={method:method.value,seed:method.value==='pca'?42:seed.value,neighbors:neighbors.value,minDist:minDist.value,maxDepth:depth.value}
+ const config={method:method.value,seed:method.value==='pca'?42:seed.value,neighbors:neighbors.value,minDist:minDist.value,maxDepth:depth.value,alpha:alpha.value,ratio:ratio.value,knots:knots.value,components:components.value}
  try{
   const engine=new Worker(new URL('./ml.worker.mjs',import.meta.url),{type:'module'})
   worker=engine
@@ -144,8 +154,9 @@ function execute(){
   engine.postMessage({...config,X:ds.X,y:ds.y,groups:ds.groups})
  }catch(e){stop();error.value=e.message}
 }
-const incoming=consume()
-const selectedName=incoming?.key==='local'?'手元のCSV':catalog[incoming?.presetName]||'選択データ'
+const props=defineProps({input:Object})
+const incoming=props.input||consume()
+const selectedName=incoming?.key==='local'?'手元のCSV':incoming?.displayName||catalog[incoming?.presetName]||'選択データ'
 onMounted(()=>{
  if(incoming){source.value='selected';selected.value=true}
  else if(Object.hasOwn(catalog,firstQuery.get('data')))source.value=firstQuery.get('data')
@@ -164,6 +175,7 @@ onMounted(()=>{
    <input hidden ref="file" type="file" accept=".csv,text/csv" @change="read">
    <button class="secondary" @click="file.click()">CSVを開く</button>
    <span class="small">{{filename||'UTF-8・25 MBまで'}}　端末内で処理</span>
+   <a class="link" href="/properties">10物性から選ぶ →</a>
    <a class="link" href="/local">CSVの行・列を先に選ぶ →</a>
   </div>
   <p v-if="loading" role="status">{{loading}}…</p>
@@ -174,27 +186,31 @@ onMounted(()=>{
    <p class="lab-note" v-if="table.note">{{table.note}}</p>
   <h2 class="step"><span>2</span>解析方法を選ぶ<a v-if="answer" class="link jump" href="#analysis-results">結果へ ↓</a></h2>
   <div class="ml-tabs" aria-label="解析方法">
-    <button v-for="(text,k) in methods" :key="k" :aria-pressed="method===k" @click="method=k;if(rf&&target<0)defaults();execute()">{{text}}</button>
+    <button v-for="(text,k) in methods" :key="k" :aria-pressed="method===k" @click="method=k;if(predictive&&target<0)defaults();execute()">{{text}}</button>
    </div>
    <p class="method-hint">{{hints[method]}}</p>
    <div class="controls ml-config">
-    <label>{{rf?'目的変数 ・ 予測したい物性':'色分け ・ 座標計算から除外'}}
-     <select v-model="target"><option v-if="!rf" :value="-1">色分けなし</option>
+    <label>{{predictive?'目的変数 ・ 予測したい物性':'色分け ・ 座標計算から除外'}}
+     <select v-model="target"><option v-if="!predictive" :value="-1">色分けなし</option>
       <option v-for="c in meta.numeric" :key="c.i" :value="c.i">{{title(c.i)}}</option>
      </select>
     </label>
-    <label v-if="rf">学習・評価の分け方<select v-model="group">
+    <label v-if="predictive">学習・評価の分け方<select v-model="group">
      <option :value="-1">同じ説明変数をまとめる</option><option :value="-2">行ごとに分割</option>
      <option v-for="(h,i) in columns" :disabled="i===target" :key="i" :value="i">{{({formula:'組成式',paper_doi:'原論文',file:'測定ファイル',system:'合金系'})[h]||h}} ごと</option>
     </select></label>
-    <label v-if="rf">木の最大深さ<select v-model="depth"><option :value="5">5</option><option :value="8">8</option></select></label>
+    <label v-if="method==='pls'">潜在成分数（上限）<select v-model="components"><option v-for="k in [1,2,3,5,8,10,15,20]" :key="k" :value="k">{{k}}</option></select></label>
+    <label v-if="method==='gam'||method==='elastic'">正則化 α<select v-model="alpha"><option v-for="x in [.001,.003,.01,.03,.1,.3,1]" :key="x" :value="x">{{x}}</option></select></label>
+    <label v-if="method==='elastic'">L1 比率<select v-model="ratio"><option v-for="x in [0,.1,.5,.9,1]" :key="x" :value="x">{{x}}</option></select></label>
+    <label v-if="method==='gam'">分位点の数<select v-model="knots"><option v-for="k in [3,4,6,8,10,12]" :key="k" :value="k">{{k}}</option></select></label>
+    <label v-if="method==='rf'">木の最大深さ<select v-model="depth"><option :value="5">5</option><option :value="8">8</option></select></label>
     <label v-if="method==='umap'||method==='isomap'||method==='tsne'">{{method!=='tsne'?'近傍数':'Perplexity'}}<select v-model="neighbors"><option v-for="k in [3,5,10,15,30,50]" :key="k" :value="k">{{k}}</option></select></label>
     <label v-if="method==='umap'">min_dist<select v-model="minDist"><option v-for="x in [0,.05,.15,.3,.5,.8]" :key="x" :value="x">{{x}}</option></select></label>
     <label v-if="method!=='pca'">シード値<input type="number" min="0" max="4294967295" v-model.number="seed"></label>
     <button class="export push" @click="busy?stop():execute()">{{busy?'中断する':'解析を実行'}}</button>
    </div>
    <p class="lab-note" v-if="table.rows.length<20">この表は20行未満です。回帰の学習・評価には行数が不足するため、PCA・t-SNE・UMAPで比較してください。</p>
-   <div class="ml-compare" v-if="rf&&table.comparison">
+   <div class="ml-compare" v-if="predictive&&table.comparison">
     条件を変えて再計算
     <button type="button" class="link" @click="compareSettings(false)">標準条件</button>
     <button type="button" class="link" @click="compareSettings(true)">{{variants[table.key]}}</button>
@@ -220,6 +236,9 @@ onMounted(()=>{
   <p v-if="error" role="alert" class="readout">{{error}}</p>
   <p class="lab-note" v-if="table">手法の参考文献　
    <template v-if="method==='rf'"><a href="https://doi.org/10.1023/A:1010933404324">L. Breiman, Random Forests (2001)</a> ・ <a href="https://arxiv.org/abs/1705.07874">S. Lundberg &amp; S.-I. Lee, SHAP (2017)</a></template>
+   <a v-else-if="method==='elastic'" href="https://doi.org/10.1111/j.1467-9868.2005.00503.x">H. Zou &amp; T. Hastie, Regularization and variable selection via the elastic net (2005)</a>
+   <a v-else-if="method==='pls'" href="https://doi.org/10.1016/S0169-7439(01)00155-1">S. Wold et al., PLS-regression (2001)</a>
+   <a v-else-if="method==='gam'" href="https://doi.org/10.1214/ss/1177013604">T. Hastie &amp; R. Tibshirani, Generalized Additive Models (1986)</a>
    <a v-else-if="method==='pca'" href="https://doi.org/10.1098/rsta.2015.0202">I. Jolliffe &amp; J. Cadima, Principal component analysis (2016)</a>
    <a v-else-if="method==='umap'" href="https://arxiv.org/abs/1802.03426">L. McInnes et al., UMAP (2018)</a>
    <a v-else-if="method==='tsne'" href="https://www.jmlr.org/papers/v9/vandermaaten08a.html">L. van der Maaten &amp; G. Hinton, Visualizing Data using t-SNE (2008)</a>

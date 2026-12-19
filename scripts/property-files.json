@@ -1,0 +1,58 @@
+{
+  "ferro.csv": [
+    "https://raw.githubusercontent.com/blondegeek/ferroelectric_search_site/82a2b939922bfd7d5f7e40ed3616dab9f0065a83/csv/smooth_table_data.csv",
+    "e578d51d23942ca9506d272c59334169f377915dee89597e98d59c5caaab9035"
+  ],
+  "ferro-license": [
+    "https://raw.githubusercontent.com/blondegeek/ferroelectric_search_site/master/LICENSE",
+    "ff67ab9848155227740782e01370df82909f2a3430799d02d15d3d608993dd13"
+  ],
+  "matlic": [
+    "https://raw.githubusercontent.com/materialsproject/matbench/main/LICENSE",
+    "1bb3c2838fc924866eb6795fe54e1b91b9a835c21388f3aa57e7f983755ff1a5"
+  ],
+  "cal.xlsx": [
+    "https://mdr.nims.go.jp/filesets/a16fd3fa-5839-4799-a69d-2ddef6162e83/download",
+    "a752ab8e4f397284dc022d07025a1b1545671349fcc8ffb87eba69b9a667a8a4"
+  ],
+  "jar.zip": [
+    "https://ndownloader.figshare.com/files/38521619",
+    "d4c64660e9e1fa45c82bd8868a96ec10162195eed69636445972c05550d8d0d6"
+  ],
+  "ion.csv": [
+    "https://raw.githubusercontent.com/NRC-Mila/OBELiX/main/data/downloads/all.csv",
+    "54f6265ef84d16a919d08c6815f14b0fd7465fa00090bee2511c16c042e57f3c"
+  ],
+  "extra1": [
+    "https://static-content.springer.com/esm/art%3A10.1038%2Fs41524-023-01113-5/MediaObjects/41524_2023_1113_MOESM2_ESM.csv",
+    "0897af4e32005b4babb3a5c0cfeae700fc9892a97187385131d34c660ca826c7"
+  ],
+  "ct.csv": [
+    "https://ndownloader.figshare.com/files/58482613",
+    "1bd9b9d6071d8aa1f1652ca64f65a07d463cdf0abcea96936ea7d37626852d38"
+  ],
+  "piezo.gz": [
+    "https://ndownloader.figshare.com/files/13220621",
+    "dc9d04836f7f91ecb4ef6dc23e42468571be857f0fccafdfb51a5a40f19db898"
+  ],
+  "expt_gap.gz": [
+    "https://ndownloader.figshare.com/files/13464434",
+    "2d0980e3533c1ba6ad6e392a88f08cfcf2d311d4b7fe6eb0b0c8e876211dfda3"
+  ],
+  "citrine_thermal_conductivity.gz": [
+    "https://ndownloader.figshare.com/files/13314470",
+    "8490997195d6ec912705a5b2322726e53a72c26143a7e63fe0f962ccc6232b2c"
+  ],
+  "double_perovskites_gap.gz": [
+    "https://ndownloader.figshare.com/files/13309157",
+    "746072db995ec46f44b67c3f55fccdc24a7ec6233be1b96cc52dab8db4bf0ba4"
+  ],
+  "matbench_mp_gap.gz": [
+    "https://ml.materialsproject.org/projects/matbench_mp_gap.json.gz",
+    "58b65746bd88329986ed66031a2ac1369c7c522f7bc9f9081528e07097c2c057"
+  ],
+  "dx.csv": [
+    "https://www.nims.go.jp/group/spintheory/database/DXMag_HeuslerDB_2026-09-16.csv",
+    "ecccf7616fa529ed04b70904d3ba74a35b2db6f8e49078939c54b455872387a5"
+  ]
+}
