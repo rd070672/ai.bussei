@@ -48,7 +48,7 @@ export default defineConfig({
     }},
     nav:[{text:'データベース',link:'/#catalog'},{text:'解析と比較',items:projects.map(([key,text])=>({text,link:'/'+key}))},{text:'機械学習',link:'/ml'},{text:'解析例',link:'/pilot'},{text:'検証結果',link:'/benchmark'},{text:'使い方と出典',link:'/about'}],
     outline:{label:'目次'},returnToTopLabel:'ページ上部へ',
-    socialLinks:[{icon:'github',link:'https://github.com/rd070672/ai.bussei'}],
+    socialLinks:[{icon:'x',link:'https://x.com/antimeron'},{icon:'github',link:'https://github.com/rd070672/ai.bussei'}],
     footer:{
       message:'<a href="/about">使い方と出典</a> <a href="/privacy">プライバシーポリシー</a> <a href="https://bussei.jp/contact">お問い合わせ</a>',
       copyright:'<a href="/about#rights">© 2026– Bussei.jp. All rights reserved.</a>'
