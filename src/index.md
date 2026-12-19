@@ -13,6 +13,7 @@ hero:
 import Explorer from '../.vitepress/theme/Explorer.vue'
 const sections = [
   ['論文と研究動向', [
+    ["/benchmark","機械学習の検証結果","物性予測の精度と二次元マップの比較"],
     ["/papers","arXiv 論文マップ","研究分野ごとの投稿数と、論文同士のつながり"],
     ["/trends","研究動向と分野のつながり","10年間の投稿数と新しい研究テーマ"]
   ]],

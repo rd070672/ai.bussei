@@ -1,9 +1,9 @@
 // CART with bootstrap resampling. Node frequencies include bootstrap multiplicities.
 const mean=(ids,y)=>ids.reduce((s,i)=>s+y[i],0)/ids.length
-function tree(X,y,ids,depth,rng){
+function tree(X,y,ids,depth,rng,maxDepth){
  const p=X[0].length
  const node={n:ids.length,value:mean(ids,y)}
- if(depth===8||ids.length<4)return node
+ if(depth===maxDepth||ids.length<4)return node
  const vars=Array.from({length:p},(_,i)=>i)
  let best=0,feature,cut
  for(let j=0;j<Math.ceil(p*2/3);j++){
@@ -22,7 +22,7 @@ function tree(X,y,ids,depth,rng){
  if(feature==null)return node
  const a=[],b=[]
  for(const id of ids)(X[id][feature]<=cut?a:b).push(id)
- return {...node,feature,cut,left:tree(X,y,a,depth+1,rng),right:tree(X,y,b,depth+1,rng)}
+ return {...node,feature,cut,left:tree(X,y,a,depth+1,rng,maxDepth),right:tree(X,y,b,depth+1,rng,maxDepth)}
 }
 
 export function predictTree(node,x){
@@ -74,14 +74,15 @@ export function partition(groups,rng){
  if(train.length<10||test.length<2)throw Error('学習用10行、評価用2行以上になるようグループまたはデータを変更してください。')
  return {train,test}
 }
-export function forest(X,y,groups,rng,notify=()=>{}){
+export function forest(X,y,groups,rng,notify=()=>{},maxDepth=8){
+ if(!Number.isInteger(maxDepth)||maxDepth<1||maxDepth>8)throw Error('木の深さは1〜8を指定してください。')
  const {train,test}=partition(groups,rng)
  const p=X[0].length,nTrees=48
  if(!train.some(i=>y[i]!==y[train[0]]))throw Error('学習用の目的変数が一定です。別の列を指定してください。')
  const pred=test.map(()=>0),shap=test.map(()=>Array(p).fill(0))
  let base=0
  for(let k=0;k<nTrees;k++){
-  const root=tree(X,y,train.map(()=>train[Math.floor(rng()*train.length)]),0,rng)
+  const root=tree(X,y,train.map(()=>train[Math.floor(rng()*train.length)]),0,rng,maxDepth)
   base+=root.value/nTrees
   test.forEach((i,j)=>{
    pred[j]+=predictTree(root,X[i])/nTrees

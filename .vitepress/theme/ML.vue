@@ -3,11 +3,14 @@ import {computed,ref,shallowRef,onBeforeUnmount,onMounted,watch} from 'vue'
 import {catalog,preset,describe,prepare} from './ml-data.mjs'
 import {parseCsv} from './local-csv.mjs'
 import {consume} from './ml-share.mjs'
+import {variants,withComparison} from './ml-variants.mjs'
 import MLResult from './MLResult.vue'
 import {labels} from './properties.mjs'
 import {fmt,sources} from './research.mjs'
 const methods={rf:'ランダムフォレスト ＋ SHAP',pca:'PCA',tsne:'t-SNE',umap:'UMAP'}
 const caps={rf:5000,pca:100000,tsne:1000,umap:5000}
+const depth=ref(8)
+const firstQuery=new URLSearchParams(globalThis.location?.search)
 const names={...labels,Hc_measured_A_m:'保磁力（A/m）',J_T:'磁気分極（T）',loss_kW_m3:'鉄損（kW/m³）',mu_real:'透磁率の実部',K_VRH_GPa:'体積弾性率（GPa）',AM:'完全非晶質の有無',icosahedra:'正二十面体型の原子数',resistivity_uOhm_cm:'抵抗率（μΩ cm）',edge_eV:'微分最大のエネルギー（eV）'}
 const table=shallowRef(null),meta=shallowRef(null),answer=shallowRef(null)
 const source=ref('steel'),method=ref('rf'),target=ref(-1),features=ref([]),group=ref(-1),seed=ref(42),neighbors=ref(15),minDist=ref(.15)
@@ -26,19 +29,33 @@ function stop(){
  worker?.terminate();worker=null;busy.value=false;progress.value=0
 }
 function invalidate(){stop();answer.value=null;error.value=''}
-watch([method,target,features,seed,group,neighbors,minDist],invalidate,{flush:'sync'})
+watch([method,target,features,seed,group,neighbors,minDist,depth],invalidate,{flush:'sync'})
 watch(target,i=>{features.value=features.value.filter(f=>f!==i);if(group.value===i)group.value=-1},{flush:'sync'})
 onBeforeUnmount(()=>{ticket++;stop();ctrl?.abort()})
 function defaults(){
  const d=meta.value
  target.value=d.target;features.value=d.features.slice();group.value=d.group
 }
+function compareSettings(useExtra){
+ defaults()
+ if(useExtra){
+  const alt=table.value.comparison
+  features.value=alt.features.slice()
+  group.value=alt.group
+ }
+ execute()
+}
 function init(t,run=true){
- table.value=t;meta.value=describe(t)
+ const base=describe(t)
+ table.value=withComparison(t,base)
+ meta.value=table.value===t?base:{...base,numeric:describe(table.value).numeric}
  defaults()
  if(!meta.value.numeric.length){error.value='変化のある数値列が見つかりません。見出しと単位を確認してください。';return}
  if(run){
-  method.value=['steel','composites','process'].includes(t.key)&&t.rows.length>=20?'rf':'pca'
+  method.value=['steel','composites'].includes(t.key)&&t.rows.length>=20?'rf':'pca'
+  const requested=firstQuery.get('method')
+  if(firstQuery.get('data')===source.value&&Object.hasOwn(methods,requested))method.value=requested
+  firstQuery.delete('method')
   if(!rf.value&&active.value.length===1&&target.value>=0&&!meta.value.numeric.find(c=>c.i===target.value)?.skip){
    const previous=target.value;target.value=-1;features.value=[...features.value,previous]
   }
@@ -94,7 +111,7 @@ function execute(){
  const ds=valid.value
  if(rf.value&&active.value.some((_,j)=>ds.X.every((r,i)=>r[j]===ds.y[i]))){error.value='目的変数と同じ値の説明変数があります。該当列を外してください。';return}
  busy.value=true
- const config={method:method.value,seed:method.value==='pca'?42:seed.value,neighbors:neighbors.value,minDist:minDist.value}
+ const config={method:method.value,seed:method.value==='pca'?42:seed.value,neighbors:neighbors.value,minDist:minDist.value,maxDepth:depth.value}
  try{
   const engine=new Worker(new URL('./ml.worker.mjs',import.meta.url),{type:'module'})
   worker=engine
@@ -103,7 +120,9 @@ function execute(){
    if('progress' in data){progress.value=Math.round(data.progress*100);return}
    stop()
    if(data.error){error.value=data.error;return}
-   answer.value={...data.result,config,target:target.value,features:active.value,group:group.value,index:data.result.ids.map(i=>ds.ids[i]),total:rowCount.value}
+   const used=data.result.keep?.map(i=>active.value[i])??active.value
+   const omitted=data.result.omitted?.map(i=>columns.value[active.value[i]])??[]
+   answer.value={...data.result,config,target:target.value,features:used,omitted,group:group.value,index:data.result.ids.map(i=>ds.ids[i]),total:rowCount.value}
   }
   engine.onerror=()=>{if(engine===worker){stop();error.value='計算を完了できませんでした。行数または列数を減らしてください。'}}
   engine.postMessage({...config,X:ds.X,y:ds.y,groups:ds.groups})
@@ -112,6 +131,7 @@ function execute(){
 const incoming=consume()
 onMounted(()=>{
  if(incoming){source.value='selected';selected.value=true}
+ else if(Object.hasOwn(catalog,firstQuery.get('data')))source.value=firstQuery.get('data')
  choose()
 })
 </script>
@@ -126,11 +146,12 @@ onMounted(()=>{
    <input hidden ref="file" type="file" accept=".csv,text/csv" @change="read">
    <button class="secondary" @click="file.click()">CSVを開く</button>
    <span class="small">{{filename||'UTF-8 ・ 25 MBまで'}}　端末内で処理します</span>
+   <a class="link" href="/benchmark">全データの検証結果 →</a>
   </div>
   <p v-if="loading" role="status">{{loading}}…</p>
   <template v-if="table&&meta">
    <p class="lab-note" v-if="table.note">{{table.note}}</p>
-   <div class="ml-tabs" aria-label="解析方法">
+  <div class="ml-tabs" aria-label="解析方法">
     <button v-for="(text,k) in methods" :key="k" :aria-pressed="method===k" @click="method=k;if(rf&&target<0)defaults();execute()">{{text}}</button>
    </div>
    <div class="controls ml-config">
@@ -143,10 +164,17 @@ onMounted(()=>{
      <option :value="-1">同じ説明変数をまとめる</option><option :value="-2">行ごとに分割</option>
      <option v-for="(h,i) in columns" :disabled="i===target" :key="i" :value="i">{{({formula:'組成式',paper_doi:'原論文',file:'測定ファイル',system:'合金系'})[h]||h}} ごと</option>
     </select></label>
+    <label v-if="rf">木の最大深さ<select v-model="depth"><option :value="5">5</option><option :value="8">8</option></select></label>
     <label v-if="method==='umap'||method==='tsne'">{{method==='umap'?'近傍数':'Perplexity'}}<select v-model="neighbors"><option v-for="k in [3,5,10,15,30,50]" :key="k" :value="k">{{k}}</option></select></label>
     <label v-if="method==='umap'">min_dist<select v-model="minDist"><option v-for="x in [0,.05,.15,.3,.5,.8]" :key="x" :value="x">{{x}}</option></select></label>
     <label v-if="method!=='pca'">乱数種<input type="number" min="0" max="4294967295" v-model.number="seed"></label>
     <button class="export push" @click="busy?stop():execute()">{{busy?'中断する':'解析を実行'}}</button>
+   </div>
+   <p class="lab-note" v-if="table.rows.length<20">この表は20行未満です。回帰の学習・評価には行数が不足するため、PCA・t-SNE・UMAPで比較してください。</p>
+   <div class="ml-compare" v-if="rf&&table.comparison">
+    条件を変えて再計算
+    <button type="button" class="link" @click="compareSettings(false)">標準条件</button>
+    <button type="button" class="link" @click="compareSettings(true)">{{variants[table.key]}}</button>
    </div>
    <details class="ml-options">
     <summary>説明変数を選ぶ　{{active.length}} 列　<span>{{active.slice(0,4).map(i=>columns[i]).join('、')}}{{active.length>4?' ほか':''}}</span></summary>
@@ -160,6 +188,7 @@ onMounted(()=>{
     <strong v-if="rowCount>maximum">　無作為抽出 {{fmt(maximum)}} 行</strong>
     <span v-if="busy" role="status">　計算中 {{progress||''}}{{progress?'%':'…'}}</span>
    </div>
+   <p class="lab-note" v-if="answer?.omitted.length">抽出後に一定値となった {{answer.omitted.length}} 列を座標計算から除きました（{{answer.omitted.join('、')}}）。元データはCSVに残ります。</p>
    <MLResult v-if="answer" :result="answer" :table="table"/>
    <p class="lab-note" v-if="sources[table.key]">出典　<a :href="sources[table.key][1].startsWith('10.')?'https://doi.org/'+sources[table.key][1]:sources[table.key][1]">{{sources[table.key][0]}}</a> ・ <a :href="sources[table.key][2]">利用条件</a></p>
    <p class="lab-note" v-if="!answer&&!busy&&!error">列と解析方法を確認し、「解析を実行」を押してください。</p>
@@ -170,6 +199,7 @@ onMounted(()=>{
 </template>
 <style scoped>
 .ml-panel{overflow-wrap:anywhere}
+.ml-compare{display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px;margin-bottom:14px;color:var(--muted)}
 .ml-panel .controls{margin-block:0}
 .ml-panel .ml-source .secondary{border:1px solid var(--vp-c-divider);border-radius:8px;padding:9px 16px;min-height:42px}
 .ml-panel .ml-source{border-bottom:none;align-items:end;padding-bottom:10px}

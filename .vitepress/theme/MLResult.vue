@@ -75,12 +75,12 @@ const bars=computed(()=>{
 function output(){
  const extra=rf?['ml_prediction','ml_error','ml_base',...names.map(h=>'SHAP_'+h)]:[method+'_1',method+'_2']
  const group=r.group===-2?'row':r.group===-1?'same X':header[r.group]
- const config=[method,yname,names.join('|'),r.config.seed,rf?group:(r.k||''),method==='umap'?r.config.minDist:'']
+ const config=[method,yname,names.join('|'),r.config.seed,rf?group:(r.k||''),method==='umap'?r.config.minDist:'',rf?r.config.maxDepth:'']
  const records=data.map((row,i)=>[...row,r.index[i]+1,...(rf?[r.pred[i],r.pred[i]-r.xy[i][0],r.base,...r.shap[i]]:r.xy[i]),...config])
- save(t.key,[...header,'ml_row',...extra,'ml_method','ml_target','ml_features','ml_seed','ml_split_or_neighbors','ml_min_dist'],records,'Bussei.jp ML / '+(rf?'test rows only, tree path dependent SHAP':'standardized X, two coordinates')+' / https://ai.bussei.jp/about#ml')
+ save(t.key,[...header,'ml_row',...extra,'ml_method','ml_target','ml_features','ml_seed','ml_split_or_neighbors','ml_min_dist','ml_max_depth'],records,'Bussei.jp ML / '+(rf?'test rows only, tree path dependent SHAP':'standardized X, two coordinates')+' / https://ai.bussei.jp/about#ml')
 }
 function importance(){
- save(t.key,rf?['feature','mean_abs_SHAP','target','base','seed']:['feature','PC1_vector','PC2_vector','PC1_fraction','PC2_fraction'],names.map((n,i)=>rf?[n,r.scores[i],yname,r.base,r.config.seed]:[n,r.axes[0][i],r.axes[1][i],...r.variance.slice(0,2)]),'Bussei.jp ML / '+method)
+ save(t.key,rf?['feature','mean_abs_SHAP','target','base','seed','max_depth']:['feature','PC1_vector','PC2_vector','PC1_fraction','PC2_fraction'],names.map((n,i)=>rf?[n,r.scores[i],yname,r.base,r.config.seed,r.config.maxDepth]:[n,r.axes[0][i],r.axes[1][i],...r.variance.slice(0,2)]),'Bussei.jp ML / '+method)
 }
 </script>
 <template>
@@ -93,6 +93,8 @@ function importance(){
    <span v-for="[k,v] in [['学習',fmt(r.train)+' 行'],['決定係数 R²',num(r.r2)],['MAE',num(r.mae)],['RMSE',num(r.rmse)],['平均値予測の MAE',num(r.naive)]]" :key="k">{{k}}<b>{{v}}</b></span>
   </div>
   <p v-if="rf&&r.mae>=r.naive" class="lab-note">この分割では平均値を使った予測と比べてMAEが改善していません。説明変数とデータの分け方を確認してください。</p>
+  <p v-if="rf&&r.r2<0" class="lab-note">R²が負です。評価データの平均を基準にした場合より二乗誤差が大きくなっています。誤差が大きい試料や分割条件を確認してください。</p>
+  <p v-if="rf&&r.r2===null" class="lab-note">評価用の目的変数が一定のため、R²は計算できません。</p>
   <p v-if="r.k" class="lab-note">{{method==='tsne'?'Perplexity':'近傍数'}} は {{r.k}} です。点の近さは探索の目安です。離れた群の距離や面積には物理的な尺度がありません。</p>
   <p v-if="pca" class="lab-note">第2主成分までの累積寄与率は {{((r.variance[0]+r.variance[1])*100).toFixed(1)}}% です。各列を平均0、標準偏差1にそろえました。</p>
   <div class="workspace">

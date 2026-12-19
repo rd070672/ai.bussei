@@ -3,9 +3,52 @@ import assert from 'node:assert/strict'
 import {analyze,standardize,pca,random} from '../.vitepress/theme/ml-math.mjs'
 import {explain,predictTree,partition} from '../.vitepress/theme/ml-forest.mjs'
 import {describe,prepare,preset} from '../.vitepress/theme/ml-data.mjs'
+import {withComparison,alternative} from '../.vitepress/theme/ml-variants.mjs'
+import {parseCsv} from '../.vitepress/theme/local-csv.mjs'
 import {readFileSync} from 'node:fs'
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,a+' != '+b)
 const sum=a=>a.reduce((s,v)=>s+v,0)
+
+test('Projection drops invariant columns after sampling and retains original indices',()=>{
+ const X=Array.from({length:24},(_,i)=>[i%5,0,i%8,3])
+ for(const method of ['tsne','pca','umap']){
+  const r=analyze({method,seed:42,X,neighbors:5,minDist:.15})
+  assert.deepEqual(r.keep,[0,2])
+  assert.deepEqual(r.omitted,[1,3])
+  assert.ok(r.xy.every(row=>row.every(Number.isFinite)))
+  if(method==='pca')assert.equal(r.axes[0].length,2)
+ }
+ assert.throws(()=>analyze({method:'pca',X:[[1,0],[2,0],[3,0]],seed:42}),/2列以上/)
+})
+
+test('Experiment table preserves features and split used in the published measurements',()=>{
+ const t={key:'process',rows:[['RT',0,1,2,3,'a'],['1350',2,4,6,8,'b'],['',3,1,2,0,'c'],['600',0,2,3,4,'d'],['25',2,3,1,4,'a']],header:['temperature_C','C_wt_pct','Mn_wt_pct','Si_wt_pct','UTS_MPa','paper_doi']}
+ const base=describe(t)
+ assert.equal(t.header[base.group],'paper_doi')
+ const ds=prepare(t,base.features,base.target,base.group)
+ const expected=alternative('process',t,ds,base.features.map(i=>t.header[i]))
+ const enriched=withComparison(t,base)
+ const trial=prepare(enriched,enriched.comparison.features,base.target,enriched.comparison.group)
+ assert.deepEqual(trial.X,expected.X)
+ assert.deepEqual(trial.y,ds.y)
+ assert.deepEqual(trial.groups,ds.groups)
+ assert.equal(trial.X[0][4],1)
+ assert.equal(trial.X[1][7],1)
+ assert.equal(trial.X[2][8],1)
+})
+
+test('Benchmark CSV reports all runs without treating small samples as predictions',()=>{
+ const [header,...rows]=parseCsv(readFileSync(new URL('../src/public/ml-trials.csv',import.meta.url),'utf8'))
+ const col=k=>header.indexOf(k)
+ const rf=rows.filter(r=>r[col('method')]==='rf')
+ assert.equal(rf.length,180)
+ assert.ok(rf.every(r=>Number(r[col('n_valid')])>=20&&Number(r[col('max_SHAP_error')])<1e-8))
+ for(const m of ['tsne','umap','pca']){
+  const records=rows.filter(r=>r[col('method')]===m)
+  assert.equal(new Set(records.map(r=>r[0])).size,19)
+  assert.ok(records.every(r=>Number(r[col('neighbor_overlap')])>=0&&Number(r[col('neighbor_overlap')])<=1))
+ }
+})
 const X=Array.from({length:150},(_,i)=>[i%11,Math.floor(i/2),Math.cos(i)])
 const args={X,groups:X.map(r=>r[1]),y:X.map(r=>r[1]**2),method:'rf',seed:42,neighbors:10,minDist:.15}
 

@@ -19,6 +19,14 @@ export function standardize(X){
  }
  return X.map(r=>r.map((v,j)=>(v-avg[j])/sd[j]))
 }
+// A rare element can disappear when a preset is sampled. Keep the column
+// indices so exports can distinguish columns used from columns omitted.
+export function projectInput(rows){
+ const keep=[],omitted=[]
+ rows[0].forEach((v,j)=>(rows.some(row=>row[j]!==v)?keep:omitted).push(j))
+ if(keep.length<2)throw Error('抽出した行で値が変化する説明変数が2列以上必要です。列か乱数種を変更してください。')
+ return {keep,omitted,z:standardize(omitted.length?rows.map(row=>keep.map(j=>row[j])):rows)}
+}
 export function pca(X){
  const x=new Matrix(X)
  const e=new EigenvalueDecomposition(x.transpose().mmul(x),{assumeSymmetric:true})
@@ -88,7 +96,7 @@ export function tsne(X,perplexity,rng,notify){
  return X.map((_,i)=>[y[2*i],y[2*i+1]])
 }
 
-export function analyze({method,X,y,groups,seed,neighbors,minDist},notify=()=>{}){
+export function analyze({method,X,y,groups,seed,neighbors,minDist,maxDepth=8},notify=()=>{}){
  const rng=random(seed)
  const ids=Array.from({length:X.length},(_,i)=>i)
  const limit=limits[method]
@@ -103,14 +111,14 @@ export function analyze({method,X,y,groups,seed,neighbors,minDist},notify=()=>{}
  const rows=ids.map(i=>X[i]),m=rows.length
  if(m<(method==='rf'?20:method==='pca'?3:6))throw Error('有効な行が不足しています。選択した列の欠測を確認してください。')
  if(method==='rf'){
-  const res=forest(rows,ids.map(i=>y[i]),ids.map(i=>groups[i]),rng,notify)
+  const res=forest(rows,ids.map(i=>y[i]),ids.map(i=>groups[i]),rng,notify,maxDepth)
   if(!res.pred.every(Number.isFinite)||!Number.isFinite(res.rmse))throw Error('予測値が数値範囲外です。単位を調整してください。')
   return {...res,ids:res.test.map(i=>ids[i]),xy:res.test.map((i,k)=>[y[ids[i]],res.pred[k]])}
  }
- const z=standardize(rows)
- if(method==='pca')return {...pca(z),ids}
+ const {z,keep,omitted}=projectInput(rows)
+ if(method==='pca')return {...pca(z),ids,keep,omitted}
  const k=Math.min(neighbors,method==='umap'?m-1:Math.max(2,Math.floor((m-1)/3)))
  const xy=method==='tsne'?tsne(z,k,rng,notify):new UMAP({nComponents:2,nNeighbors:k,minDist,nEpochs:250,random:rng}).fit(z,i=>{if(i%10===0)notify(i/250)})
  if(!xy.every(r=>r.every(Number.isFinite)))throw Error('座標を計算できませんでした。近傍数や列を変更してください。')
- return {xy,ids,k}
+ return {xy,ids,k,keep,omitted}
 }

@@ -79,6 +79,23 @@ arXivの年別統計は2016〜2025年の固定集計で、取得済みの応答�
 - Web Worker の入口は ml.worker.mjs、回帰とSHAPは ml-forest.mjs、低次元化は ml-math.mjs、図と出力は MLResult.vue です。手法の行数上限は ML.vue と ml-math.mjs の両方を確認します。
 - 依存関係を追加したため初回は npm.cmd ci を実行します。ライブラリを更新するときは src/public/ml-licenses.txt も確認します。検証は .\test と .\up --build、公開は .\up です。
 
+## 機械学習の比較を再実行する
+
+通常の更新処理とは別に検証ページとCSVを作成します。初回は npm.cmd ci、日本語版のページは src/benchmark.md、試行ごとの結果は src/public/ml-trials.csv です。次の順で実行し、各段階の成功を確認してください。
+
+```powershell
+node .vitepress/digest.mjs
+$run = Join-Path $env:TEMP ("Bussei-trials-" + [guid]::NewGuid())
+node scripts/trial.mjs $run maps
+node scripts/trial.mjs $run rf
+node scripts/trial-extra.mjs $run
+node scripts/trial-report.mjs $run (Get-Date -Format yyyy-MM-dd)
+.\test
+.\up --build
+```
+
+中断した同一実験に限り同じ $run を再利用できます。データやモデルを変更したら新規フォルダで実行してください。対象は作業ツリーに収録されたデータです。週次で公開される論文は収録版と異なることがあります。実験の条件は scripts/trial*.mjs と .vitepress/theme/ml-variants.mjs にあります。集計結果を読み、件数・測定単位・比較条件を確認してから公開してください。
+
 ## ページを追加する
 
 1. 公開許諾、引用情報、単位、欠損処理、版と取得日を記録します。私有データ・APIキーをリポジトリや公開ファイルに置かないでください。公開できないデータは利用条件の範囲内で /local から端末上で処理します。
