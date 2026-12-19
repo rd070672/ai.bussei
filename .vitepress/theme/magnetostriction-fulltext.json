@@ -1,0 +1,1811 @@
+[
+  {
+    "citation": "Gaikwad AS et al., Stoichiometry-engineered cobalt ferrite-based nanomaterials with tunable magnetism, magnetostriction, and in vitro cytotoxicity, Discov Nano (2026).",
+    "doi": "10.1186/s11671-026-05074-8",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13731537/",
+    "rows": [
+      {
+        "anchor": "Sec9",
+        "locator": "Magnetostriction studies, Fig. 4 と Table 1",
+        "family": "スピネル",
+        "method": "縦磁歪（焼結体）・磁化は原表の質量基準",
+        "specimen": "焼結体",
+        "temp": "室温",
+        "type": "実験",
+        "formula": "Co0.5Fe2.5O4",
+        "condition": "x = 0.5",
+        "parallel": -350,
+        "field": "6.2 kOe"
+      },
+      {
+        "anchor": "Sec9",
+        "locator": "Magnetostriction studies, Fig. 4 と Table 1",
+        "family": "スピネル",
+        "method": "縦磁歪（焼結体）・磁化は原表の質量基準",
+        "specimen": "焼結体",
+        "temp": "室温",
+        "type": "実験",
+        "formula": "Co0.6Fe2.4O4",
+        "condition": "x = 0.6",
+        "parallel": -393,
+        "field": "7.3 kOe"
+      },
+      {
+        "anchor": "Sec9",
+        "locator": "Magnetostriction studies, Fig. 4 と Table 1",
+        "family": "スピネル",
+        "method": "縦磁歪（焼結体）・磁化は原表の質量基準",
+        "specimen": "焼結体",
+        "temp": "室温",
+        "type": "実験",
+        "formula": "Co0.7Fe2.3O4",
+        "condition": "x = 0.7・異相あり",
+        "parallel": -425,
+        "field": "7.5 kOe",
+        "massMs": 67.7
+      },
+      {
+        "anchor": "Sec9",
+        "locator": "Magnetostriction studies, Fig. 4 と Table 1",
+        "family": "スピネル",
+        "method": "縦磁歪（焼結体）・磁化は原表の質量基準",
+        "specimen": "焼結体",
+        "temp": "室温",
+        "type": "実験",
+        "formula": "Co0.9Fe2.1O4",
+        "condition": "x = 0.9",
+        "parallel": -320,
+        "field": "4.8 kOe"
+      },
+      {
+        "anchor": "Sec9",
+        "locator": "Magnetostriction studies, Fig. 4 と Table 1",
+        "family": "スピネル",
+        "method": "縦磁歪（焼結体）・磁化は原表の質量基準",
+        "specimen": "焼結体",
+        "temp": "室温",
+        "type": "実験",
+        "formula": "CoFe2O4",
+        "condition": "x = 1",
+        "parallel": -287,
+        "field": "3.8 kOe",
+        "massMs": 76
+      },
+      {
+        "anchor": "Sec9",
+        "locator": "Magnetostriction studies, Fig. 4 と Table 1",
+        "family": "スピネル",
+        "method": "縦磁歪（焼結体）・磁化は原表の質量基準",
+        "specimen": "焼結体",
+        "temp": "室温",
+        "type": "実験",
+        "formula": "Co1.1Fe1.9O4",
+        "condition": "x = 1.1",
+        "parallel": -265,
+        "massMs": 68.9
+      }
+    ]
+  },
+  {
+    "citation": "Anantharamaiah PN et al., Structural, Magnetic, and Magnetostriction Properties of Flexible, Nanocrystalline CoFe2O4 Films Made by Chemical Processing, ACS Omega (2022).",
+    "doi": "10.1021/acsomega.2c04943",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9730308/",
+    "rows": [
+      {
+        "anchor": "sec3.3",
+        "locator": "§3.3 Magnetic and Magnetostrictive Properties",
+        "family": "スピネル",
+        "method": "磁場依存・質量磁化",
+        "specimen": "薄膜",
+        "type": "実験",
+        "formula": "CoFe2O4",
+        "condition": "ナノ結晶・同一試料の磁場系列",
+        "strain": 0,
+        "field": "0 kOe"
+      },
+      {
+        "anchor": "sec3.3",
+        "locator": "§3.3 Magnetic and Magnetostrictive Properties",
+        "family": "スピネル",
+        "method": "磁場依存・質量磁化",
+        "specimen": "薄膜",
+        "type": "実験",
+        "formula": "CoFe2O4",
+        "condition": "ナノ結晶・同一試料の磁場系列",
+        "strain": -3,
+        "field": "1 kOe"
+      },
+      {
+        "anchor": "sec3.3",
+        "locator": "§3.3 Magnetic and Magnetostrictive Properties",
+        "family": "スピネル",
+        "method": "磁場依存・質量磁化",
+        "specimen": "薄膜",
+        "type": "実験",
+        "formula": "CoFe2O4",
+        "condition": "ナノ結晶・同一試料の磁場系列",
+        "strain": -16,
+        "field": "2 kOe"
+      },
+      {
+        "anchor": "sec3.3",
+        "locator": "§3.3 Magnetic and Magnetostrictive Properties",
+        "family": "スピネル",
+        "method": "磁場依存・質量磁化",
+        "specimen": "薄膜",
+        "type": "実験",
+        "formula": "CoFe2O4",
+        "condition": "ナノ結晶・同一試料の磁場系列",
+        "strain": -45,
+        "field": "4 kOe"
+      },
+      {
+        "anchor": "sec3.3",
+        "locator": "§3.3 Magnetic and Magnetostrictive Properties",
+        "family": "スピネル",
+        "method": "磁場依存・質量磁化",
+        "specimen": "薄膜",
+        "type": "実験",
+        "formula": "CoFe2O4",
+        "condition": "ナノ結晶・同一試料の磁場系列",
+        "strain": -67,
+        "field": "6 kOe"
+      },
+      {
+        "anchor": "sec3.3",
+        "locator": "§3.3 Magnetic and Magnetostrictive Properties",
+        "family": "スピネル",
+        "method": "磁場依存・質量磁化",
+        "specimen": "薄膜",
+        "type": "実験",
+        "formula": "CoFe2O4",
+        "condition": "ナノ結晶・同一試料の磁場系列",
+        "strain": -86,
+        "field": "8 kOe",
+        "massMs": 15.8
+      }
+    ]
+  },
+  {
+    "citation": "Massoudi J et al., Magnetic and spectroscopic properties of Ni-Zn-Al ferrite spinel: from the nanoscale to microscale, RSC Adv (2020).",
+    "doi": "10.1039/d0ra05522k",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9056800/",
+    "rows": [
+      {
+        "anchor": "fig8",
+        "locator": "Magnetostrictive properties, Fig. 8",
+        "family": "スピネル",
+        "method": "最大磁歪",
+        "specimen": "焼結体",
+        "temp": "室温",
+        "type": "実験",
+        "formula": "Ni0.6Zn0.4Fe1.5Al0.5O4",
+        "condition": "Ni1200・1200 °C 焼鈍",
+        "maximum": -10
+      }
+    ]
+  },
+  {
+    "citation": "Nabiałek A et al., Influence of the strain effect on magnetocrystalline anisotropy in Co2Fe0.4Mn0.6Si Heusler alloys, Sci Rep (2023).",
+    "doi": "10.1038/s41598-023-43979-x",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10562421/",
+    "rows": [
+      {
+        "anchor": "Tab3",
+        "locator": "Table 3・Magnetoelastic properties（VSM、式4）、C は Table 1 直前",
+        "family": "ホイスラー系",
+        "method": "ひずみ変調 FMR・VSM",
+        "specimen": "薄膜",
+        "type": "実験",
+        "formula": "Co2Fe0.4Mn0.6Si",
+        "condition": "15 nm・Ag なし",
+        "b1": -1.24,
+        "b2": -2.84,
+        "ms": 979,
+        "assumed11": 296,
+        "assumed12": 172,
+        "conversion": "10⁷ erg/cm³ = 1 MPa、1 emu/cm³ = 1 kA/m。C は補間仮定値"
+      },
+      {
+        "anchor": "Tab3",
+        "locator": "Table 3・Magnetoelastic properties（VSM、式4）、C は Table 1 直前",
+        "family": "ホイスラー系",
+        "method": "ひずみ変調 FMR・VSM",
+        "specimen": "薄膜",
+        "type": "実験",
+        "formula": "Co2Fe0.4Mn0.6Si",
+        "condition": "30 nm・Ag なし",
+        "b1": -1.91,
+        "b2": -2.79,
+        "ms": 967,
+        "assumed11": 296,
+        "assumed12": 172,
+        "conversion": "10⁷ erg/cm³ = 1 MPa、1 emu/cm³ = 1 kA/m。C は補間仮定値"
+      },
+      {
+        "anchor": "Tab3",
+        "locator": "Table 3・Magnetoelastic properties（VSM、式4）、C は Table 1 直前",
+        "family": "ホイスラー系",
+        "method": "ひずみ変調 FMR・VSM",
+        "specimen": "薄膜",
+        "type": "実験",
+        "formula": "Co2Fe0.4Mn0.6Si",
+        "condition": "50 nm・Ag なし",
+        "b1": -2.28,
+        "b2": -2.94,
+        "ms": 972,
+        "assumed11": 296,
+        "assumed12": 172,
+        "conversion": "10⁷ erg/cm³ = 1 MPa、1 emu/cm³ = 1 kA/m。C は補間仮定値"
+      },
+      {
+        "anchor": "Tab3",
+        "locator": "Table 3・Magnetoelastic properties（VSM、式4）、C は Table 1 直前",
+        "family": "ホイスラー系",
+        "method": "ひずみ変調 FMR・VSM",
+        "specimen": "薄膜",
+        "type": "実験",
+        "formula": "Co2Fe0.4Mn0.6Si",
+        "condition": "30 nm・Ag 下地",
+        "b1": -1.71,
+        "b2": -2.9,
+        "ms": 930,
+        "assumed11": 296,
+        "assumed12": 172,
+        "conversion": "10⁷ erg/cm³ = 1 MPa、1 emu/cm³ = 1 kA/m。C は補間仮定値"
+      },
+      {
+        "anchor": "Tab3",
+        "locator": "Table 3・Magnetoelastic properties（VSM、式4）、C は Table 1 直前",
+        "family": "ホイスラー系",
+        "method": "ひずみ変調 FMR・VSM",
+        "specimen": "薄膜",
+        "type": "実験",
+        "formula": "Co2Fe0.4Mn0.6Si",
+        "condition": "50 nm・Ag 下地",
+        "b1": -1.68,
+        "b2": -2.49,
+        "ms": 1040,
+        "assumed11": 296,
+        "assumed12": 172,
+        "conversion": "10⁷ erg/cm³ = 1 MPa、1 emu/cm³ = 1 kA/m。C は補間仮定値"
+      }
+    ]
+  },
+  {
+    "citation": "Chumak OM et al., Magnetoelastic interactions and magnetic damping in Co2Fe0.4Mn0.6Si and Co2FeGa0.5Ge0.5 Heusler alloys thin films for spintronic applications, Sci Rep (2021).",
+    "doi": "10.1038/s41598-021-87205-y",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8027465/",
+    "rows": [
+      {
+        "anchor": "Tab1",
+        "locator": "Table 1",
+        "family": "ホイスラー系",
+        "method": "原表の B₁₁ と換算 λs",
+        "specimen": "薄膜",
+        "type": "実験",
+        "formula": "Co2Fe0.4Mn0.6Si",
+        "condition": "15 nm・Ag なし",
+        "b11": -0.667,
+        "ls": 5.4,
+        "conversion": "B₁₁ 10⁶ erg/cm³ × 0.1 → MPa、λs 10⁻⁵ × 10 → ppm"
+      },
+      {
+        "anchor": "Tab1",
+        "locator": "Table 1",
+        "family": "ホイスラー系",
+        "method": "原表の B₁₁ と換算 λs",
+        "specimen": "薄膜",
+        "type": "実験",
+        "formula": "Co2FeGa0.5Ge0.5",
+        "condition": "15 nm・Ag あり",
+        "b11": -2.174,
+        "conversion": "B₁₁ 10⁶ erg/cm³ × 0.1 → MPa、λs 10⁻⁵ × 10 → ppm"
+      },
+      {
+        "anchor": "Tab1",
+        "locator": "Table 1",
+        "family": "ホイスラー系",
+        "method": "原表の B₁₁ と換算 λs",
+        "specimen": "薄膜",
+        "type": "実験",
+        "formula": "Co2Fe0.4Mn0.6Si",
+        "condition": "30 nm・Ag あり",
+        "b11": -1.31,
+        "ls": 10.8,
+        "conversion": "B₁₁ 10⁶ erg/cm³ × 0.1 → MPa、λs 10⁻⁵ × 10 → ppm"
+      },
+      {
+        "anchor": "Tab1",
+        "locator": "Table 1",
+        "family": "ホイスラー系",
+        "method": "原表の B₁₁ と換算 λs",
+        "specimen": "薄膜",
+        "type": "実験",
+        "formula": "Co2Fe0.4Mn0.6Si",
+        "condition": "30 nm・Ag なし",
+        "b11": -1.29,
+        "ls": 10.600000000000001,
+        "conversion": "B₁₁ 10⁶ erg/cm³ × 0.1 → MPa、λs 10⁻⁵ × 10 → ppm"
+      },
+      {
+        "anchor": "Tab1",
+        "locator": "Table 1",
+        "family": "ホイスラー系",
+        "method": "原表の B₁₁ と換算 λs",
+        "specimen": "薄膜",
+        "type": "実験",
+        "formula": "Co2FeGa0.5Ge0.5",
+        "condition": "30 nm・Ag あり",
+        "b11": -2.452,
+        "conversion": "B₁₁ 10⁶ erg/cm³ × 0.1 → MPa、λs 10⁻⁵ × 10 → ppm"
+      },
+      {
+        "anchor": "Tab1",
+        "locator": "Table 1",
+        "family": "ホイスラー系",
+        "method": "原表の B₁₁ と換算 λs",
+        "specimen": "薄膜",
+        "type": "実験",
+        "formula": "Co2FeGa0.5Ge0.5",
+        "condition": "30 nm・Ag なし",
+        "b11": -1.63,
+        "conversion": "B₁₁ 10⁶ erg/cm³ × 0.1 → MPa、λs 10⁻⁵ × 10 → ppm"
+      },
+      {
+        "anchor": "Tab1",
+        "locator": "Table 1",
+        "family": "ホイスラー系",
+        "method": "原表の B₁₁ と換算 λs",
+        "specimen": "薄膜",
+        "type": "実験",
+        "formula": "Co2Fe0.4Mn0.6Si",
+        "condition": "50 nm・Ag あり",
+        "b11": -1.75,
+        "ls": 14.399999999999999,
+        "conversion": "B₁₁ 10⁶ erg/cm³ × 0.1 → MPa、λs 10⁻⁵ × 10 → ppm"
+      },
+      {
+        "anchor": "Tab1",
+        "locator": "Table 1",
+        "family": "ホイスラー系",
+        "method": "原表の B₁₁ と換算 λs",
+        "specimen": "薄膜",
+        "type": "実験",
+        "formula": "Co2Fe0.4Mn0.6Si",
+        "condition": "50 nm・Ag なし",
+        "b11": -1.32,
+        "ls": 10.8,
+        "conversion": "B₁₁ 10⁶ erg/cm³ × 0.1 → MPa、λs 10⁻⁵ × 10 → ppm"
+      },
+      {
+        "anchor": "Tab1",
+        "locator": "Table 1",
+        "family": "ホイスラー系",
+        "method": "原表の B₁₁ と換算 λs",
+        "specimen": "薄膜",
+        "type": "実験",
+        "formula": "Co2FeGa0.5Ge0.5",
+        "condition": "50 nm・Ag あり",
+        "b11": -2.986,
+        "conversion": "B₁₁ 10⁶ erg/cm³ × 0.1 → MPa、λs 10⁻⁵ × 10 → ppm"
+      },
+      {
+        "anchor": "Tab1",
+        "locator": "Table 1",
+        "family": "ホイスラー系",
+        "method": "原表の B₁₁ と換算 λs",
+        "specimen": "薄膜",
+        "type": "実験",
+        "formula": "Co2FeGa0.5Ge0.5",
+        "condition": "50 nm・Ag なし",
+        "b11": -2.46,
+        "conversion": "B₁₁ 10⁶ erg/cm³ × 0.1 → MPa、λs 10⁻⁵ × 10 → ppm"
+      }
+    ]
+  },
+  {
+    "citation": "Merabtine S et al., Origin of relationship between ferromagnetic response and damage in stretched systems, Sci Rep (2018).",
+    "doi": "10.1038/s41598-018-32149-z",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6135773/",
+    "rows": [
+      {
+        "anchor": "Tab1",
+        "locator": "Table 1",
+        "family": "軟磁性薄膜",
+        "method": "薄膜の磁気応答",
+        "specimen": "薄膜",
+        "type": "実験",
+        "formula": "Ni80Fe20",
+        "condition": "10 nm・Kapton",
+        "ms": 750,
+        "conversion": "1 emu/cm³ = 1 kA/m"
+      },
+      {
+        "anchor": "Tab1",
+        "locator": "Table 1",
+        "family": "軟磁性薄膜",
+        "method": "薄膜の磁気応答",
+        "specimen": "薄膜",
+        "type": "実験",
+        "formula": "Ni80Fe20",
+        "condition": "20 nm・Kapton",
+        "ms": 755,
+        "filmLambda": 0.72,
+        "conversion": "1 emu/cm³ = 1 kA/m"
+      },
+      {
+        "anchor": "Tab1",
+        "locator": "Table 1",
+        "family": "軟磁性薄膜",
+        "method": "薄膜の磁気応答",
+        "specimen": "薄膜",
+        "type": "実験",
+        "formula": "Ni80Fe20",
+        "condition": "50 nm・Kapton",
+        "ms": 770,
+        "conversion": "1 emu/cm³ = 1 kA/m"
+      },
+      {
+        "anchor": "Tab1",
+        "locator": "Table 1",
+        "family": "軟磁性薄膜",
+        "method": "薄膜の磁気応答",
+        "specimen": "薄膜",
+        "type": "実験",
+        "formula": "Ni80Fe20",
+        "condition": "100 nm・Kapton",
+        "ms": 790,
+        "filmLambda": 0.75,
+        "conversion": "1 emu/cm³ = 1 kA/m"
+      },
+      {
+        "anchor": "Tab1",
+        "locator": "Table 1",
+        "family": "軟磁性薄膜",
+        "method": "薄膜の磁気応答",
+        "specimen": "薄膜",
+        "type": "実験",
+        "formula": "Co40Fe40B20",
+        "condition": "10 nm・Kapton",
+        "ms": 1030,
+        "filmLambda": 22,
+        "conversion": "1 emu/cm³ = 1 kA/m"
+      },
+      {
+        "anchor": "Tab1",
+        "locator": "Table 1",
+        "family": "軟磁性薄膜",
+        "method": "薄膜の磁気応答",
+        "specimen": "薄膜",
+        "type": "実験",
+        "formula": "Co40Fe40B20",
+        "condition": "20 nm・Kapton",
+        "ms": 1040,
+        "filmLambda": 23,
+        "conversion": "1 emu/cm³ = 1 kA/m"
+      },
+      {
+        "anchor": "Tab1",
+        "locator": "Table 1",
+        "family": "軟磁性薄膜",
+        "method": "薄膜の磁気応答",
+        "specimen": "薄膜",
+        "type": "実験",
+        "formula": "Co40Fe40B20",
+        "condition": "50 nm・Kapton",
+        "ms": 1080,
+        "conversion": "1 emu/cm³ = 1 kA/m"
+      },
+      {
+        "anchor": "Tab1",
+        "locator": "Table 1",
+        "family": "軟磁性薄膜",
+        "method": "薄膜の磁気応答",
+        "specimen": "薄膜",
+        "type": "実験",
+        "formula": "Co40Fe40B20",
+        "condition": "100 nm・Kapton",
+        "ms": 1095,
+        "filmLambda": 24,
+        "conversion": "1 emu/cm³ = 1 kA/m"
+      }
+    ]
+  },
+  {
+    "citation": "Sagasti A et al., Magnetic, Magnetoelastic and Corrosion Resistant Properties of (Fe-Ni)-Based Metallic Glasses for Structural Health Monitoring Applications, Materials (Basel) (2019).",
+    "doi": "10.3390/ma13010057",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6982346/",
+    "rows": [
+      {
+        "anchor": "materials-13-00057-t001",
+        "locator": "Table 1",
+        "family": "金属ガラス",
+        "method": "ひずみゲージ・共振法",
+        "specimen": "薄帯",
+        "type": "実験",
+        "formula": "Fe73Cr5Si10B12",
+        "condition": "x = 0",
+        "ls": 14,
+        "js": 1.12
+      },
+      {
+        "anchor": "materials-13-00057-t001",
+        "locator": "Table 1",
+        "family": "金属ガラス",
+        "method": "ひずみゲージ・共振法",
+        "specimen": "薄帯",
+        "type": "実験",
+        "formula": "Fe61Ni12Cr5Si10B12",
+        "condition": "x = 12",
+        "ls": 6,
+        "js": 0.93
+      },
+      {
+        "anchor": "materials-13-00057-t001",
+        "locator": "Table 1",
+        "family": "金属ガラス",
+        "method": "ひずみゲージ・共振法",
+        "specimen": "薄帯",
+        "type": "実験",
+        "formula": "Fe49Ni24Cr5Si10B12",
+        "condition": "x = 24",
+        "ls": 4,
+        "js": 0.8
+      },
+      {
+        "anchor": "materials-13-00057-t001",
+        "locator": "Table 1",
+        "family": "金属ガラス",
+        "method": "ひずみゲージ・共振法",
+        "specimen": "薄帯",
+        "type": "実験",
+        "formula": "Fe36.5Ni36.5Cr5Si10B12",
+        "condition": "x = 36.5",
+        "ls": 2.5,
+        "js": 0.59
+      }
+    ]
+  },
+  {
+    "citation": "Lopes AC et al., Accurate Determination of the Q Quality Factor in Magnetoelastic Resonant Platforms for Advanced Biological Detection, Sensors (Basel) (2018).",
+    "doi": "10.3390/s18030887",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5876627/",
+    "rows": [
+      {
+        "anchor": "sec2dot1-sensors-18-00887",
+        "locator": "§2.1・Fig. 2",
+        "family": "金属ガラス",
+        "method": "誘導法・ひずみゲージ",
+        "specimen": "薄帯",
+        "temp": "室温",
+        "type": "実験",
+        "formula": "Fe64Co17Si6.6B12.4",
+        "condition": "長さ 4 cm・本文概数",
+        "ls": 22,
+        "js": 1.6
+      }
+    ]
+  },
+  {
+    "citation": "Sagasti A et al., Size Dependence of the Magnetoelastic Properties of Metallic Glasses for Actuation Applications, Sensors (Basel) (2019).",
+    "doi": "10.3390/s19194296",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6806312/",
+    "rows": [
+      {
+        "anchor": "sec2-sensors-19-04296",
+        "locator": "§2・試料と測定法",
+        "family": "金属ガラス",
+        "method": "誘導法・ひずみゲージ",
+        "specimen": "薄帯",
+        "type": "実験",
+        "formula": "Fe37Ni42Mo4B17",
+        "condition": "Metglas 2826MB3・組成は同論文の記載値",
+        "ls": 12,
+        "js": 0.88
+      }
+    ]
+  },
+  {
+    "citation": "Zhou C et al., Improved magnetostriction in Galfenol alloys by aligning crystal growth direction along easy magnetization axis, Sci Rep (2020).",
+    "doi": "10.1038/s41598-020-77058-2",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7674428/",
+    "rows": [
+      {
+        "anchor": "Sec6",
+        "locator": "Fig. 4a・本文",
+        "family": "bcc 系",
+        "method": "ひずみゲージ",
+        "specimen": "多結晶",
+        "temp": "室温",
+        "type": "実験",
+        "formula": "Fe83Ga17",
+        "condition": "鋳造・(Fe₀.₈₃Ga₀.₁₇)₁₀₀₋ₓPtₓ",
+        "strain": 39
+      },
+      {
+        "anchor": "Sec6",
+        "locator": "Fig. 4a・本文",
+        "family": "bcc 系",
+        "method": "ひずみゲージ",
+        "specimen": "多結晶",
+        "temp": "室温",
+        "type": "実験",
+        "formula": "Fe82.336Ga16.864Pt0.8",
+        "condition": "鋳造・(Fe₀.₈₃Ga₀.₁₇)₁₀₀₋ₓPtₓ",
+        "strain": 103
+      },
+      {
+        "anchor": "Sec6",
+        "locator": "Fig. 4a・本文",
+        "family": "bcc 系",
+        "method": "ひずみゲージ",
+        "specimen": "多結晶",
+        "temp": "室温",
+        "type": "実験",
+        "formula": "Fe82.336Ga16.864Pt0.8",
+        "condition": "一方向凝固・(Fe₀.₈₃Ga₀.₁₇)₁₀₀₋ₓPtₓ",
+        "strain": 188
+      }
+    ]
+  },
+  {
+    "citation": "Du J et al., Effect of Al and La Doping on the Structure and Magnetostrictive Properties of Fe73Ga27 Alloy, Materials (Basel) (2022).",
+    "doi": "10.3390/ma16010012",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9821129/",
+    "rows": [
+      {
+        "anchor": "sec3dot3-materials-16-00012",
+        "locator": "§3.3・Fig. 6",
+        "family": "Fe–Ga 系",
+        "method": "抵抗ひずみゲージ",
+        "type": "実験",
+        "formula": "Fe73Ga27",
+        "condition": "Al, La 無添加",
+        "ls": 76
+      },
+      {
+        "anchor": "sec3dot3-materials-16-00012",
+        "locator": "§3.3・Fig. 6",
+        "family": "Fe–Ga 系",
+        "method": "抵抗ひずみゲージ",
+        "type": "実験",
+        "formula": "Fe72.927Ga24.4755Al2.4975La0.1",
+        "condition": "(Fe₇₃Ga₂₄․₅Al₂․₅)₉₉․₉La₀․₁",
+        "ls": 115
+      }
+    ]
+  },
+  {
+    "citation": "Zhao S et al., A Comparison of SCC Behaviors for Two States of Fe85Ga15 Alloys in a 3.5 wt % NaCl Solution, Materials (Basel) (2020).",
+    "doi": "10.3390/ma13112536",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7321462/",
+    "rows": [
+      {
+        "anchor": "sec3dot1-materials-13-02536",
+        "locator": "§3.1・Fig. 1",
+        "family": "bcc 系",
+        "method": "平行・垂直ひずみ差（原報の表記）",
+        "specimen": "バルク",
+        "temp": "室温",
+        "type": "実験",
+        "formula": "Fe85Ga15",
+        "condition": "鋳造",
+        "deltaL": 18
+      },
+      {
+        "anchor": "sec3dot1-materials-13-02536",
+        "locator": "§3.1・Fig. 1",
+        "family": "bcc 系",
+        "method": "平行・垂直ひずみ差（原報の表記）",
+        "specimen": "バルク",
+        "temp": "室温",
+        "type": "実験",
+        "formula": "Fe85Ga15",
+        "condition": "熱間圧延",
+        "deltaL": 55
+      }
+    ]
+  },
+  {
+    "citation": "Lei F et al., Rapid Secondary Recrystallization of the Goss Texture in Fe81Ga19 Sheets Using Nanosized NbC Particles, Materials (Basel) (2021).",
+    "doi": "10.3390/ma14143818",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8306011/",
+    "rows": [
+      {
+        "anchor": "sec3dot3-materials-14-03818",
+        "locator": "§3.3・Fig. 8",
+        "family": "bcc 系",
+        "method": "圧延方向・平行と垂直の差",
+        "specimen": "板材",
+        "temp": "室温",
+        "type": "実験",
+        "formula": "Fe81Ga19",
+        "condition": "母合金 + 0.22 mol% NbC・825 °C 焼鈍、±7 ppm",
+        "deltaL": 62,
+        "field": "0–1200 Oe",
+        "matrixOnly": true
+      },
+      {
+        "anchor": "sec3dot3-materials-14-03818",
+        "locator": "§3.3・Fig. 8",
+        "family": "bcc 系",
+        "method": "圧延方向・平行と垂直の差",
+        "specimen": "板材",
+        "temp": "室温",
+        "type": "実験",
+        "formula": "Fe81Ga19",
+        "condition": "母合金 + 0.22 mol% NbC・850 °C 焼鈍、±20 ppm",
+        "deltaL": 91,
+        "field": "0–1200 Oe",
+        "matrixOnly": true
+      },
+      {
+        "anchor": "sec3dot3-materials-14-03818",
+        "locator": "§3.3・Fig. 8",
+        "family": "bcc 系",
+        "method": "圧延方向・平行と垂直の差",
+        "specimen": "板材",
+        "temp": "室温",
+        "type": "実験",
+        "formula": "Fe81Ga19",
+        "condition": "母合金 + 0.22 mol% NbC・950 °C 焼鈍、±9 ppm",
+        "deltaL": 295,
+        "field": "0–1200 Oe",
+        "matrixOnly": true
+      }
+    ]
+  },
+  {
+    "citation": "Gao C et al., Synergistic effects of laser powder bed fusion and annealing on the texture-selective recrystallization of magnetostrictive Fe-Ga-NbC alloys for biomedical applications, J Adv Res (2025).",
+    "doi": "10.1016/j.jare.2024.06.007",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11954829/",
+    "rows": [
+      {
+        "anchor": "t0005",
+        "locator": "Table 1・Fig. 8",
+        "family": "bcc 系",
+        "method": "積層方向・平行と垂直の差",
+        "specimen": "多結晶",
+        "temp": "室温",
+        "type": "実験",
+        "formula": "Fe81Ga19",
+        "condition": "(Fe₈₁Ga₁₉)₉₉(NbC)₁・LPBF 造形まま",
+        "deltaL": 58,
+        "matrixOnly": true
+      },
+      {
+        "anchor": "t0005",
+        "locator": "Table 1・Fig. 8",
+        "family": "bcc 系",
+        "method": "積層方向・平行と垂直の差",
+        "specimen": "多結晶",
+        "temp": "室温",
+        "type": "実験",
+        "formula": "Fe81Ga19",
+        "condition": "(Fe₈₁Ga₁₉)₉₉(NbC)₁・LPBF 800 °C",
+        "deltaL": 59,
+        "matrixOnly": true
+      },
+      {
+        "anchor": "t0005",
+        "locator": "Table 1・Fig. 8",
+        "family": "bcc 系",
+        "method": "積層方向・平行と垂直の差",
+        "specimen": "多結晶",
+        "temp": "室温",
+        "type": "実験",
+        "formula": "Fe81Ga19",
+        "condition": "(Fe₈₁Ga₁₉)₉₉(NbC)₁・LPBF 1000 °C",
+        "deltaL": 69,
+        "matrixOnly": true
+      },
+      {
+        "anchor": "t0005",
+        "locator": "Table 1・Fig. 8",
+        "family": "bcc 系",
+        "method": "積層方向・平行と垂直の差",
+        "specimen": "多結晶",
+        "temp": "室温",
+        "type": "実験",
+        "formula": "Fe81Ga19",
+        "condition": "(Fe₈₁Ga₁₉)₉₉(NbC)₁・LPBF 1200 °C",
+        "deltaL": 82,
+        "matrixOnly": true
+      }
+    ]
+  },
+  {
+    "citation": "Yan Y et al., Colossal tunability in high frequency magnetoelectric voltage tunable inductors, Nat Commun (2018).",
+    "doi": "10.1038/s41467-018-07371-y",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6258707/",
+    "rows": [
+      {
+        "anchor": "Sec5",
+        "locator": "Fig. 4d, e・本文",
+        "family": "スピネル",
+        "method": "逆スピネル・Imma",
+        "type": "第一原理計算",
+        "formula": "NiFe2O4",
+        "condition": "Ni₁₋ₓCoₓFe₂O₄ 端成分",
+        "l100": -41,
+        "moment": 2
+      },
+      {
+        "anchor": "Sec5",
+        "locator": "Fig. 4d, e・本文",
+        "family": "スピネル",
+        "method": "逆スピネル・Imma",
+        "type": "第一原理計算",
+        "formula": "CoFe2O4",
+        "condition": "Ni₁₋ₓCoₓFe₂O₄ 端成分",
+        "l100": -222,
+        "moment": 3
+      }
+    ]
+  },
+  {
+    "citation": "Bichurin M et al., Magnetoelectric Interactions in Lead-Based and Lead-Free Composites, Materials (Basel) (2011).",
+    "doi": "10.3390/ma4040651",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5448523/",
+    "rows": [
+      {
+        "anchor": "materials-04-00651-t006",
+        "locator": "Table 6",
+        "family": "スピネル",
+        "method": "集録値・酸化物",
+        "type": "集録値",
+        "formula": "MnFe2O4",
+        "condition": "原表の λs",
+        "ls": -5
+      },
+      {
+        "anchor": "materials-04-00651-t006",
+        "locator": "Table 6",
+        "family": "スピネル",
+        "method": "集録値・酸化物",
+        "type": "集録値",
+        "formula": "Fe3O4",
+        "condition": "原表の λs",
+        "ls": 40
+      },
+      {
+        "anchor": "materials-04-00651-t006",
+        "locator": "Table 6",
+        "family": "スピネル",
+        "method": "集録値・酸化物",
+        "type": "集録値",
+        "formula": "CoFe2O4",
+        "condition": "原表の λs",
+        "ls": -110
+      },
+      {
+        "anchor": "materials-04-00651-t006",
+        "locator": "Table 6",
+        "family": "スピネル",
+        "method": "集録値・酸化物",
+        "type": "集録値",
+        "formula": "MgFe2O4",
+        "condition": "原表の λs",
+        "ls": -6
+      },
+      {
+        "anchor": "materials-04-00651-t006",
+        "locator": "Table 6",
+        "family": "スピネル",
+        "method": "集録値・酸化物",
+        "type": "集録値",
+        "formula": "Li0.5Fe2.5O4",
+        "condition": "原表の λs",
+        "ls": -8
+      },
+      {
+        "anchor": "materials-04-00651-t006",
+        "locator": "Table 6",
+        "family": "スピネル",
+        "method": "集録値・酸化物",
+        "type": "集録値",
+        "formula": "NiFe2O4",
+        "condition": "原表の λs",
+        "ls": -26
+      },
+      {
+        "anchor": "materials-04-00651-t006",
+        "locator": "Table 6",
+        "family": "スピネル",
+        "method": "集録値・酸化物",
+        "type": "集録値",
+        "formula": "CuFe2O4",
+        "condition": "原表の λs",
+        "ls": -9
+      }
+    ]
+  },
+  {
+    "citation": "Hähnlein B et al., Anisotropy of the ΔE Effect in Ni-Based Magnetoelectric Cantilevers: A Finite Element Method Analysis, Sensors (Basel) (2022).",
+    "doi": "10.3390/s22134958",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9269756/",
+    "rows": [
+      {
+        "anchor": "sensors-22-04958-t0A2",
+        "locator": "Table A2・Ref. 32",
+        "family": "fcc 系",
+        "method": "集録値・Ni",
+        "type": "集録値",
+        "formula": "Ni",
+        "condition": "Honda et al.",
+        "c11": 252.0,
+        "c12": 151.0,
+        "c44": 104.0,
+        "conversion": "10¹¹ Pa × 100 → GPa、原表の * は除外"
+      },
+      {
+        "anchor": "sensors-22-04958-t0A2",
+        "locator": "Table A2・Ref. 32",
+        "family": "fcc 系",
+        "method": "集録値・Ni",
+        "type": "集録値",
+        "formula": "Ni",
+        "condition": "Bozorth1 et al.",
+        "c11": 250.0,
+        "c12": 160.0,
+        "c44": 119.0,
+        "conversion": "10¹¹ Pa × 100 → GPa、原表の * は除外"
+      },
+      {
+        "anchor": "sensors-22-04958-t0A2",
+        "locator": "Table A2・Ref. 32",
+        "family": "fcc 系",
+        "method": "集録値・Ni",
+        "type": "集録値",
+        "formula": "Ni",
+        "condition": "Bozorth2 et al. Saturated",
+        "c11": 252.0,
+        "c12": 157.0,
+        "c44": 123.0,
+        "conversion": "10¹¹ Pa × 100 → GPa、原表の * は除外"
+      },
+      {
+        "anchor": "sensors-22-04958-t0A2",
+        "locator": "Table A2・Ref. 32",
+        "family": "fcc 系",
+        "method": "集録値・Ni",
+        "type": "集録値",
+        "formula": "Ni",
+        "condition": "Neighbours et al.",
+        "c11": 253.0,
+        "c12": 152.0,
+        "c44": 124.0,
+        "conversion": "10¹¹ Pa × 100 → GPa、原表の * は除外"
+      },
+      {
+        "anchor": "sensors-22-04958-t0A2",
+        "locator": "Table A2・Ref. 32",
+        "family": "fcc 系",
+        "method": "集録値・Ni",
+        "type": "集録値",
+        "formula": "Ni",
+        "condition": "Yamamoto et al.",
+        "c11": 244.0,
+        "c12": 158.0,
+        "c44": 102.0,
+        "conversion": "10¹¹ Pa × 100 → GPa、原表の * は除外"
+      },
+      {
+        "anchor": "sensors-22-04958-t0A2",
+        "locator": "Table A2・Ref. 32",
+        "family": "fcc 系",
+        "method": "集録値・Ni",
+        "type": "集録値",
+        "formula": "Ni",
+        "condition": "Levy et al.",
+        "c11": 247.0,
+        "c12": 152.0,
+        "c44": 121.0,
+        "conversion": "10¹¹ Pa × 100 → GPa、原表の * は除外"
+      },
+      {
+        "anchor": "sensors-22-04958-t0A2",
+        "locator": "Table A2・Ref. 32",
+        "family": "fcc 系",
+        "method": "集録値・Ni",
+        "type": "集録値",
+        "formula": "Ni",
+        "condition": "DeKlerk et al. Saturated",
+        "c11": 246.0,
+        "c12": 147.0,
+        "c44": 124.0,
+        "conversion": "10¹¹ Pa × 100 → GPa、原表の * は除外"
+      },
+      {
+        "anchor": "sensors-22-04958-t0A2",
+        "locator": "Table A2・Ref. 32",
+        "family": "fcc 系",
+        "method": "集録値・Ni",
+        "type": "集録値",
+        "formula": "Ni",
+        "condition": "Shirakawa et al.",
+        "c11": 255.0,
+        "c12": 169.0,
+        "conversion": "10¹¹ Pa × 100 → GPa、原表の * は除外"
+      },
+      {
+        "anchor": "sensors-22-04958-t0A2",
+        "locator": "Table A2・Ref. 32",
+        "family": "fcc 系",
+        "method": "集録値・Ni",
+        "type": "集録値",
+        "formula": "Ni",
+        "condition": "DeKlerk2 et al. Saturated",
+        "c11": 246.0,
+        "c12": 148.0,
+        "c44": 122.0,
+        "conversion": "10¹¹ Pa × 100 → GPa、原表の * は除外"
+      },
+      {
+        "anchor": "sensors-22-04958-t0A2",
+        "locator": "Table A2・Ref. 32",
+        "family": "fcc 系",
+        "method": "集録値・Ni",
+        "type": "集録値",
+        "formula": "Ni",
+        "condition": "Alers et al.",
+        "c11": 251.0,
+        "c12": 150.0,
+        "c44": 124.0,
+        "conversion": "10¹¹ Pa × 100 → GPa、原表の * は除外"
+      },
+      {
+        "anchor": "sensors-22-04958-t0A2",
+        "locator": "Table A2・Ref. 32",
+        "family": "fcc 系",
+        "method": "集録値・Ni",
+        "type": "集録値",
+        "formula": "Ni",
+        "condition": "Sakurai et al.",
+        "c11": 251.0,
+        "c12": 153.0,
+        "c44": 124.0,
+        "conversion": "10¹¹ Pa × 100 → GPa、原表の * は除外"
+      },
+      {
+        "anchor": "sensors-22-04958-t0A2",
+        "locator": "Table A2・Ref. 32",
+        "family": "fcc 系",
+        "method": "集録値・Ni",
+        "type": "集録値",
+        "formula": "Ni",
+        "condition": "Epstein et al. Saturated",
+        "c11": 250.0,
+        "c12": 154.0,
+        "c44": 124.0,
+        "conversion": "10¹¹ Pa × 100 → GPa、原表の * は除外"
+      },
+      {
+        "anchor": "sensors-22-04958-t0A2",
+        "locator": "Table A2・Ref. 32",
+        "family": "fcc 系",
+        "method": "集録値・Ni",
+        "type": "集録値",
+        "formula": "Ni",
+        "condition": "Vintaikin et al.",
+        "c11": 247.0,
+        "c12": 144.0,
+        "c44": 124.0,
+        "conversion": "10¹¹ Pa × 100 → GPa、原表の * は除外"
+      },
+      {
+        "anchor": "sensors-22-04958-t0A2",
+        "locator": "Table A2・Ref. 32",
+        "family": "fcc 系",
+        "method": "集録値・Ni",
+        "type": "集録値",
+        "formula": "Ni",
+        "condition": "Salama et al.",
+        "c11": 252.0,
+        "c12": 154.0,
+        "c44": 122.0,
+        "conversion": "10¹¹ Pa × 100 → GPa、原表の * は除外"
+      },
+      {
+        "anchor": "sensors-22-04958-t0A2",
+        "locator": "Table A2・Ref. 32",
+        "family": "fcc 系",
+        "method": "集録値・Ni",
+        "type": "集録値",
+        "formula": "Ni",
+        "condition": "Shirakawa2 et al.",
+        "c11": 288.0,
+        "c12": 181.0,
+        "c44": 124.0,
+        "conversion": "10¹¹ Pa × 100 → GPa、原表の * は除外"
+      }
+    ]
+  },
+  {
+    "citation": "Ho TH, First-principles prediction of ferromagnetic half-Heusler LiMnTe for spintronic applications, RSC Adv (2026).",
+    "doi": "10.1039/d6ra06313f",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13531421/",
+    "rows": [
+      {
+        "anchor": "tab2",
+        "locator": "Tables 1–2",
+        "family": "ホイスラー系",
+        "method": "DFT",
+        "type": "第一原理計算",
+        "formula": "LiMnTe",
+        "condition": "立方晶・独立弾性定数",
+        "c11": 67.72,
+        "c12": 37.5,
+        "c44": 36.25,
+        "moment": 4
+      }
+    ]
+  },
+  {
+    "citation": "Sharma S et al., Scrutinizing the inherent half-metallicity, electronic structure, mechanical stability, optical and thermoelectric response of d-electron based Sc2VX (X = Si, Ge) Heusler alloys, Sci Rep (2025).",
+    "doi": "10.1038/s41598-025-96491-9",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12484945/",
+    "rows": [
+      {
+        "anchor": "Tab5",
+        "locator": "Tables 4–5",
+        "family": "ホイスラー系",
+        "method": "GGA 全モーメント",
+        "type": "第一原理計算",
+        "formula": "Sc2VSi",
+        "condition": "立方晶・独立弾性定数",
+        "c11": 102.718,
+        "c12": 88.534,
+        "c44": 49.445,
+        "moment": 3
+      },
+      {
+        "anchor": "Tab5",
+        "locator": "Tables 4–5",
+        "family": "ホイスラー系",
+        "method": "GGA 全モーメント",
+        "type": "第一原理計算",
+        "formula": "Sc2VGe",
+        "condition": "立方晶・独立弾性定数",
+        "c11": 85.446,
+        "c12": 83.93,
+        "c44": 63.956,
+        "moment": 3.14
+      }
+    ]
+  },
+  {
+    "citation": "Sharma S et al., Systematic investigation of structural, magneto-electronic, mechanical, thermophysical, optical and thermoelectric properties of Hf2VZ (Z = Ga, In, Tl) inverse Heusler alloy for spintronics applications, Sci Rep (2024).",
+    "doi": "10.1038/s41598-024-72305-2",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11574311/",
+    "rows": [
+      {
+        "anchor": "Tab4",
+        "locator": "Tables 3–4",
+        "family": "ホイスラー系",
+        "method": "GGA 全モーメント",
+        "type": "第一原理計算",
+        "formula": "Hf2VGa",
+        "condition": "立方晶・独立弾性定数",
+        "c11": 125.62,
+        "c12": 114.69,
+        "c44": 91.85,
+        "moment": 1.646
+      },
+      {
+        "anchor": "Tab4",
+        "locator": "Tables 3–4",
+        "family": "ホイスラー系",
+        "method": "GGA 全モーメント",
+        "type": "第一原理計算",
+        "formula": "Hf2VIn",
+        "condition": "立方晶・独立弾性定数",
+        "c11": 116.39,
+        "c12": 90.12,
+        "c44": 52.72,
+        "moment": 1.798
+      },
+      {
+        "anchor": "Tab4",
+        "locator": "Tables 3–4",
+        "family": "ホイスラー系",
+        "method": "GGA 全モーメント",
+        "type": "第一原理計算",
+        "formula": "Hf2VTl",
+        "condition": "立方晶・独立弾性定数",
+        "c11": 242.56,
+        "c12": 215.67,
+        "c44": 28.99,
+        "moment": 1.855
+      }
+    ]
+  },
+  {
+    "citation": "Hamadi Z et al., Multifunctional properties of quaternary Heusler alloys RuGdMnAl and CoHfVGa: structural stability, half-metallicity, and thermoelectric performance investigated using first principles, RSC Adv (2026).",
+    "doi": "10.1039/d6ra04318f",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13459770/",
+    "rows": [
+      {
+        "anchor": "tab10",
+        "locator": "Tables 7, 10",
+        "family": "ホイスラー系",
+        "method": "GGA 全モーメント",
+        "type": "第一原理計算",
+        "formula": "RuGdMnAl",
+        "condition": "立方晶・独立弾性定数",
+        "c11": 187.2959,
+        "c12": 81.9756,
+        "c44": 65.9684,
+        "moment": 10.005
+      },
+      {
+        "anchor": "tab10",
+        "locator": "Tables 7, 10",
+        "family": "ホイスラー系",
+        "method": "GGA 全モーメント",
+        "type": "第一原理計算",
+        "formula": "CoHfVGa",
+        "condition": "立方晶・独立弾性定数",
+        "c11": 109.2071,
+        "c12": 73.3778,
+        "c44": 64.7454,
+        "moment": 2.997
+      }
+    ]
+  },
+  {
+    "citation": "Gharaibeh M et al., Mechanical, structural, electronic, magnetic, and thermomagnetic properties of the full-Heusler Fe2MnAs1-xSix alloy using DFT and Monte Carlo simulation, Sci Rep (2025).",
+    "doi": "10.1038/s41598-024-82354-2",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11814322/",
+    "rows": [
+      {
+        "anchor": "Tab3",
+        "locator": "Tables 3–4",
+        "family": "ホイスラー系",
+        "method": "PBE 全モーメント",
+        "type": "第一原理計算",
+        "formula": "Fe2MnAs",
+        "condition": "立方晶・独立弾性定数",
+        "c11": 290.26,
+        "c12": 181.82,
+        "c44": 121.4,
+        "moment": 3.998
+      },
+      {
+        "anchor": "Tab3",
+        "locator": "Tables 3–4",
+        "family": "ホイスラー系",
+        "method": "PBE 全モーメント",
+        "type": "第一原理計算",
+        "formula": "Fe2MnAs0.75Si0.25",
+        "condition": "立方晶・独立弾性定数",
+        "c11": 284.736,
+        "c12": 189.305,
+        "c44": 126.55,
+        "moment": 3.694
+      },
+      {
+        "anchor": "Tab3",
+        "locator": "Tables 3–4",
+        "family": "ホイスラー系",
+        "method": "PBE 全モーメント",
+        "type": "第一原理計算",
+        "formula": "Fe2MnAs0.5Si0.5",
+        "condition": "立方晶・独立弾性定数",
+        "c11": 265.842,
+        "c12": 205.73,
+        "c44": 141.747,
+        "moment": 3.504
+      },
+      {
+        "anchor": "Tab3",
+        "locator": "Tables 3–4",
+        "family": "ホイスラー系",
+        "method": "PBE 全モーメント",
+        "type": "第一原理計算",
+        "formula": "Fe2MnAs0.25Si0.75",
+        "condition": "立方晶・独立弾性定数",
+        "c11": 251.583,
+        "c12": 223.376,
+        "c44": 156.771,
+        "moment": 3.212
+      },
+      {
+        "anchor": "Tab3",
+        "locator": "Tables 3–4",
+        "family": "ホイスラー系",
+        "method": "PBE 全モーメント",
+        "type": "第一原理計算",
+        "formula": "Fe2MnSi",
+        "condition": "立方晶・独立弾性定数",
+        "c11": 251.741,
+        "c12": 232.23,
+        "c44": 170.47,
+        "moment": 2.998
+      }
+    ]
+  },
+  {
+    "citation": "Gurunani B et al., First-principles investigation of thermoelectric performance in KMnZ (Z = Sn, Pb) half-Heusler alloys, RSC Adv (2025).",
+    "doi": "10.1039/d5ra00220f",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11822892/",
+    "rows": [
+      {
+        "anchor": "tab4",
+        "locator": "Tables 4–5",
+        "family": "ホイスラー系",
+        "method": "GGA 全モーメント",
+        "type": "第一原理計算",
+        "formula": "KMnSn",
+        "condition": "立方晶・独立弾性定数",
+        "c11": 32.39,
+        "c12": 21.44,
+        "c44": 2.02,
+        "moment": 3.98
+      },
+      {
+        "anchor": "tab4",
+        "locator": "Tables 4–5",
+        "family": "ホイスラー系",
+        "method": "GGA 全モーメント",
+        "type": "第一原理計算",
+        "formula": "KMnPb",
+        "condition": "立方晶・独立弾性定数",
+        "c11": 41.94,
+        "c12": 17.65,
+        "c44": 9.17,
+        "moment": 4
+      }
+    ]
+  },
+  {
+    "citation": "Gurunani B et al., Exploring the electronic structure, mechanical behaviour, thermal and high-temperature thermoelectric response of CoZrSi and CoZrGe Heusler alloys, Sci Rep (2023).",
+    "doi": "10.1038/s41598-023-48316-w",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10739807/",
+    "rows": [
+      {
+        "anchor": "Tab5",
+        "locator": "Tables 3, 5",
+        "family": "ホイスラー系",
+        "method": "GGA 全モーメント",
+        "type": "第一原理計算",
+        "formula": "CoZrSi",
+        "condition": "立方晶・独立弾性定数",
+        "c11": 233.86,
+        "c12": 100.96,
+        "c44": 65.31,
+        "moment": 1
+      },
+      {
+        "anchor": "Tab5",
+        "locator": "Tables 3, 5",
+        "family": "ホイスラー系",
+        "method": "GGA 全モーメント",
+        "type": "第一原理計算",
+        "formula": "CoZrGe",
+        "condition": "立方晶・独立弾性定数",
+        "c11": 192.02,
+        "c12": 108.77,
+        "c44": 45.9,
+        "moment": 0.98
+      }
+    ]
+  },
+  {
+    "citation": "Kumari A et al., Ab initio investigations of the structure-stability, mechanical, electronic, thermodynamic and optical properties of Ti2FeAs Heusler alloy, RSC Adv (2024).",
+    "doi": "10.1039/d3ra07249e",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10884792/",
+    "rows": [
+      {
+        "anchor": "tab2",
+        "locator": "Tables 2–3",
+        "family": "ホイスラー系",
+        "method": "PBE 全モーメント",
+        "type": "第一原理計算",
+        "formula": "Ti2FeAs",
+        "condition": "立方晶・独立弾性定数",
+        "c11": 126.54,
+        "c12": 69.04,
+        "c44": 15.08,
+        "moment": 2.94942
+      }
+    ]
+  },
+  {
+    "citation": "Gurunani B et al., Tailoring the intrinsic magneto-electronic, mechanical, thermo-physical and thermoelectric response of cobalt-based Heusler alloys: an ab initio insight, RSC Adv (2023).",
+    "doi": "10.1039/d3ra03957a",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10570773/",
+    "rows": [
+      {
+        "anchor": "tab3",
+        "locator": "Tables 3–4",
+        "family": "ホイスラー系",
+        "method": "GGA 全モーメント",
+        "type": "第一原理計算",
+        "formula": "CoHfSi",
+        "condition": "立方晶・独立弾性定数",
+        "c11": 249.93,
+        "c12": 73.01,
+        "c44": 79.89,
+        "moment": 0.97
+      },
+      {
+        "anchor": "tab3",
+        "locator": "Tables 3–4",
+        "family": "ホイスラー系",
+        "method": "GGA 全モーメント",
+        "type": "第一原理計算",
+        "formula": "CoHfGe",
+        "condition": "立方晶・独立弾性定数",
+        "c11": 302.96,
+        "c12": 69.64,
+        "c44": 99.41,
+        "moment": 0.88
+      }
+    ]
+  },
+  {
+    "citation": "Vu TV et al., A new family of NaTMGe (TM = 3d transition metals) half-Heusler compounds: the role of TM modification, RSC Adv (2022).",
+    "doi": "10.1039/d2ra02983a",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9479169/",
+    "rows": [
+      {
+        "anchor": "tab2",
+        "locator": "Tables 1–2",
+        "family": "ホイスラー系",
+        "method": "DFT・μ の T 列",
+        "type": "第一原理計算",
+        "formula": "NaVGe",
+        "condition": "立方晶・独立弾性定数",
+        "c11": 95.57,
+        "c12": 34.69,
+        "c44": 18.81,
+        "moment": 2
+      },
+      {
+        "anchor": "tab2",
+        "locator": "Tables 1–2",
+        "family": "ホイスラー系",
+        "method": "DFT・μ の T 列",
+        "type": "第一原理計算",
+        "formula": "NaCrGe",
+        "condition": "立方晶・独立弾性定数",
+        "c11": 93.47,
+        "c12": 23.21,
+        "c44": 21.88,
+        "moment": 3
+      },
+      {
+        "anchor": "tab2",
+        "locator": "Tables 1–2",
+        "family": "ホイスラー系",
+        "method": "DFT・μ の T 列",
+        "type": "第一原理計算",
+        "formula": "NaMnGe",
+        "condition": "立方晶・独立弾性定数",
+        "c11": 53.4,
+        "c12": 24.39,
+        "c44": 11.14,
+        "moment": 4
+      },
+      {
+        "anchor": "tab2",
+        "locator": "Tables 1–2",
+        "family": "ホイスラー系",
+        "method": "DFT・μ の T 列",
+        "type": "第一原理計算",
+        "formula": "NaFeGe",
+        "condition": "立方晶・独立弾性定数",
+        "c11": 78.61,
+        "c12": 34.07,
+        "c44": 20.85,
+        "moment": 3.03
+      },
+      {
+        "anchor": "tab2",
+        "locator": "Tables 1–2",
+        "family": "ホイスラー系",
+        "method": "DFT・μ の T 列",
+        "type": "第一原理計算",
+        "formula": "NaCoGe",
+        "condition": "立方晶・独立弾性定数",
+        "c11": 131.93,
+        "c12": 47.49,
+        "c44": 37.84,
+        "moment": -0.41
+      }
+    ]
+  },
+  {
+    "citation": "Prakash R et al., First-principles study on novel Fe-based quaternary Heusler alloys, with robust half-metallic, thermoelectric and optical properties, RSC Adv (2023).",
+    "doi": "10.1039/d3ra00942d",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10074398/",
+    "rows": [
+      {
+        "anchor": "tab2",
+        "locator": "Tables 2–3",
+        "family": "ホイスラー系",
+        "method": "GGA 全モーメント（表3の上段）",
+        "type": "第一原理計算",
+        "formula": "FeCrTiSn",
+        "condition": "立方晶・独立弾性定数",
+        "c11": 244.344,
+        "c12": 135.533,
+        "c44": 120.438,
+        "moment": 1.99
+      },
+      {
+        "anchor": "tab2",
+        "locator": "Tables 2–3",
+        "family": "ホイスラー系",
+        "method": "GGA 全モーメント（表3の上段）",
+        "type": "第一原理計算",
+        "formula": "FeCrZrSn",
+        "condition": "立方晶・独立弾性定数",
+        "c11": 271.911,
+        "c12": 103.695,
+        "c44": 208.624,
+        "moment": 1.99
+      },
+      {
+        "anchor": "tab2",
+        "locator": "Tables 2–3",
+        "family": "ホイスラー系",
+        "method": "GGA 全モーメント（表3の上段）",
+        "type": "第一原理計算",
+        "formula": "FeCrHfSn",
+        "condition": "立方晶・独立弾性定数",
+        "c11": 411.154,
+        "c12": 73.155,
+        "c44": 198.619,
+        "moment": 2
+      },
+      {
+        "anchor": "tab2",
+        "locator": "Tables 2–3",
+        "family": "ホイスラー系",
+        "method": "GGA 全モーメント（表3の上段）",
+        "type": "第一原理計算",
+        "formula": "FeCrTiSb",
+        "condition": "立方晶・独立弾性定数",
+        "c11": 239.928,
+        "c12": 162.758,
+        "c44": 63.027,
+        "moment": 0.99
+      },
+      {
+        "anchor": "tab2",
+        "locator": "Tables 2–3",
+        "family": "ホイスラー系",
+        "method": "GGA 全モーメント（表3の上段）",
+        "type": "第一原理計算",
+        "formula": "FeCrZrSb",
+        "condition": "立方晶・独立弾性定数",
+        "c11": 239.36,
+        "c12": 140.347,
+        "c44": 95.575,
+        "moment": 1
+      },
+      {
+        "anchor": "tab2",
+        "locator": "Tables 2–3",
+        "family": "ホイスラー系",
+        "method": "GGA 全モーメント（表3の上段）",
+        "type": "第一原理計算",
+        "formula": "FeCrHfSb",
+        "condition": "立方晶・独立弾性定数",
+        "c11": 409.137,
+        "c12": 72.087,
+        "c44": 174.676
+      }
+    ]
+  },
+  {
+    "citation": "Ram M et al., Half-metallicity in new Heusler alloys Mn2ScZ (Z = Si, Ge, Sn), RSC Adv (2020).",
+    "doi": "10.1039/c9ra09303f",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9049858/",
+    "rows": [
+      {
+        "anchor": "tab2",
+        "locator": "Tables 2–3",
+        "family": "ホイスラー系",
+        "method": "DFT・符号は原表のまま",
+        "type": "第一原理計算",
+        "formula": "Mn2ScSi",
+        "condition": "立方晶・独立弾性定数",
+        "c11": 220.449,
+        "c12": 129.05,
+        "c44": 79.128,
+        "moment": -2.99
+      },
+      {
+        "anchor": "tab2",
+        "locator": "Tables 2–3",
+        "family": "ホイスラー系",
+        "method": "DFT・符号は原表のまま",
+        "type": "第一原理計算",
+        "formula": "Mn2ScGe",
+        "condition": "立方晶・独立弾性定数",
+        "c11": 222.949,
+        "c12": 138.855,
+        "c44": 94.923,
+        "moment": -2.98
+      },
+      {
+        "anchor": "tab2",
+        "locator": "Tables 2–3",
+        "family": "ホイスラー系",
+        "method": "DFT・符号は原表のまま",
+        "type": "第一原理計算",
+        "formula": "Mn2ScSn",
+        "condition": "立方晶・独立弾性定数",
+        "c11": 227.029,
+        "c12": 145.449,
+        "c44": 103.608,
+        "moment": -5.93
+      }
+    ]
+  },
+  {
+    "citation": "Wang X et al., Structural, electronic, magnetic, half-metallic, mechanical, and thermodynamic properties of the quaternary Heusler compound FeCrRuSi: A first-principles study, Sci Rep (2017).",
+    "doi": "10.1038/s41598-017-16324-2",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5701081/",
+    "rows": [
+      {
+        "anchor": "Tab2",
+        "locator": "Tables 1–2",
+        "family": "ホイスラー系",
+        "method": "DFT",
+        "type": "第一原理計算",
+        "formula": "FeCrRuSi",
+        "condition": "立方晶・独立弾性定数",
+        "c11": 361.1,
+        "c12": 181.9,
+        "c44": 141.6,
+        "moment": 2
+      }
+    ]
+  },
+  {
+    "citation": "P. Nieves et al., MAELAS 2.0, Table 3, p. 32 (mode 2).",
+    "url": "https://arxiv.org/pdf/2106.03624",
+    "doi": "10.48550/arXiv.2106.03624",
+    "rows": [
+      {
+        "anchor": "page=32",
+        "locator": "Table 3, mode 2",
+        "type": "第一原理計算",
+        "method": "MAELAS 2.0",
+        "formula": "Fe",
+        "condition": "GGA・SG 229",
+        "family": "bcc 系",
+        "l100": 29.1,
+        "l111": 15.7,
+        "b1": -5.9,
+        "b2": -4.9
+      },
+      {
+        "anchor": "page=32",
+        "locator": "Table 3, mode 2",
+        "type": "第一原理計算",
+        "method": "MAELAS 2.0",
+        "formula": "Ni",
+        "condition": "GGA・SG 225",
+        "family": "fcc 系",
+        "l100": -72.7,
+        "l111": -44,
+        "b1": 14.4,
+        "b2": 18.5
+      },
+      {
+        "anchor": "page=32",
+        "locator": "Table 3, mode 2",
+        "type": "第一原理計算",
+        "method": "MAELAS 2.0",
+        "formula": "Co",
+        "condition": "SG 194・LSDA+U（U = 3 eV、J = 0.8 eV）",
+        "family": "六方晶",
+        "tensor": {
+          "lambda_ppm": {
+            "α1,2": 75,
+            "α2,2": -156,
+            "γ,2": 2,
+            "ε,2": -57
+          },
+          "b_MPa": {
+            "21": -16.2,
+            "22": 28.4,
+            "3": -0.4,
+            "4": 7.9
+          }
+        }
+      },
+      {
+        "anchor": "page=32",
+        "locator": "Table 3, mode 2",
+        "type": "第一原理計算",
+        "method": "MAELAS 2.0",
+        "formula": "Fe2Si",
+        "condition": "SG 164・GGA",
+        "family": "三方晶",
+        "tensor": {
+          "lambda_ppm": {
+            "α1,2": -5,
+            "α2,2": 17,
+            "γ,1": 6,
+            "γ,2": 29,
+            "12": -5,
+            "21": -14
+          },
+          "b_MPa": {
+            "21": 0.7,
+            "22": -6.2,
+            "3": -1.9,
+            "4": -3.5,
+            "14": 1.9,
+            "34": 1.4
+          }
+        }
+      },
+      {
+        "anchor": "page=32",
+        "locator": "Table 3, mode 2",
+        "type": "第一原理計算",
+        "method": "MAELAS 2.0",
+        "formula": "FePd",
+        "condition": "L1₀・SG 123・GGA",
+        "family": "正方晶",
+        "tensor": {
+          "lambda_ppm": {
+            "α1,2": -41,
+            "α2,2": 82,
+            "γ,2": 27,
+            "ε,2": 26,
+            "δ,2": 106
+          },
+          "b_MPa": {
+            "21": 5.1,
+            "22": -10.7,
+            "3": -6.9,
+            "4": -5.3,
+            "3′": -7.9
+          }
+        }
+      },
+      {
+        "anchor": "page=32",
+        "locator": "Table 3, mode 2",
+        "type": "第一原理計算",
+        "method": "MAELAS 2.0",
+        "formula": "YCo",
+        "condition": "SG 63・LSDA+U（U = 1.9 eV、J = 0.8 eV）",
+        "family": "斜方晶",
+        "tensor": {
+          "lambda_ppm": {
+            "1": -36,
+            "2": 57,
+            "3": 75,
+            "4": -64,
+            "5": -35,
+            "6": 24,
+            "7": 38,
+            "8": -34,
+            "9": -7
+          },
+          "b_MPa": {
+            "1": 0.8,
+            "2": -2.9,
+            "3": -2.2,
+            "4": 0.6,
+            "5": 1.7,
+            "6": -2.2,
+            "7": -4.2,
+            "8": 1.8,
+            "9": -0.5
+          }
+        }
+      }
+    ]
+  }
+]

@@ -55,18 +55,19 @@ test('2×2 正方形の面積と境界の方向、反転率',()=>{
  assert.equal(segment(img.gray,img.w,img.h,{min:10,edges:true,scale:1,cut:threshold(img.gray)}).rows.length,48)
 })
 test('公式スナップショットの件数、識別子、原表の丸めを検査',()=>{
- assert.equal(scores.mlip.length,16)
- assert.equal(scores.generation.length,12)
+ assert.equal(scores.mlip.length,71)
+ assert.equal(scores.generation.length,40)
  for(const m of scores.mlip){
   assert.equal(m.n,215488)
   assert.ok(m.source.includes(scores.rev))
   assert.ok(Math.abs(2*m.precision*m.recall/(m.precision+m.recall)-m.f1)<.0011)
  }
  for(const g of scores.generation){
-  assert.equal(g.n,g.name.toLowerCase()==='crystalformer'?1000:2500)
-  assert.ok(Math.abs(100*g.count/g.n-g.sun)<.051)
+  assert.ok(g.n>0&&g.training)
+  assert.ok(Math.abs(100*g.count/g.n-g.sun)<.0001)
+  assert.ok(Math.abs(100*(g.count+g.msunCount)/g.n-g.combined)<.0001)
  }
- assert.equal(scores.generation.reduce((a,g)=>a+g.n,0),28500)
- assert.equal(scores.generation.find(g=>g.name==='MatterGen').msun,15)
- assert.equal(scores.generation.find(g=>g.name==='PLaID++').count,26)
+ assert.equal(scores.generation.find(g=>g.name==='MatterGen2').count,72)
+ assert.deepEqual(scores.generation.filter(g=>g.name==='Chemeleon2').map(r=>r.msunCount).sort((a,b)=>a-b),[558,1523])
+
 })

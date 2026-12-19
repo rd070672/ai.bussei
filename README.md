@@ -2,12 +2,16 @@
 
 公開先 https://ai.bussei.jp/　GitHub は rd070672/ai.bussei、作業フォルダは ai-bussei です。
 
+## 層状物質の探索
+
+/layered で JARVIS-DFT と MC2D を出典別に検索します。scripts/layered.py と scripts/mc2d.py で更新します。異なる出典間で同じ組成の構造を統合しません。
+
 ## 解析とモデル比較の管理
 
 - [材料記述子](https://ai.bussei.jp/descriptors) は formula 列に原子数比の組成式を入れます。出力した7列を既存の機械学習画面に渡せます。半径・電気陰性度は matminer の Magpie 表を使い、利用条件は `src/public/magpie-license.txt` に収録しています。
 - [材料組織・磁区画像](https://ai.bussei.jp/micrographs) は既知の長さで画像を校正してから領域を分けます。画像をサーバーへ送信しません。結果の検証には既知の粒子数と面積を持つ試験画像を使います。
 - [逆設計](https://ai.bussei.jp/inverse) は `data/steel.json` の実測値と組成補間による推定値を区別します。自分のCSVでは試料名と2物性を指定し、パレート最適な候補を調べます。
-- [機械学習ポテンシャル](https://ai.bussei.jp/mlip) と [結晶構造生成AI](https://ai.bussei.jp/generation) は公開ベンチマークの再集計です。再取得するときだけルートで `python scripts/compare-models.py` を実行します。Matbench Discovery の固定コミットと LeMat-GenBench 第1版表1から `.vitepress/theme/comparisons.json` を作ります。出典の版を変える場合は評価母集団、単位、欠損値、抽出条件、本文中の例も照合してください。
+- [機械学習ポテンシャル](https://ai.bussei.jp/mlip) と [結晶構造生成AI](https://ai.bussei.jp/generation) は公開ベンチマークの再集計です。再取得するときだけルートで `python scripts/compare-models.py` を実行します。Matbench Discovery の固定コミットと LeMat-GenBench 公開表（All、詳細、件数表示）から `.vitepress/theme/comparisons.json` を作ります。出典の版を変える場合は評価母集団、単位、欠損値、抽出条件、本文中の例も照合してください。
 
 解説は各URLと同名の `src/*.md`、計算と画面は `.vitepress/theme/`、トップの項目は `.vitepress/theme/directory.mjs` にあります。数値の確認には `node --test tests/material-analysis.test.mjs` を使います。通常の更新時には外部ベンチマークを取得しません。
 
@@ -186,11 +190,16 @@ node --test tests/*.test.mjs
 npm run docs:build
 ```
 
-## 磁歪定数の予測
+## 磁歪・磁気弾性の文献データと予測
 
-`/magnetostriction` の原表と引用は `.vitepress/theme/magnetostriction-data.mjs`（初期10資料）と `magnetostriction-extra.mjs`（追加分）にあります。追加分の末尾に出典を追加し、表番号、配列、温度、相、実験か計算かを記録してください。λ は ppm、B は MPa、C は GPa です。未報告は null とし、(3/2)λ の換算とせん断の係数に注意します。多結晶の λs や非立方晶の係数は混ぜません。
-
-- 組成別検証は `magnetostriction.mjs`。組成平均は既存の `data/lab/prop-elements.json.gz` を使用します。ビルド時に `src/public/data/prop-elements.json` に展開されます。/ml には実験 λ₁₀₀ のみ渡します。
+- 出典 [1]〜[23] は magnetostriction-data.mjs と magnetostriction-extra.mjs、[24] 以降は .vitepress/theme/magnetostriction-fulltext.json に収録しています。出典番号は配列の順です。DOI、全文 URL、原表・節の位置、試料、組成、物性の定義と単位を記録します。未収録は null またはキーなしです。
+- 2026-12-20 に Europe PMC で OPEN_ACCESS:Y AND HAS_FT:Y を指定し、以下の検索の和集合を PMCID で重複除去しました。候補は src/public/magnetostriction-screening.csv にあります。source_number が空欄なら今回の採用なしです。PMC Open Access の JATS XML 本文と表を検索し、組成・定義・数値を照合できた行を転記しました。全件を人手で精読した結果ではありません。
+  - (TITLE_ABS:magnetostriction OR TITLE_ABS:magnetostrictive OR TITLE_ABS:magnetoelastic) AND (BODY:"ppm" OR BODY:"magnetostriction constant" OR BODY:"magnetoelastic constants")
+  - (TITLE_ABS:magnetostriction OR TITLE_ABS:magnetoelastic) AND (BODY:"elastic constants" OR BODY:"magnetoelastic coupling constants" OR BODY:"magnetostriction constants")
+  - (TITLE_ABS:"Heusler" OR TITLE_ABS:"ferrites" OR TITLE_ABS:"Fe-Ga") AND BODY:"elastic constants" AND (BODY:"C11" OR BODY:"C44")
+  - (BODY:"saturation magnetostriction" OR BODY:"magnetostriction coefficient") AND BODY:"saturation magnetization" AND (BODY:"ppm" OR BODY:"magnetoelastic")
+- [54] は別途照合した MAELAS 2.0 Table 3 の mode 2 列です。非立方晶は原表の記号を使います。立方晶の予測から多結晶 λs、縦磁歪、平行・垂直の差、B₁₁、仮定した弾性定数を除外します。磁歪の定義が本文と図で食い違う場合は保留します。例として doi:10.1038/srep03521 の Fe–Ga–Cu は本文 λ001 と Fig. 2 の 3λ001/2 を区別する必要があります。
+- /ml の標準データは実験 λ₁₀₀ です。文献表では選択した物性の組成別中央値を転送できます。方向別の予測は λ₁₀₀ に有理二次カーネル、他にガウスを使用します。これは既存データでの探索的な選択です。組成別・文献別の検証は magnetostriction.mjs にあり、後者では他の出典の同一組成も除きます。
 - 電子状態の CSV は「磁気弾性から間接予測」→「電子状態から推定」→「入力例 CSV」。同一条件で方向ごとに 1 組成 1 行とします。傾きは単位ひずみあたりで、100 は εzz に対する [001]−[100]、111 は 2εxy に対する [110]−[1−10]。参照 B は独立に評価した値を推奨します。空欄の行は予測対象になります。入力例は仮定値です。
 - 追加後は `node --test tests/magnetostriction.test.mjs tests/directory.test.mjs` で数値・出典・分割を確認し、件数の期待値を原表に合わせて更新してください。
 

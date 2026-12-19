@@ -1,5 +1,5 @@
 import { analyticsScript } from './theme/analytics.mjs'
-import { projects } from './theme/directory.mjs'
+import { projects, benchmarks } from './theme/directory.mjs'
 import { defineConfig } from 'vitepress'
 const origin = 'https://ai.bussei.jp'
 const description = 'arXivの研究動向と材料の物性を可視化。二元系状態図、非晶質合金、軟磁性材料、結晶の弾性特性を検索し、選んだデータをCSVで取得できます。'
@@ -46,7 +46,7 @@ export default defineConfig({
       },
       locales:{root:{translations:{button:{buttonText:'データを検索',buttonAriaLabel:'データを検索'},modal:{noResultsText:'該当するページがありません',resetButtonTitle:'検索語を消去',footer:{selectText:'選択',navigateText:'移動',closeText:'閉じる'}}}}}
     }},
-    nav:[{text:'データベース',link:'/#catalog'},{text:'解析と比較',items:projects.map(([key,text])=>({text,link:'/'+key}))},{text:'機械学習',link:'/ml'},{text:'解析例',link:'/pilot'},{text:'検証結果',link:'/benchmark'},{text:'その他',items:[{text:'このサイトについて',link:'/about'},{text:'プライバシーポリシー',link:'/privacy'},{text:'お問い合わせ',link:'https://bussei.jp/contact'}]}],
+    nav:[{text:'ホーム',link:'/'},{text:'データベース',link:'/#catalog'},{text:'解析と比較',items:projects.map(([key,text])=>({text,link:'/'+key}))},{text:'機械学習',link:'/ml'},{text:'解析例',link:'/pilot'},{text:'ベンチマーク',items:benchmarks.map(([key,text])=>({text,link:'/'+key}))},{text:'その他',items:[{text:'このサイトについて',link:'/about'},{text:'プライバシーポリシー',link:'/privacy'},{text:'お問い合わせ',link:'https://bussei.jp/contact'}]}],
     outline:{label:'目次'},returnToTopLabel:'ページ上部へ',
     busseiLinks:[{icon:'x',link:'https://x.com/antimeron'},{icon:'github',link:'https://github.com/rd070672/ai.bussei'}],
     footer:{

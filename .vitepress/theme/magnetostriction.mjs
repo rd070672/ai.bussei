@@ -66,8 +66,12 @@ export function distance(a,b){
  return dx+4*[...diff.values()].reduce((s,v)=>s+v*v,0)+(a.family===b.family?0:2)
 }
 // Positive definite RBF kernel + diagonal regularization. Center only on training rows.
-function fit(train,q,width,cache){
- const kernel=cache||((a,b)=>Math.exp(-distance(a,b)/(2*width*width)))
+function similarity(a,b,width,kind){
+ const x=distance(a,b)/(2*width*width)
+ return kind==='rational'?1/(1+x):Math.exp(-x)
+}
+function fit(train,q,width,kind,cache){
+ const kernel=cache||((a,b)=>similarity(a,b,width,kind))
  const avg=mean(train.map(a=>a.y)),n=train.length
  const L=Array.from(train,()=>new Float64Array(n)),w=new Float64Array(n)
  for(let i=0;i<n;i++){
@@ -88,23 +92,23 @@ function fit(train,q,width,cache){
  }
  return y
 }
-export function predict(rows,q,width=0.5){
+export function predict(rows,q,width=0.5,kind='gaussian'){
  if(!q)return null
  const train=rows.filter(r=>r.key!==q.key)
  if(train.length<3)return null
  const near=train.map(r=>({...r,d:distance(r,q)})).sort((a,b)=>a.d-b.d)
  const known=new Set(train.flatMap(r=>r.fractions?.map(([e])=>e)??[]))
  const unseen=q.fractions?.map(([e])=>e).filter(e=>!known.has(e))??[]
- return {value:fit(train,q,width),near:near.slice(0,3),n:train.length,unseen,
+ return {value:fit(train,q,width,kind),near:near.slice(0,3),n:train.length,unseen,
   outside:!train.some(r=>r.family===q.family)||near[0].d>4*width*width||unseen.length>0}
 }
-export function validate(rows,width=0.5){
+export function validate(rows,width=0.5,kind='gaussian'){
  if(rows.length<4)return null
  const reference=rows.map(r=>r.y+(r.base??0))
  const indices=new Map(rows.map((r,i)=>[r,i]))
- const kernel=rows.map(a=>Float64Array.from(rows,b=>Math.exp(-distance(a,b)/(2*width*width))))
+ const kernel=rows.map(a=>Float64Array.from(rows,b=>similarity(a,b,width,kind)))
  const lookup=(a,b)=>kernel[indices.get(a)][indices.get(b)]
- const y=rows.map(r=>fit(rows.filter(t=>t.key!==r.key),r,width,lookup)+(r.base??0))
+ const y=rows.map(r=>fit(rows.filter(t=>t.key!==r.key),r,width,kind,lookup)+(r.base??0))
  const avg=mean(reference)
  const sst=reference.reduce((s,v)=>s+(v-avg)**2,0)
  const err=y.map((v,i)=>Math.abs(v-reference[i]))
@@ -178,7 +182,7 @@ export function convertedErrors(rows,groups,validation,axis){
 }
 
 // Publication holdout. Other publications reporting the same composition are also masked.
-export function publicationCV(records,target,table,extended,width){
+export function publicationCV(records,target,table,extended,width,kind='gaussian'){
  const rows=records.filter(r=>finite(r[target]))
  const tests=[]
  for(const ref of new Set(rows.map(r=>r.ref))){
@@ -188,7 +192,7 @@ export function publicationCV(records,target,table,extended,width){
   if(train.length<3)continue
   const avg=mean(train.map(g=>g.y))
   for(const g of test){
-   const y=fit(train,g,width)
+   const y=fit(train,g,width,kind)
    tests.push({ref,formula:g.formula,train:train.length,value:g.y,y,baseline:avg})
   }
  }

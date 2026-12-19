@@ -1,8 +1,8 @@
 ---
 layout: page
 markdownStyles: false
-title: 磁歪定数の予測
-description: 立方晶の λ₁₀₀・λ₁₁₁ を文献値と比較し、磁気弾性定数と軌道磁気モーメントのひずみ応答から符号と大きさを調べます。
+title: 磁歪・磁気弾性のデータベースと予測
+description: 組成、結晶系、測定条件ごとに磁歪・磁気弾性・弾性定数と磁化の文献値を検索し、立方晶の方向別磁歪を予測します。
 ---
 <script setup>
 import Lab from '../.vitepress/theme/Lab.vue'

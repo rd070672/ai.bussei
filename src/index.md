@@ -18,6 +18,9 @@ hero:
     - theme: alt
       text: 解析例を見る
       link: "#examples"
+    - theme: alt
+      text: ベンチマーク
+      link: "#benchmarks"
 ---
 <script setup>
 import Directory from '../.vitepress/theme/Directory.vue'

@@ -9,8 +9,8 @@ const table=JSON.parse(gunzipSync(readFileSync(new URL('../data/lab/prop-element
 const close=(x,y,eps=1e-8)=>assert.ok(Math.abs(x-y)<eps,x+' != '+y)
 
 test('磁歪の文献表と出典、原子比の同一性',()=>{
- assert.equal(records.length,267)
- assert.equal(new Set(records.map(r=>composition(r.formula,table).key)).size,169)
+ assert.equal(records.length,388)
+ assert.equal(new Set(records.map(r=>composition(r.formula,table).key)).size,230)
  assert.equal(new Set(records.map(r=>r.ref)).size,sources.length)
  for(const r of records){
   assert.match(sources[r.ref-1][1],/^https:/)
@@ -42,7 +42,7 @@ test('磁歪の単位変換、せん断の係数、異方性の符号',()=>{
 })
 test('同一組成を学習に含めず検証する',()=>{
  const exp=records.filter(r=>r.type==='実験')
- for(const [k,n] of [['l100',114],['l111',49],['b1',10],['b2',4]]){
+ for(const [k,n] of [['l100',114],['l111',49],['b1',11],['b2',5]]){
   const g=grouped(exp,k,table),v=validate(g)
   assert.equal(g.length,n)
   assert.ok(v.y.every(Number.isFinite))
@@ -103,8 +103,8 @@ test('方向別文献値、読取と換算、温度未確認と室温の区別',
   assert.ok(r.locator)
   if(r.raw!=null)close(r.l100,r.raw*2/3,0.51)
  }
- assert.equal(records.filter(r=>r.l100!=null).length,230)
- assert.equal(records.filter(r=>r.l111!=null).length,113)
+ assert.equal(records.filter(r=>r.l100!=null).length,234)
+ assert.equal(records.filter(r=>r.l111!=null).length,115)
  const rtGrowth=records.find(r=>r.ref===16&&r.growth==='室温')
  assert.equal(temperatureOK(rtGrowth,'rt'),false)
  assert.equal(temperatureOK(rtGrowth),true)
@@ -145,4 +145,35 @@ test('NIMS の立方晶フルホイスラー、同一組成の候補だけを照
  for(const r of a.filter(r=>r.split!=null))close(r.split,r.row[7]-r.row[6],0.000002)
  const v=validate(g,1)
  assert.ok(v.mae>90&&v.mae<100)
+})
+
+import {properties,firstFullText,literatureTable} from '../.vitepress/theme/magnetostriction-data.mjs'
+test('追加文献は本文の掲載箇所・物性定義・原単位を追跡できる',()=>{
+ const added=records.filter(r=>r.ref>=firstFullText)
+ const {header,values}=literatureTable()
+ assert.equal(new Set(header).size,header.length)
+ assert.equal(values.length,records.length)
+ assert.ok(values.every(row=>row.length===header.length))
+ assert.equal(values.find(row=>row[0]==='YCo')[header.indexOf('b_MPa[9]')],-.5)
+ assert.equal(added.length,121)
+ assert.equal(new Set(added.map(r=>r.doi)).size,31)
+ for(const r of added){
+  assert.ok(r.locator&&r.location.startsWith(sources[r.ref-1][1])&&r.doi.startsWith('10.'))
+  assert.ok(r.tensor||Object.keys(properties).some(k=>Number.isFinite(r[k])))
+ }
+ const film=added.find(r=>r.b1===-1.71)
+ assert.equal(film.ms,930)
+ assert.equal(film.b2,-2.9)
+ assert.equal(film.c11,undefined)
+ assert.equal(film.assumed11,296)
+ assert.equal(added.find(r=>r.formula==='YCo').tensor.b_MPa[9],-.5)
+ assert.equal(added.filter(r=>r.l100!=null&&r.type==='実験').length,0)
+})
+test('有理二次カーネルの検証値と同一組成を除いた予測値が一致する',()=>{
+ const rows=records.filter(r=>r.type==='実験'&&temperatureOK(r))
+ const g=grouped(rows,'l100',table,true)
+ const check=validate(g,.5,'rational')
+ close(check.y[0],predict(g,g[0],.5,'rational').value)
+ close(check.mae,36.91594318,1e-5)
+ close(publicationCV(rows,'l100',table,true,.5,'rational').mae,49.6499079,1e-5)
 })

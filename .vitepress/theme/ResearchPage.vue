@@ -1,20 +1,26 @@
 <script setup>
 import {useData} from 'vitepress'
-import {ref} from 'vue'
+import {computed,ref} from 'vue'
 import ResetButton from './ResetButton.vue'
-import {projects} from './directory.mjs'
+import {projects,benchmarks,category} from './directory.mjs'
 const {page}=useData()
 const version=ref(0)
+const section=computed(()=>{
+ const key=page.value.relativePath.replace(/\.md$/,'')
+ if(benchmarks.some(([k])=>k===key))return ['benchmarks','ベンチマーク',benchmarks]
+ if(category(key)&&!projects.some(([k])=>k===key))return ['catalog','データベース',[]]
+ return ['research','解析と比較',projects]
+})
 </script>
 <template>
  <main class="bussei-frame explorer lab research">
-  <nav class="crumb"><a href="/">AI</a>　/　<a href="/#research">解析とモデル比較</a>　/　{{page.title}}</nav>
+  <nav class="crumb"><a href="/">AI</a>　/　<a :href="'/#'+section[0]">{{section[1]}}</a>　/　{{page.title}}</nav>
   <header class="heading"><h1>{{page.title}}</h1><ResetButton confirm-reset="表示と入力を初期状態に戻しますか？" @reset="version++"/></header>
   <p class="intro">{{page.description}}</p>
   <div class="source-line"><slot name="source"/></div>
   <div :key="version"><slot/></div>
   <article class="vp-doc"><slot name="notes"/></article>
-  <footer class="references"><nav><a v-for="[key,title] in projects.filter(r=>r[0]+'.md'!==page.relativePath)" :href="'/'+key" :key="key">{{title}} →</a></nav></footer>
+  <footer v-if="section[2].length" class="references"><nav><a v-for="[key,title] in section[2].filter(r=>r[0]+'.md'!==page.relativePath)" :href="'/'+key" :key="key">{{title}} →</a></nav></footer>
  </main>
 </template>
 <style>

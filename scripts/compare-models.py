@@ -1,13 +1,13 @@
-"""Rebuild the two cited, version-pinned comparison tables. Run from ai-bussei."""
-import html,json,re,sys
+"""Rebuild pinned Matbench and live LeMat tables. Review the snapshot before publishing."""
+import html,json,re,sys,uuid
 from pathlib import Path
-from urllib.request import urlopen
+from urllib.request import Request,urlopen
 from hashlib import sha1
 
 rev='1f25494788859291a5e6b071c9a2e1aa8b3607cf'
-paper='https://arxiv.org/html/2512.04562v1'
+space='https://lematerial-lemat-genbench.hf.space/'
+leaderboard='https://huggingface.co/spaces/LeMaterial/LeMat-GenBench'
 repo='janosh/matbench-discovery'
-models='chgnet-0.3.0 m3gnet mace-mp-0 mace-mpa-0 sevennet-0 sevennet-l3i5 mattersim-v1-5m orb-v2 orb-v3 esen-30m-mp esen-30m-oam allegro-mp-l-0.1 allegro-oam-l-0.1 nequip-mp-l-0.1 nequip-oam-l-0.1 eqv2-m-omat-salex-mp'.split()
 
 def get(local,url):
     if len(sys.argv)>1:
@@ -22,29 +22,63 @@ def mlip(key):
     raw=get(key+'.yml',f'https://raw.githubusercontent.com/{repo}/{rev}/{path}')
     assert sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()==f['sha']
     s=raw.decode()
+    if not re.search('^train_task: S2EF(S|SM)?$',s,re.M) or not re.search('^lifecycle: (active|superseded)$',s,re.M):
+        return None
     def field(name):
-        return re.search('^'+name+r': (.+)$',s,re.M)[1].split(' #')[0].strip()
+        return re.search('^'+name+r':(.*)$',s,re.M)[1].split(' #')[0].strip()
     text=s.split('    unique_prototypes:\n')[1].split('\n    geo_opt:')[0]
     def metric(name):
         return float(re.search('^      '+name+r': ([0-9.]+)',text,re.M)[1])
     tp,tn,fp,fn=[int(metric(k)) for k in ['TP','TN','FP','FN']]
     assert abs(metric('F1')-2*tp/(2*tp+fp+fn))<.001
-    return dict(name=field('model_name'),training=field('training_sets').strip('[]'),params=int(field('model_params')),
+    training=field('training_sets').strip('[]').replace("'",'')
+    if not training:
+        training=', '.join(re.findall(r'^- (.+)$',re.search(r'^training_sets:\n((?:- .*\n)+)',s,re.M)[1],re.M))
+    assert training and tp+tn+fp+fn==215488,key
+    return dict(name=field('model_name'),training=training,params=int(field('model_params')),
         f1=metric('F1'),precision=metric('Precision'),recall=metric('Recall'),mae=round(1000*metric('MAE'),4),
-        n=tp+tn+fp+fn,missing=int(metric('missing_preds')),article=field('paper'),source=f'https://github.com/{repo}/blob/{rev}/{path}')
+        n=tp+tn+fp+fn,missing=int(metric('missing_preds')),article=field('paper') if field('paper').startswith('https://') else '',source=f'https://github.com/{repo}/blob/{rev}/{path}')
+def leaderboard_table():
+    # Public Gradio controls: absolute counts, all metric groups, full view, all training sets.
+    if len(sys.argv)>1:
+        return json.loads((Path(sys.argv[1])/'full').read_bytes())['output']['data'][0]
+    api=space+'gradio_api/'
+    parameters=json.load(urlopen(api+'info',timeout=60))['named_endpoints']['/update_leaderboard']['parameters']
+    args=[p['parameter_default'] for p in parameters]
+    assert len(args)==6 and args[-1]=='MP-20'
+    args[0]=args[2]=False
+    args[-1]='All'
+    args.insert(3,None)  # Gradio session state
+    session=uuid.uuid4().hex
+    payload=json.dumps(dict(data=args,fn_index=0,session_hash=session,trigger_id=8)).encode()
+    with urlopen(Request(api+'queue/join',data=payload,headers={'Content-Type':'application/json'}),timeout=60) as response:
+        event=json.load(response)['event_id']
+    with urlopen(api+'queue/data?session_hash='+session,timeout=60) as response:
+        for line in response:
+            if line.startswith(b'data: {'):
+                msg=json.loads(line[6:])
+                if msg.get('event_id')==event and msg['msg']=='process_completed':
+                    return msg['output']['data'][0]
+    raise ValueError('LeMat-GenBench did not return a table')
+
 def generators():
-    part=get('lemat',paper).decode().split('<figure id="S4.T1"')[1].split('</figure>')[0]
-    table=[html.unescape(x.strip()) for x in re.sub('<[^>]+>','',part).splitlines() if x.strip()]
-    start=table.index('MatterGen')
-    assert table[start-1].startswith('MSUN') and table[start+132]=='Alexandria'
-    for i in range(12):
-        name,v,u,n,_,_,_,stable,sun,meta,msun=table[start+i*11:start+i*11+11]
-        pct,count=re.fullmatch(r'([\d.]+) \((\d+)\)',sun).groups()
-        size=1000 if name.lower()=="crystalformer" else 2500
-        assert abs(100*int(count)/size-float(pct))<.051
-        yield dict(name=name,n=size,training='MP-20',relaxed=i<4,valid=float(v),unique=float(u),novel=float(n),stable=float(stable),
-                   sun=float(pct),count=int(count),metastable=float(meta),msun=float(msun),source=paper+'#S4.T1')
-results=dict(rev=rev,mlip=[mlip(k) for k in models],generation=list(generators()))
-for k in ('mlip','generation'):
-    print(k,[(r['name'],r.get('f1',r.get('msun')),r.get('n',r.get('count'))) for r in results[k]])
-Path('.vitepress/theme/comparisons.json').write_text(json.dumps(results,indent=2,ensure_ascii=False)+'\n',encoding='utf8')
+    table=leaderboard_table()
+    for row in table['data']:
+        r=dict(zip(table['headers'],row,strict=True))
+        name=html.unescape(re.sub('<[^>]+>','',r['Model'])).translate(str.maketrans('','','📄⚡✅★◆')).strip()
+        if name in ('RandomEnum','IonSub','MP-Exp','Alexandria','AFLOW','OQMD'):continue
+        article=re.search(r'href="(https://[^"]+)"[^>]*>📄',r['Model'])
+        n=r['Total Structures']
+        columns=['Valid','Unique','Novel','Stable','Metastable','SUN','MSUN']
+        assert n>0 and r['Training Set'] and all(0<=r[k]<=n for k in columns),name
+        yield dict(name=name,n=n,training=r['Training Set'],relaxed='⚡' in r['Model'],
+                   **{k.lower():round(100*r[k]/n,4) for k in columns},
+                   count=r['SUN'],msunCount=r['MSUN'],combined=round(100*(r['SUN']+r['MSUN'])/n,4),
+                   article=article[1] if article else '',source=leaderboard)
+models=[Path(f['path']).stem for f in index['tree'] if '/models/' in f['path'] and f['path'].endswith('.yml')]
+results=dict(rev=rev,mlip=list(filter(None,map(mlip,models))),generation=list(generators()))
+for key in ('mlip','generation'):
+    rows=results[key]
+    assert len(rows)==len({(r['name'],r['training']) for r in rows})
+    print(key,len(rows))
+Path('.vitepress/theme/comparisons.json').write_text(json.dumps(results,indent=2,ensure_ascii=False)+'\n',encoding='utf8',newline='\n')

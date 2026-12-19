@@ -2,7 +2,7 @@
 layout: page
 markdownStyles: false
 title: 結晶構造生成AIの比較
-description: MatterGen、DiffCSP、WyFormerなど12モデルが生成した結晶を、安定性・重複・新規性の観点から比較します。
+description: MatterGen2、Chemeleon2 などの生成結果を、安定性・一意性・新規性と学習データから比較します。
 ---
 <script setup>
 import ResearchPage from '../.vitepress/theme/ResearchPage.vue'
@@ -12,31 +12,20 @@ import ModelCompare from '../.vitepress/theme/ModelCompare.vue'
 <ResearchPage>
 <template #source>
 
-評価データ　[LeMat-GenBench, 第1版・表1](https://arxiv.org/html/2512.04562v1#S4.T1)　[1〜3の参考資料](#generation-refs)
+評価データ　[LeMat-GenBench 公開表](https://huggingface.co/spaces/LeMaterial/LeMat-GenBench)（2026年12月20日取得、学習データ All、全40条件）
 
 </template>
 <ModelCompare generation />
 <template #notes>
 
-## 安定性の基準を変えると何が変わるか
+## 比較条件と読み方
 
-[LeMat-GenBench 第1版・表1](https://arxiv.org/html/2512.04562v1#S4.T1) から無条件生成の12モデルを抽出しました。各モデルは MP-20 で学習し、評価数は [論文第4節](https://arxiv.org/html/2512.04562v1#S4) に従い **CrystalFormer は1,000構造、ほかの11モデルは各2,500構造** としました。評価数が異なる場合は件数より割合を優先してください。参照集合は LeMat-Bulk、エネルギーは複数の機械学習ポテンシャルによる評価です。各モデルの原論文にある異なる条件の値は混ぜていません。
+公開表の詳細表示で件数を取得し、各行の Total Structures を分母に百分率を計算しました。データセットと生成モデル以外の比較基準 6 行は除いています。学習データ、評価数、提出前の緩和の有無が異なるため、同じ条件に絞って比較してください。「表示なし」は公開表に緩和済みの印がないことを示します。
 
-- **SUN** は安定で、重複がなく、かつ参照集合にない構造の割合です。安定の判定は凸包からのエネルギー差が 0 eV/atom 以下です。
-- **MSUN** は準安定の範囲（0 より大きく 0.1 eV/atom 以下）で同じ条件を満たす割合です。表1の MSUN 列をそのまま採用し、SUN は加えていません。
-- **妥当・一意・新規** は原表の Valid・Unique・Novel の各列です。これらの積から SUN は求まりません。率は原表の丸め値、SUN 件数は括弧内の実数です。
+- **SUN** は安定・一意・新規、**MSUN** は準安定・一意・新規を満たす割合です。両者の合計は該当件数の和から計算します。妥当・一意・新規の各列を掛け合わせた値とは異なります。
+- [MatterGen2](https://arxiv.org/abs/2612.17224)（MH-26）は 2,500 構造中 SUN 72 件、MSUN 1,715 件です。[Chemeleon2](https://arxiv.org/abs/2511.07158) の MSUN は Alex-MP-20 で 1,523 件、MP-20 で 558 件です。いずれも分母は 2,500 構造です。
 
-安定な新規構造の件数では PLaID++ が26件、MatterGen が6件です。準安定構造の MSUN は MatterGen が15.0%、PLaID++ が7.6%です。構造緩和を生成手順に含めるかでも比較条件が変わります。これらは計算に基づく候補であり、合成の成否を示す値ではありません。
-
-## 参考文献・評価データ {#generation-refs}
-
-[1] [LeMat-GenBench 第1版・表1](https://arxiv.org/html/2512.04562v1#S4.T1)
-
-[2] [評価方法とモデルの出典一覧](https://arxiv.org/abs/2512.04562v1)
-
-[3] [MatterGen の実装](https://github.com/microsoft/mattergen)
-
-[機械学習ポテンシャルの比較へ](/mlip)
+[評価方法](https://arxiv.org/abs/2512.04562)・[公開表の実装](https://huggingface.co/spaces/LeMaterial/LeMat-GenBench/blob/main/app.py)も参照してください。原論文独自の評価値とは区別し、合成成功率の推定には用いません。
 
 </template>
 </ResearchPage>

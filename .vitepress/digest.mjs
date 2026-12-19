@@ -2,11 +2,15 @@ import { readFileSync, writeFileSync, mkdirSync,copyFileSync,readdirSync } from 
 import { gunzipSync } from 'node:zlib'
 import { existsSync } from 'node:fs'
 import { analyze } from '../scripts/analysis.mjs'
+import { literatureTable } from './theme/magnetostriction-data.mjs'
+import { encode } from './theme/research.mjs'
 import { csv } from './theme/materials.mjs'
 const source = JSON.parse(readFileSync('data/elastic-2015.json','utf8'))
 const database = analyze(source)
 const dir = 'src/public/data/'
 mkdirSync(dir,{recursive:true})
+const literature=literatureTable()
+writeFileSync(dir+'magnetostriction.csv',encode(literature.header,literature.values,'magnetostriction-library'))
 for(const file of readdirSync('data/lab').filter(f=>f.endsWith('.json.gz'))){
   writeFileSync(dir+file.slice(0,-3),gunzipSync(readFileSync('data/lab/'+file)))
 }

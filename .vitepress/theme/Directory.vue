@@ -1,6 +1,6 @@
 <script setup>
 import {computed,ref,onMounted,onUnmounted} from 'vue'
-import {sections,examples,filterDirectory,projects} from './directory.mjs'
+import {sections,examples,filterDirectory,projects,benchmarks} from './directory.mjs'
 const term=ref(''),field=ref('')
 const shown=computed(()=>filterDirectory(field.value,term.value))
 const count=computed(()=>shown.value.reduce((n,[,rows])=>n+rows.length,0))
@@ -13,8 +13,8 @@ onUnmounted(()=>window.removeEventListener('hashchange',legacy))
 <template>
  <div class="bussei-frame explorer directory">
   <section id="research">
-   <header class="heading"><h2>解析とモデル比較</h2><a href="#catalog">データベースへ ↓</a></header>
-   <nav class="lab-list" aria-label="解析とモデル比較">
+   <header class="heading"><h2>解析と比較</h2><a href="#catalog">データベースへ ↓</a></header>
+   <nav class="lab-list" aria-label="解析と比較">
     <a v-for="[key,title,detail] in projects" :key="key" :href="'/'+key"><strong>{{title}}</strong><span>{{detail}}</span></a>
     <a href="/ml"><strong>データの機械学習</strong><span>収録データやCSVで回帰・SHAP・次元削減を実行</span></a>
    </nav>
@@ -41,17 +41,23 @@ onUnmounted(()=>window.removeEventListener('hashchange',legacy))
    </section>
   </section>
   <section id="examples">
-   <header class="heading"><h2>解析例</h2><a href="/benchmark">データ別の検証結果 →</a></header>
+   <header class="heading"><h2>解析例</h2><a href="#benchmarks">ベンチマークへ ↓</a></header>
    <p class="how">計算済みの結果を使って、手法や条件による違いを確認できます。</p>
    <nav class="lab-list" aria-label="機械学習の解析例">
     <a v-for="[key,title,detail] in examples" :key="key" :href="'/pilot?view='+key"><strong>{{title}}</strong><span>{{detail}}</span></a>
+   </nav>
+  </section>
+  <section id="benchmarks">
+   <header class="heading"><h2>ベンチマーク</h2></header>
+   <nav class="lab-list" aria-label="ベンチマーク">
+    <a v-for="[key,title,detail] in benchmarks" :key="key" :href="'/'+key"><strong>{{title}}</strong><span>{{detail}}</span></a>
    </nav>
   </section>
  </div>
 </template>
 <style scoped>
 #research{margin-bottom:46px}
-.directory #examples{margin:58px 0;padding-top:30px;border-top:2px solid var(--line)}
+.directory :is(#examples,#benchmarks){scroll-margin-top:145px;margin:58px 0;padding-top:30px;border-top:2px solid var(--line)}
 .how{margin-top:10px;color:var(--muted)}
 .find{display:flex;gap:16px;align-items:center;margin:22px 0 14px}
 .find input{flex:1;min-width:0;border:1px solid var(--vp-c-divider);background:var(--wash);border-radius:8px;padding:12px 16px;font-size:16px}

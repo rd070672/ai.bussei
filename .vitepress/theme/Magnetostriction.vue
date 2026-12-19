@@ -1,8 +1,9 @@
 <script setup>
-import {computed,onMounted,ref,shallowRef,reactive,watch} from 'vue'
+import {computed,nextTick,onMounted,ref,shallowRef,reactive,watch} from 'vue'
 import {records,sources} from './magnetostriction-data.mjs'
 import {convertedErrors,finite,grouped,describe,predict,validate,lambda} from './magnetostriction.mjs'
 import {save} from './research.mjs'
+import MagnetostrictionLibrary from './MagnetostrictionLibrary.vue'
 import PropertyChart from './PropertyChart.vue'
 import OrbitalResponse from './OrbitalResponse.vue'
 
@@ -20,6 +21,8 @@ async function load(){
 onMounted(load)
 const families=[...new Set(records.map(r=>r.family))]
 const types=[...new Set(records.map(r=>r.type))]
+const library=ref(true),kernelChoice=ref('auto')
+const kernel=computed(()=>kernelChoice.value==='auto'?(key.value==='l100'?'rational':'gaussian'):kernelChoice.value)
 const indirect=ref(false),axis=ref(100),method=ref('model'),width=ref(0.5)
 const type=ref('実験'),family=ref(''),search=ref('')
 const formula=ref('Fe83Ga17'),structure=ref('bcc 系')
@@ -39,13 +42,13 @@ import {combinedFeatures} from './alloy-features.mjs'
 const temperature=ref('normal'),exact=ref(false),extended=ref(true),form=ref(''),source=ref(''),includeSpontaneous=ref(false)
 const sampleClass=r=>r.specimen?.startsWith('薄膜')?'薄膜':r.specimen?.startsWith('単結晶')?'単結晶':r.specimen||'未確認'
 const displayTemp=r=>r.type!=='実験'?'—':r.temp===0?'約 0 K':finite(r.temp)?r.temp+' K':r.temp??'未確認'
-const rows=computed(()=>records.filter(r=>(!type.value||type.value===r.type)&&(!family.value||r.family===family.value)
+const rows=computed(()=>records.filter(r=>[r.l100,r.l111,r.b1,r.b2].some(finite)&&(!type.value||type.value===r.type)&&(!family.value||r.family===family.value)
  &&temperatureOK(r,temperature.value)&&(!exact.value||!r.approx)&&(!form.value||sampleClass(r)===form.value)
  &&(!source.value||r.ref===source.value)&&(includeSpontaneous.value||!r.spontaneous)))
 const visible=computed(()=>rows.value.filter(r=>[r.formula,r.family,r.condition,r.type,r.method,r.field,r.specimen,r.growth,displayTemp(r),sources[r.ref-1][0]].join(' ').toLowerCase().includes(search.value.trim().toLowerCase())))
 const groups=computed(()=>table.value?grouped(rows.value,key.value,table.value,extended.value):[])
-const alt=computed(()=>validate(grouped(rows.value,key.value,table.value,!extended.value),width.value))
-const bySource=computed(()=>publicationCV(rows.value,key.value,table.value,extended.value,width.value))
+const alt=computed(()=>validate(grouped(rows.value,key.value,table.value,!extended.value),width.value,kernel.value))
+const bySource=computed(()=>publicationCV(rows.value,key.value,table.value,extended.value,width.value,kernel.value))
 const features=computed(()=>combinedFeatures(groups.value,table.value))
 const formulas=computed(()=>groups.value.map(g=>g.formula))
 const values=computed(()=>groups.value.map(g=>g.y))
@@ -62,18 +65,18 @@ function allRows(){
  type.value='';family.value='';search.value='';form.value='';source.value='';temperature.value='all';exact.value=false;includeSpontaneous.value=true
 }
 function reset(){
- allRows();type.value='実験';includeSpontaneous.value=false;temperature.value='normal'
+ allRows();kernelChoice.value='auto';type.value='実験';includeSpontaneous.value=false;temperature.value='normal'
 }
 function sourceCsv(){
- save('magnetostriction-source-cv',['ref','url','formula','n_train','target','value','predicted','training_mean'],bySource.value.tests.map(r=>[r.ref,sources[r.ref-1][1],r.formula,r.train,targetName.value,r.value,r.y,r.baseline]))
+ save('magnetostriction-source-cv',['ref','url','formula','n_train','target','kernel','value','predicted','training_mean'],bySource.value.tests.map(r=>[r.ref,sources[r.ref-1][1],r.formula,r.train,targetName.value,kernel.value,r.value,r.y,r.baseline]))
 }
 const q=computed(()=>{
  if(!table.value)return null
  const d=describe(formula.value.trim(),table.value,extended.value)
  return d?{...d,family:structure.value}:null
 })
-const estimate=computed(()=>predict(groups.value,q.value,width.value))
-const holdout=computed(()=>validate(groups.value,width.value))
+const estimate=computed(()=>predict(groups.value,q.value,width.value,kernel.value))
+const holdout=computed(()=>validate(groups.value,width.value,kernel.value))
 const converted=computed(()=>indirect.value?convertedErrors(rows.value,groups.value,holdout.value,axis.value):null)
 const known=computed(()=>groups.value.find(r=>r.key===q.value?.key))
 const model=computed(()=>!indirect.value||method.value==='model')
@@ -101,6 +104,18 @@ watch([axis,method,indirect],()=>{
   state.value.s=is100.value?56:122
  }
 })
+async function fromLibrary(r){
+ library.value=false
+ reset()
+ type.value=r.type
+ temperature.value='all'
+ includeSpontaneous=!!r.spontaneous
+ indirect.value=!finite(r.l100)&&!finite(r.l111)&&(finite(r.b1)||finite(r.b2))
+ axis.value=finite(r.l111)&&!finite(r.l100)||finite(r.b2)&&!finite(r.b1)&&indirect.value?111:100
+ method.value='model'
+ await nextTick()
+ example(r)
+}
 function example(r){
  if(indirect.value&&method.value==='orbital'){method.value='model';type.value=r.type}
  formula.value=r.formula;structure.value=r.family
@@ -119,20 +134,23 @@ function download(){
   visible.value.map(r=>[r.formula,r.family,r.type,r.condition,r.method,r.specimen,displayTemp(r),r.field,r.growth,+r.approx,+r.compositionApprox,r.raw,r.conversion,r.locator,r.l100,r.l111,r.b1,r.b2,r.c11,r.c12,r.c44,r.diff,...sources[r.ref-1]]))
 }
 function cvCsv(){
- save('magnetostriction-cv',['formula','family','target','unit','reference','out_of_fold','data_type','width','references'],
- groups.value.map((g,i)=>[g.formula,g.family,key.value,unit.value,g.y,holdout.value.y[i],type.value||'全種',width.value,
+ save('magnetostriction-cv',['formula','family','target','unit','reference','out_of_fold','data_type','width','kernel','references'],
+ groups.value.map((g,i)=>[g.formula,g.family,key.value,unit.value,g.y,holdout.value.y[i],type.value||'全種',width.value,kernel.value,
   [...new Set(rows.value.filter(r=>g.formulas.has(r.formula)&&finite(r[key.value])).map(r=>sources[r.ref-1][1]))].join(' ')]))
 }
 </script>
 <template>
 <div class="ms">
- <div class="ms-tabs" role="group" aria-label="磁歪の予測方法">
-  <button :aria-pressed="!indirect" @click="indirect=false">組成から直接予測</button>
-  <button :aria-pressed="indirect" @click="indirect=true">磁気弾性から間接予測</button>
+ <div class="ms-tabs" role="group" aria-label="磁歪のデータと予測">
+  <button :aria-pressed="library" @click="library=true">文献データベース</button>
+  <button :aria-pressed="!library&&!indirect" @click="library=false;indirect=false">組成から直接予測</button>
+  <button :aria-pressed="!library&&indirect" @click="library=false;indirect=true">磁気弾性から間接予測</button>
  </div>
  <p v-if="failed" role="alert">元素データを取得できませんでした。<button class="link" @click="load">再試行</button></p>
  <p v-else-if="!table" role="status">元素データを読み込んでいます…</p>
  <template v-else>
+  <MagnetostrictionLibrary v-if="library" :table="table" :number="number" @select="fromLibrary"/>
+  <template v-else>
   <div id="ms-input" class="ms-line">
    <div class="ms-switch" role="group" aria-label="結晶方位">
     <button v-for="a in [100,111]" :key="a" :aria-pressed="axis===a" @click="axis=a">{{a===100?'λ₁₀₀':'λ₁₁₁'}}</button>
@@ -151,6 +169,7 @@ function cvCsv(){
   <details class="ms-filter">
    <summary>文献と学習の条件　{{rows.length}} 件中 {{label}} は {{rows.filter(r=>finite(r[key])).length}} 件・{{groups.length}} 組成</summary>
    <div class="ms-line">
+    <label>カーネル<select v-model="kernelChoice"><option value="auto">標準（λ₁₀₀ は有理二次）</option><option value="gaussian">ガウス</option><option value="rational">有理二次</option></select></label>
     <label>測定温度<select v-model="temperature">
      <option value="normal">250 K 以上・室温・温度不明</option><option value="rt">室温明記・280〜320 K</option><option value="low">250 K 未満</option><option value="all">全温度</option>
     </select></label>
@@ -162,7 +181,7 @@ function cvCsv(){
     <label class="toggle"><input type="checkbox" v-model="includeSpontaneous">自発格子ひずみからの換算を含む</label>
     <button class="link" @click="reset">初期条件に戻す</button>
    </div>
-   <p>温度の指定は実験値だけに適用します。出典を変えても種別・材料系の条件を保ちます。すべての文献を確認するには、下の表で「全件を表示」を選んでください。</p>
+   <p>温度の指定は実験値だけに適用します。出典を変えても種別・材料系の条件を保ちます。方向別の文献を確認するには、下の表で「方向別の全件を表示」を選んでください。</p>
   </details>
   <p v-if="model" class="lab-note">{{type||'実験・計算の混合'}}　{{type&&type!=='実験'?'':({normal:'250 K 未満を除外（温度不明を含む）',rt:'室温明記・280〜320 K',low:'250 K 未満',all:'全温度'})[temperature]}}　{{exact?'本文・表のみ':'図の概算を含む'}}。同じ組成の複数条件は中央値を使います。</p>
   <p v-if="includeSpontaneous&&rows.some(r=>r.spontaneous)" class="ms-warn">自発格子ひずみからの換算値を含めています。定義の違いに注意してください。</p>
@@ -234,7 +253,7 @@ function cvCsv(){
   </div>
   <details v-if="model">
    <summary>学習方法と解釈の注意点</summary>
-   <p>元素分率、材料系、<a href="https://hackingmaterials.lbl.gov/matminer/">matminer</a> の Magpie 元素表から得た原子番号・共有結合半径・電気陰性度・d、f、全価電子数・原子体積・磁気モーメントの組成平均を使い、ガウスカーネルリッジ回帰で予測します（正則化 0.05）。拡張時は<a href="/descriptors">質量分散、3d 電子数、異種対確率など 14 指標</a>も使います。元素単体の磁気モーメントは合金の実測値とは異なります。</p>
+   <p>元素分率、材料系、<a href="https://hackingmaterials.lbl.gov/matminer/">matminer</a> の Magpie 元素表から得た原子番号・共有結合半径・電気陰性度・d、f、全価電子数・原子体積・磁気モーメントの組成平均を使い、{{kernel==='rational'?'有理二次':'ガウス'}}カーネルリッジ回帰で予測します（正則化 0.05）。標準設定は既存データの交差検証を参考に選びました。表示値は独立な外部試験の成績ではありません。拡張時は<a href="/descriptors">質量分散、3d 電子数、異種対確率など 14 指標</a>も使います。元素単体の磁気モーメントは合金の実測値とは異なります。</p>
    <p>原子比が同じデータは 1 組成とし、選択範囲の中央値を学習します。温度、配列、基板拘束、計算手法の差はモデルに含みません。異なる材料系の桁違いの値が R² を押し上げる場合があり、系列内の傾向や因果関係は保証されません。全種を統合すると実験と計算が混在します。</p>
    <p>収録 B には文献中で λ と弾性定数から換算された値を含みます。間接予測の学習には λ を入力しません。確度の判断には同じ結晶相・温度の独立測定が必要です。</p>
   </details>
@@ -247,13 +266,13 @@ function cvCsv(){
   </details>
   <section class="ms-data">
    <div class="row"><h2>磁歪・磁気弾性の文献値</h2><button class="export" :disabled="!visible.length" @click="download">文献値 CSV ↓</button></div>
-   <p class="lab-note">{{sources.length}} 資料・全 {{number}} 組成・{{records.length}} 件（実験 {{records.filter(r=>r.type==='実験').length}} 件、計算 {{records.filter(r=>r.type!=='実験').length}} 件）。このうち図の概算は {{records.filter(r=>r.approx).length}} 件です。実験と計算、原子配列の違いを行ごとに区別しています。表の組成式を選ぶと入力欄に反映します。</p>
+   <p class="lab-note">{{sources.length}} 資料・全 {{number}} 組成式・{{records.length}} 件（実験 {{records.filter(r=>r.type==='実験').length}} 件、計算 {{records.filter(r=>r.type!=='実験').length}} 件）。このうち図の概算は {{records.filter(r=>r.approx).length}} 件です。実験と計算、原子配列の違いを行ごとに区別しています。この表は立方晶の方向別定数を含む行が対象です。表の組成式を選ぶと入力欄に反映します。</p>
    <div class="ms-line">
     <label v-if="!model">種別<select v-model="type"><option value="">すべて</option><option v-for="t in types" :key="t">{{t}}</option></select></label>
     <label v-if="!model">材料系<select v-model="family"><option value="">すべて</option><option v-for="f in families" :key="f">{{f}}</option></select></label>
     <input type="search" v-model="search" aria-label="文献値を検索" placeholder="表を検索　例　Fe、薄膜">
     <span>{{visible.length}} 件　{{type||'全種'}}・{{family||'全材料系'}}</span>
-    <button class="link" @click="allRows">全件を表示</button>
+    <button class="link" @click="allRows">方向別の全件を表示</button>
    </div>
    <div class="scrolltable" tabindex="0" aria-label="文献値一覧">
     <table><thead><tr><th>組成式</th><th>λ₁₀₀</th><th>λ₁₁₁</th><th>B₁</th><th>B₂</th><th>C₁₁ − C₁₂</th><th>C₄₄</th><th>出典</th><th>数値の由来</th><th>測定温度</th><th>方法</th><th>磁場</th><th>試料</th><th>成膜温度</th><th>材料系・種別・条件</th></tr></thead>
@@ -261,7 +280,7 @@ function cvCsv(){
       <td><button class="link" @click="example(r)">{{r.formula}}{{r.compositionApprox?' ≈':''}}</button></td>
       <td v-for="k in ['l100','l111','b1','b2','diff','c44']" :key="k" :class="{chosen:k===key&&model}">{{r.approx&&finite(r[k])?'≈ ':''}}{{fmt(r[k])}}</td>
       <td><a :href="sources[r.ref-1][1]" :title="sources[r.ref-1][0]">[{{r.ref}}]</a></td>
-      <td :title="r.locator">{{r.approx?'図の概算':'本文・表'}} {{r.locator===sources[r.ref-1][0]?'':r.locator}}</td><td>{{displayTemp(r)}}</td><td>{{r.method||'—'}}</td><td>{{r.field||'—'}}</td><td>{{r.specimen||'—'}}</td><td>{{r.growth||'—'}}</td>
+      <td :title="r.locator">{{r.approx?'図の概算':'記載値'}} {{r.locator===sources[r.ref-1][0]?'':r.locator}}</td><td>{{displayTemp(r)}}</td><td>{{r.method||'—'}}</td><td>{{r.field||'—'}}</td><td>{{r.specimen||'—'}}</td><td>{{r.growth||'—'}}</td>
       <td>{{r.family}}・{{r.type}}・{{r.condition}}</td>
      </tr></tbody>
     </table>
@@ -271,11 +290,12 @@ function cvCsv(){
    <p class="lab-note">成膜温度は測定温度とは別です。磁場は報告された印加条件で、飽和の保証はありません。図の重なった点や読み分けられない符号は除外しました。上の相関欄から現在の対象を機械学習に渡せます。</p>
    <a href="/ml?data=magnetostriction&amp;method=rf">標準条件の実験値 λ₁₀₀ をランダムフォレストと SHAP で調べる →</a>
   </section>
+  </template>
   <section id="sources" class="ms-refs">
    <h2>出典・理論</h2>
    <p>番号は採用した資料に対応します。原著、集録表、学会要旨を含みます。資料数は検索件数や独立測定数とは異なります。</p>
    <details><summary>採否の判断と保留例</summary>
-   <p>立方晶の方向別定数と磁気弾性定数を対象に、原表・本文を優先しました。多結晶の λs、方向不明の長さ変化、符号を確定できない値は除外しました。磁場が不足する [6] の高 B 組成と [20] の 500 nm 膜は収録していません。</p>
+   <p>立方晶の方向別予測では、原表・本文を優先しました。多結晶の λs、方向不明の長さ変化、符号を確定できない値は除外しました。磁場が不足する [6] の高 B 組成と [20] の 500 nm 膜は収録していません。</p>
    <p><a href="https://meetings-archive.aps.org/smt/2025/mar-j52/3/">APS のハイスループット研究</a>は要旨だけでは組成別数値を確認できず保留。[2] の Ref. 34 と<a href="https://doi.org/10.1063/1.1708305">原著の要旨</a>で値に差があるため、集録表の値だけを保持しています。[12] の Fe₉₃․₇₅Ga₆․₂₅ は図 2 の λ₁₁₁ と図 3 の B₂、C₄₄ からの換算値に約 5 ppm のずれがあるため、B₂ の採用を保留しました。同じ値を再掲した総説を独立試料として解釈しないでください。</p>
    </details>
    <p v-for="([citation,url],i) in sources" :key="url" :id="'ms-ref-'+(i+1)">[{{i+1}}] <a :href="url">{{citation}}</a></p>

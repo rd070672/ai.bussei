@@ -12,7 +12,7 @@ import ModelCompare from '../.vitepress/theme/ModelCompare.vue'
 <ResearchPage>
 <template #source>
 
-評価データ　[Matbench Discovery](https://arxiv.org/abs/2308.14920) ・ [集計に用いた公開版](https://github.com/janosh/matbench-discovery/tree/1f25494788859291a5e6b071c9a2e1aa8b3607cf/matbench_discovery/models)　各モデルの原論文は比較表から開けます。
+評価データ　[Matbench Discovery](https://arxiv.org/abs/2308.14920) ・ [集計に用いた公開版](https://github.com/janosh/matbench-discovery/tree/1f25494788859291a5e6b071c9a2e1aa8b3607cf/matbench_discovery/models)　原論文へのリンクが公開されているモデルは比較表から開けます。
 
 </template>
 <ModelCompare />
@@ -20,7 +20,7 @@ import ModelCompare from '../.vitepress/theme/ModelCompare.vue'
 
 ## 何を比べているか
 
-[Matbench Discovery](https://arxiv.org/abs/2308.14920) の WBM テストのうち、構造プロトタイプの重複を除いた **215,488件** が対象です。学習データが異なる16モデルを選び、[公式リポジトリの固定版](https://github.com/janosh/matbench-discovery/tree/1f25494788859291a5e6b071c9a2e1aa8b3607cf/matbench_discovery/models) から discovery の unique_prototypes を集計しました。各行の「評価値」から対応する原データを開けます。
+[Matbench Discovery](https://arxiv.org/abs/2308.14920) の WBM テストのうち、構造プロトタイプの重複を除いた **215,488件** が対象です。2026年12月20日に確認した公開版（12月17日更新）のうち、エネルギーと力を学習する 71 モデル（train_task が S2EF・S2EFS・S2EFSM、active および superseded）を対象に、[公式リポジトリの固定版](https://github.com/janosh/matbench-discovery/tree/1f25494788859291a5e6b071c9a2e1aa8b3607cf/matbench_discovery/models) から discovery の unique_prototypes を集計しました。旧モデルも比較のため残しています。各行の「評価値」から対応する原データを開けます。
 
 - **適合率** は安定と予測したうち、基準のDFT計算でも安定な割合です。追加計算の候補を絞るときに参照します。
 - **再現率** はDFTで安定な候補をどれだけ拾えたかを表します。両者の調和平均が **F1** です。
