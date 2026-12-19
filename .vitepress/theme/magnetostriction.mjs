@@ -1,3 +1,4 @@
+import {extraValues,extraNames,extraScale} from './alloy-features.mjs'
 import {columns,labels,corr} from './property-math.mjs'
 import {parseCsv} from './local-csv.mjs'
 
@@ -19,17 +20,23 @@ export function composition(formula,table){
 // Fixed descriptor scales in physical units, independent of the sample and response.
 const descriptor=[0,6,7,10,11,12,18,20].map(i=>6*i+3)
 const scale=[25,45,0.8,4,5,5,12,1]
-export function describe(formula,table){
+export function describe(formula,table,extended=false){
  const c=composition(formula,table)
  if(!c)return null
  const features=columns([formula],descriptor,table).map(a=>a[0])
- return {...c,formula,features,x:features.map((v,i)=>v/scale[i])}
+ const x=features.map((v,i)=>v/scale[i])
+ if(extended){
+  const plus=extraValues(c.fractions,table)
+  features.push(...plus)
+  x.push(...plus.map((v,i)=>v/extraScale[i]))
+ }
+ return {...c,formula,features,x}
 }
-export function grouped(records,target,table){
+export function grouped(records,target,table,extended=false){
  const groups=new Map()
  for(const r of records){
   if(!finite(r[target]))continue
-  const d=describe(r.formula,table)
+  const d=describe(r.formula,table,extended)
   if(!groups.has(d.key))groups.set(d.key,{...d,family:r.family,values:[],formulas:new Set()})
   groups.get(d.key).formulas.add(r.formula)
   groups.get(d.key).values.push(r[target])
@@ -39,11 +46,17 @@ export function grouped(records,target,table){
   return {...r,y:v.length%2?v[i]:(v[i]+v[i-1])/2}
  })
 }
+export function temperatureOK(r,mode='normal'){
+ if(r.type!=='実験'||mode==='all')return true
+ if(mode==='rt')return r.temp==='室温'||(r.temp>=280&&r.temp<=320)
+ if(mode==='low')return finite(r.temp)&&r.temp<250
+ return !finite(r.temp)||r.temp>=250
+}
 export function dataset(data,table){
- const groups=grouped(data.filter(r=>r.type==='実験'),'l100',table)
+ const groups=grouped(data.filter(r=>r.type==='実験'&&temperatureOK(r)),'l100',table,true)
  const names=labels(table)
- return {key:'magnetostriction',header:['formula','lambda100_ppm',...descriptor.map(i=>names[i])],
-  rows:groups.map(g=>[g.formula,g.y,...g.features]),note:'立方晶系の実験値 λ₁₀₀（ppm）。同じ組成は条件をまたぐ中央値。組成由来の Magpie 平均値のみを使用します。小標本のため学習結果は探索用です。出典は磁歪定数の予測ページを参照してください。'}
+ return {key:'magnetostriction',header:['formula','lambda100_ppm',...descriptor.map(i=>names[i]),...extraNames],
+  rows:groups.map(g=>[g.formula,g.y,...g.features]),note:'立方晶系の実験値 λ₁₀₀（ppm）。同じ組成は条件をまたぐ中央値。既知の 250 K 未満は除外し、温度不明と図の概算を含みます。Magpie 平均値と追加指標を使用します。小標本のため学習結果は探索用です。出典は磁歪定数の予測ページを参照してください。'}
 }
 export function distance(a,b){
  const dx=a.x.reduce((s,v,i)=>s+(v-b.x[i])**2,0)/a.x.length
@@ -53,8 +66,8 @@ export function distance(a,b){
  return dx+4*[...diff.values()].reduce((s,v)=>s+v*v,0)+(a.family===b.family?0:2)
 }
 // Positive definite RBF kernel + diagonal regularization. Center only on training rows.
-function fit(train,q,width){
- const kernel=(a,b)=>Math.exp(-distance(a,b)/(2*width*width))
+function fit(train,q,width,cache){
+ const kernel=cache||((a,b)=>Math.exp(-distance(a,b)/(2*width*width)))
  const avg=mean(train.map(a=>a.y)),n=train.length
  const L=Array.from(train,()=>new Float64Array(n)),w=new Float64Array(n)
  for(let i=0;i<n;i++){
@@ -88,7 +101,10 @@ export function predict(rows,q,width=0.5){
 export function validate(rows,width=0.5){
  if(rows.length<4)return null
  const reference=rows.map(r=>r.y+(r.base??0))
- const y=rows.map(r=>predict(rows,r,width).value+(r.base??0))
+ const indices=new Map(rows.map((r,i)=>[r,i]))
+ const kernel=rows.map(a=>Float64Array.from(rows,b=>Math.exp(-distance(a,b)/(2*width*width))))
+ const lookup=(a,b)=>kernel[indices.get(a)][indices.get(b)]
+ const y=rows.map(r=>fit(rows.filter(t=>t.key!==r.key),r,width,lookup)+(r.base??0))
  const avg=mean(reference)
  const sst=reference.reduce((s,v)=>s+(v-avg)**2,0)
  const err=y.map((v,i)=>Math.abs(v-reference[i]))
@@ -159,4 +175,22 @@ export function convertedErrors(rows,groups,validation,axis){
  }
  if(!pairs.length)return null
  return {mae:mean(pairs.map(r=>r.error)),pairs,n:pairs.reduce((s,r)=>s+r.n,0)}
+}
+
+// Publication holdout. Other publications reporting the same composition are also masked.
+export function publicationCV(records,target,table,extended,width){
+ const rows=records.filter(r=>finite(r[target]))
+ const tests=[]
+ for(const ref of new Set(rows.map(r=>r.ref))){
+  const test=grouped(rows.filter(r=>r.ref===ref),target,table,extended)
+  const held=new Set(test.map(r=>r.key))
+  const train=grouped(rows.filter(r=>r.ref!==ref),target,table,extended).filter(g=>!held.has(g.key))
+  if(train.length<3)continue
+  const avg=mean(train.map(g=>g.y))
+  for(const g of test){
+   const y=fit(train,g,width)
+   tests.push({ref,formula:g.formula,train:train.length,value:g.y,y,baseline:avg})
+  }
+ }
+ return tests.length?{tests,mae:mean(tests.map(g=>Math.abs(g.y-g.value))),naive:mean(tests.map(g=>Math.abs(g.baseline-g.value)))}:null
 }

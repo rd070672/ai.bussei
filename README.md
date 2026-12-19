@@ -188,8 +188,16 @@ npm run docs:build
 
 ## 磁歪定数の予測
 
-`/magnetostriction` の原表と引用は `.vitepress/theme/magnetostriction-data.mjs` にあります。出典を末尾に追加し、表番号、配列、温度、相、実験か計算かを記録してください。λ は ppm、B は MPa、C は GPa です。未報告は null とし、(3/2)λ の換算とせん断の係数に注意します。多結晶の λs や非立方晶の係数は混ぜません。
+`/magnetostriction` の原表と引用は `.vitepress/theme/magnetostriction-data.mjs`（初期10資料）と `magnetostriction-extra.mjs`（追加分）にあります。追加分の末尾に出典を追加し、表番号、配列、温度、相、実験か計算かを記録してください。λ は ppm、B は MPa、C は GPa です。未報告は null とし、(3/2)λ の換算とせん断の係数に注意します。多結晶の λs や非立方晶の係数は混ぜません。
 
 - 組成別検証は `magnetostriction.mjs`。組成平均は既存の `data/lab/prop-elements.json.gz` を使用します。ビルド時に `src/public/data/prop-elements.json` に展開されます。/ml には実験 λ₁₀₀ のみ渡します。
 - 電子状態の CSV は「磁気弾性から間接予測」→「電子状態から推定」→「入力例 CSV」。同一条件で方向ごとに 1 組成 1 行とします。傾きは単位ひずみあたりで、100 は εzz に対する [001]−[100]、111 は 2εxy に対する [110]−[1−10]。参照 B は独立に評価した値を推奨します。空欄の行は予測対象になります。入力例は仮定値です。
 - 追加後は `node --test tests/magnetostriction.test.mjs tests/directory.test.mjs` で数値・出典・分割を確認し、件数の期待値を原表に合わせて更新してください。
+
+### データの追加と再検証
+
+- 収録時は行ごとに試料、測定方法、測定温度、磁場、成膜温度、表・図番号を区別します。不明は null とし、図の概算は approx、横軸も概算なら compositionApprox を指定します。単結晶の (3/2)λ は換算前を raw に残します。二次資料に再掲された点は独立な実験として数えないでください。
+- 「文献と学習の条件」で温度、試料、出典を選択します。参照資料ごとの交差検証では、評価資料と同じ組成を他の資料からも除きます。文献内・文献間の類似組成、温度不明、図の丸めによる誤差は残ります。係数の符号と単位に疑義がある場合は保留にします。
+- 「磁気弾性から間接予測」にある DOS は、[NIMS DXMag](https://www.nims.go.jp/group/spintheory/database/electronic_dos/) の PDOS_json_full_cubic_241229 を使用。T. Tadano, [HeuslerDB_elecDOS](https://doi.org/10.48505/nims.5794)、[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。各計算の UUID は CSV に保存されます。加工した値の定義は画面に記載しています。
+- 加工済みファイルを通常のビルドで展開します。再生成時だけ Python 3.11 以上と NumPy 2 以上を用い、取得した元データをリポジトリ外に置いて `python scripts/magnetostriction_dos.py ../fullDOS.tar.xz data/lab/magnetostriction-dos.json.gz` を実行します。異なる版を使うときはハッシュ、列、構造型とテストの再確認が必要です。磁歪との照合は立方晶フルホイスラー内で原子比が一致し、候補が一意のものに限定しています。無ひずみの DOS を Bruno 残差の教師値には使いません。
+- `/descriptors` では基本7指標のみ、または追加14列と Magpie の重複しない130列を含む統合版を選べます。CSV に目的物性を含めて選択すると、別の測定結果を説明変数に混ぜずに `/ml` へ移動できます。定義は `src/descriptors.md` と `.vitepress/theme/alloy-features.mjs` にあります。

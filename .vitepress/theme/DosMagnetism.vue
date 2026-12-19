@@ -1,0 +1,70 @@
+<script setup>
+import {computed,ref,shallowRef,onMounted} from 'vue'
+import {records,sources} from './magnetostriction-data.mjs'
+import {validate} from './magnetostriction.mjs'
+import {joinDos,dosInputs,dosModel,targets,doi} from './magnetic-dos.mjs'
+import FeatureRank from './FeatureRank.vue'
+import {save} from './research.mjs'
+import MlLink from './MlLink.vue'
+const props=defineProps({table:Object})
+const entries=shallowRef([]),header=shallowRef([]),failed=ref(false),target=ref('lambda'),noCo3=ref(false),symbol=ref('')
+async function load(){
+ failed.value=false
+ try{
+  const res=await fetch('/data/magnetostriction-dos.json')
+  if(!res.ok)throw Error()
+  const data=await res.json()
+  header.value=data[0]
+  entries.value=joinDos(data,records,props.table)
+ }catch{failed.value=true}
+}
+onMounted(load)
+const matched=computed(()=>entries.value.filter(r=>r.lambda!=null))
+const subset=computed(()=>entries.value.filter(r=>Number.isFinite(r[target.value])&&
+ (target.value==='lambda'?(!noCo3.value||r.family!=='Co₃Z'):r.formula.toLowerCase().includes(symbol.value.toLowerCase().trim()))))
+const inputs=computed(()=>dosInputs(subset.value,header.value,target.value))
+const model=computed(()=>dosModel(subset.value))
+const check=computed(()=>target.value==='lambda'?validate(model.value,1):null)
+const groups=computed(()=>subset.value.map(r=>r.family||'他の立方晶'))
+const fmt=x=>Number.isFinite(x)?x.toFixed(2):'—'
+function csv(){
+ save('full-cubic-dos',[...header.value,'lambda100_ppm','lambda_source','DOS_source','license'],
+  subset.value.map(r=>[...r.row,r.lambda,r.lambda!=null?sources[0][1]:'',doi,'CC BY 4.0 (DOS)']))
+}
+function transfer(send){
+ send('magnetostriction',['formula','lambda100_ppm',...inputs.value.header],subset.value.map((r,i)=>[r.formula,r.lambda,...inputs.value.rows[i]]),
+ 'Co 系フルホイスラーの計算 λ₁₀₀ [1] と独立な NIMS の無ひずみ DOS 指標。組成で照合した探索用データです。','selected')
+}
+</script>
+<template>
+<section class="ms-data ms-dos">
+ <div class="row"><h2>電子状態と磁歪の相関</h2><button class="export" :disabled="!subset.length" @click="csv">電子状態 CSV ↓</button></div>
+ <p class="lab-note"><a href="https://www.nims.go.jp/group/spintheory/database/electronic_dos/">NIMS DXMag HeuslerDB</a> の立方晶フルホイスラーと <a href="#ms-ref-1">Wu ら [1]</a> の計算 λ₁₀₀ を組成と構造型で照合します。上の実験値の絞り込みとは独立です。</p>
+ <p v-if="failed" role="alert">DOS データを読み込めませんでした。<button class="link" @click="load">再試行</button></p>
+ <p v-else-if="!entries.length" role="status">電子状態を読み込んでいます…</p>
+ <template v-else>
+  <p class="ms-stats">DOS {{entries.length.toLocaleString()}} 件　3d 重心差あり {{entries.filter(r=>r.split!=null).length.toLocaleString()}} 件　λ₁₀₀ と照合 {{matched.length}} 組成</p>
+  <div class="ms-line">
+   <label>解析する物性<select v-model="target" aria-label="電子状態の目的変数"><option v-for="(title,k) in targets" :key="k" :value="k">{{title}}</option></select></label>
+   <label v-if="target==='lambda'" class="toggle"><input type="checkbox" v-model="noCo3">Co₃Z を除いて比較</label>
+   <label v-else>組成式に含む文字<input v-model="symbol" placeholder="例　Co2Mn"></label>
+   <b>対象 {{subset.length.toLocaleString()}} 件</b>
+  </div>
+  <p v-if="target==='lambda'" class="lab-note">計算条件や原子体積の一致までは保証されません。Co₃Z に大きな負の値があり、系列間の違いが相関を支配する可能性があります。チェックの前後で順位と誤差を比べてください。</p>
+  <p v-else class="lab-note">磁歪のない材料も含めて DOS 内の関係を探索します。目的変数の算出に直接使った列は除外します。</p>
+  <FeatureRank :data="inputs" :target="targets[target]" :y="subset.map(r=>r[target])" :formulas="subset.map(r=>r.formula)" :groups="groups"/>
+  <template v-if="check">
+   <p class="ms-stats">DOS からの λ₁₀₀ 予測　{{model.length}} 組成　MAE {{fmt(check.mae)}} ppm　学習平均 {{fmt(check.naive)}} ppm　R² {{fmt(check.r2)}}</p>
+   <p class="lab-note">3d 重心差、上下スピン別の t₂g・e_g、3d 重なりの 6 変数による組成別交差検証（カーネル幅 1）。下の機械学習では全 DOS 特徴量から選べます。</p>
+   <MlLink :output="transfer"/>
+  </template>
+  <details>
+   <summary>DOS の定義と Bruno 近似の検証に必要な量</summary>
+   <p>V は Å³/原子。DOS_up・down は E<sub>F</sub> ± 0.1 eV での平均（状態/eV/原子）、P はその差を和で割った値です。t₂g（xy、yz、xz）と e_g（z²、x²−y²）は同じ窓での Sc〜Zn サイト当たりの射影 DOS です。</p>
+   <p>3d の重心・標準偏差・ピーク高さは E<sub>F</sub> 基準 −6〜+3 eV。d_overlap は上下の最小値の積分を最大値の積分で割った値、d_occ_diff は −6〜0 eV の積分差。d_split_eV は下向きと上向きの重心差で、交換分裂の目安にとどまります。必要な範囲のない値は欠測です。</p>
+   <p>この DOS だけではスピン反転 SOC は決まりません。同じ構造・体積・計算条件で、方向別のひずみに対する異方性エネルギー、軌道磁気モーメント差、スピン反転項の傾きを求めてください。上の「電子状態から推定」で参照 B と Bruno 項の差を別途検証できます。<a href="#ms-miura">[理論 2]</a></p>
+  </details>
+ </template>
+ <p class="lab-note">出典　<a :href="doi">T. Tadano, HeuslerDB_elecDOS v1.0, NIMS</a>（PDOS_json_full_cubic_241229、<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>）。Bussei.jp でエネルギー窓ごとに積分・加工。<a href="https://doi.org/10.1016/j.actamat.2025.121312">E. Xiao &amp; T. Tadano, Acta Mater. 297, 121312 (2025).</a></p>
+</section>
+</template>

@@ -8,7 +8,7 @@ export const catalog={
  transport:'EuIn₂As₂ の抵抗率',phase:'二元系状態図の不変反応',papers:'論文の特徴語',trends:'研究動向の年別比較'
 }
 const settings={
- magnetostriction:['lambda100_ppm',/^MagpieData mean /,'formula'],
+ magnetostriction:['lambda100_ppm',/^(?!formula$)/,'formula'],
  property:['property_value',/^MagpieData mean /,'formula'],
  supercon:['Tc_K',/^MagpieData mean /,'formula'],
  xafs:['K_reference_eV',/^mu_/],steel:['UTS_MPa',/_wt_pct$/,'formula'],
@@ -39,11 +39,12 @@ export function describe({key,header,rows}){
   }
   if(count&&variable)numeric.push({i,h,count,skip:skip.test(h)})
  })
- const standard=header.includes('icosahedral')?['icosahedral',/^(CN|n3|n4|n5|n6)$/]:
+ const standard=['descriptor','magnetostriction'].includes(key)?[header[1],/^(?!formula$)/,'formula']:
+  header.includes('icosahedral')?['icosahedral',/^(CN|n3|n4|n5|n6)$/]:
   settings[key]||Object.values(settings).find(([y])=>header.includes(y))
  const [property,regex,g]=standard||[]
  const choices=numeric.filter(c=>!c.skip)
- const target=choices.find(c=>c.h===property)?.i??(key==='process'?choices.find(c=>c.i===4)?.i:undefined)??(key==='glass'?-1:choices.at(-1)?.i??-1)
+ const target=choices.find(c=>c.h===property)?.i??(key==='descriptor'||key==='magnetostriction'?-1:key==='process'?choices.find(c=>c.i===4)?.i:undefined)??(key==='glass'?-1:choices.at(-1)?.i??-1)
  const eligible=choices.filter(c=>c.i!==target)
  const preferred=eligible.filter(c=>regex?.test(c.h))
  const features=(preferred.length?preferred:eligible.filter(c=>c.count>=rows.length*.7).slice(0,32)).map(c=>c.i)

@@ -1,5 +1,5 @@
 // Directional constants only. null means unreported, never zero.
-// Values refer to the source edition linked below. No curves digitized.
+import {extend} from './magnetostriction-extra.mjs'
 export const sources = [
  ['P. Wu et al., Giant Magnetostriction by Design (2026), Tables I–II, Fig. 5.','https://arxiv.org/abs/2603.26864'],
  ['D. Fritsch & C. Ederer, First-principles calculation of magnetoelastic coefficients and magnetostriction in the spinel ferrites CoFe₂O₄ and NiFe₂O₄ (2012), Tables I–III.','https://arxiv.org/abs/1205.0906'],
@@ -82,3 +82,5 @@ add(9,exp,fcc,'表 8.1','Ni',-46,-24)
 add(9,exp,sp,'表 8.1','Fe3O4',-20,78)
 add(10,dft,bcc,'表 A.2, A.3','Fe',null,null,-5.9,-4.9,288,152,104)
 add(10,dft,fcc,'表 A.2, A.3','Ni',null,null,14.4,18.5,298,166,140)
+
+extend(records,sources)

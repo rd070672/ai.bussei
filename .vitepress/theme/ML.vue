@@ -71,7 +71,7 @@ function init(t,run=true){
   }
   if(!meta.value.numeric.length){error.value='変化のある数値列が見つかりません。見出しと単位を確認してください。';return}
  if(run){
-  method.value=t.key==='property'?(t.rows.length>=20?'pls':'pca'):['steel','composites'].includes(t.key)&&t.rows.length>=20?'rf':'pca'
+  method.value=t.key==='property'?(t.rows.length>=20?'pls':'pca'):['steel','composites','magnetostriction','descriptor'].includes(t.key)&&t.rows.length>=20?'rf':'pca'
   const requested=firstQuery.get('method')
   if(firstQuery.get('data')===source.value&&Object.hasOwn(methods,requested))method.value=requested
   firstQuery.delete('method')
