@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {gunzipSync} from 'node:zlib'
-import {aggregate,ranking,databases,csv} from '../.vitepress/theme/supercon.mjs'
+import {aggregate,ranking,databases,systems,csv} from '../.vitepress/theme/supercon.mjs'
 import {preset,describe} from '../.vitepress/theme/ml-data.mjs'
 const read=k=>JSON.parse(gunzipSync(readFileSync(new URL('../data/lab/'+k+'.json.gz',import.meta.url))))
 const [data]=read('supercon')
@@ -51,4 +51,32 @@ test('すべての特徴量は統合表と同じ行数、MLの目的変数はTc'
  assert.equal(table.header[d.target],'Tc_K')
  assert.equal(table.rows.length,aggregate(data.groups,'paired').length)
  assert(!d.features.includes(d.target))
+})
+test('材料系ラベル・抽出数と各系の相関が一致する',()=>{
+ assert.equal(data.systems.length,data.groups.length)
+ for(const [formula,expected] of [['FeSe','fe'],['CaFeAsH','fe'],['YBa2Cu3O7','cu'],['La1H10','hydride'],['H3S1','hydride'],['MgB2','mgb'],['Nb','element']]){
+  const i=data.groups.findIndex(g=>g.some(r=>r[1]===formula))
+  assert.equal(data.systems[i],expected,formula)
+ }
+ for(const tab of Object.keys(databases)){
+  const rows=aggregate(data.groups,tab)
+  let total=0
+  for(const key of Object.keys(systems)){
+   const subset=rows.filter(r=>data.systems[r.id]===key)
+   total+=subset.length
+   const ranked=ranking(data,tab,0,'abs',key)
+   if(!subset.length){assert.deepEqual(ranked,[]);continue}
+   assert.equal(ranked.length,409)
+   assert.equal(ranked.find(f=>f.i===0).n,subset.length)
+   const f=ranked[0]
+   if(f.r==null)continue
+   const col=read('supercon-f'+Math.floor(f.i/data.width))[f.i%data.width]
+   const valid=subset.filter(r=>Number.isFinite(col[r.id]))
+   const mean=fn=>valid.reduce((sum,r)=>sum+fn(r),0)/valid.length
+   const mx=mean(r=>col[r.id]),my=mean(r=>r.tc)
+   const pearson=mean(r=>(col[r.id]-mx)*(r.tc-my))/Math.sqrt(mean(r=>(col[r.id]-mx)**2)*mean(r=>(r.tc-my)**2))
+   assert(Math.abs(pearson-f.r)<1e-7,tab+'/'+key)
+  }
+  assert.equal(total,rows.length)
+ }
 })

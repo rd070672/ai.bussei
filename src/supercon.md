@@ -2,7 +2,7 @@
 layout: page
 markdownStyles: false
 title: 超伝導体の転移温度
-description: 組成から求めた matminer の特徴量と超伝導転移温度 Tc の相関を、3つの公開資料と統合データで比較します。
+description: 組成から求めた matminer の特徴量と超伝導転移温度 Tc の相関を、銅酸化物・鉄系・水素系などの材料系別に比較します。
 ---
 <script setup>
 import Lab from '../.vitepress/theme/Lab.vue'

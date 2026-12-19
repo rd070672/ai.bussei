@@ -1,5 +1,6 @@
 <script setup>
 import {onMounted,onUnmounted,ref,watch} from 'vue'
+import {systems} from './supercon.mjs'
 import {useData} from 'vitepress'
 const props=defineProps({points:Array,feature:String,selected:Number})
 const emit=defineEmits(['select'])
@@ -37,9 +38,9 @@ function render(){
   const a=lo+(hi-lo)*i/ticks
   c.fillText(tick(a),x(a),bottom+21,(right-left)/ticks-2)
  }
- c.fillStyle=isDark.value?'#ffae63':'#bc5004'
- c.globalAlpha=pts.length>800?.32:.72
+ c.globalAlpha=pts.length>800?.58:.82
  for(const p of pts){
+  c.fillStyle=systems[p.system][isDark.value?2:1]
   const a=x(p.x),b=y(p.tc)
   c.beginPath();c.arc(a,b,2.25,0,2*Math.PI);c.fill()
   pixels.push([a,b,p.id])
@@ -47,7 +48,7 @@ function render(){
  c.globalAlpha=1
  const mark=pixels.find(pt=>pt[2]===props.selected)
  if(mark){
-  c.strokeStyle=isDark.value?'#9bdcfa':'#175db3';c.lineWidth=2
+  c.strokeStyle=isDark.value?'white':'#151a29';c.lineWidth=2
   c.beginPath();c.arc(mark[0],mark[1],6,0,2*Math.PI);c.stroke()
  }
 }
@@ -55,7 +56,7 @@ function select(e){
  let best=18*18,id
  for(const [a,b,i] of pixels){
   const d=(a-e.offsetX)**2+(b-e.offsetY)**2
-  if(d<best){best=d;id=i}
+  if(d<=best){best=d;id=i}
  }
  if(id!=null)emit('select',id)
 }

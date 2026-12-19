@@ -1,6 +1,6 @@
 <script setup>
 import {computed,ref,shallowRef,watch} from 'vue'
-import {aggregate,ranking,exportCsv,databases,sourceNames} from './supercon.mjs'
+import {aggregate,ranking,exportCsv,databases,sourceNames,systems} from './supercon.mjs'
 import TcPlot from './TcPlot.vue'
 const {data}=defineProps({data:Object})
 const tab=ref('all'),metric=ref(0),direction=ref('abs'),family=ref(''),query=ref(''),page=ref(0)
@@ -9,16 +9,33 @@ const term=ref(''),rowPage=ref(0),chosen=ref(null)
 const fmt=n=>n.toLocaleString('ja-JP')
 const coef=n=>n==null?'—':n.toFixed(4)
 const label=computed(()=>metric.value?'Spearman ρ':'Pearson r')
-const rows=computed(()=>aggregate(data.groups,tab.value))
+const material=ref('')
+const allRows=computed(()=>aggregate(data.groups,tab.value))
+const counts=computed(()=>{
+ const count={}
+ for(const r of allRows.value){const id=data.systems[r.id];count[id]=(count[id]||0)+1}
+ return count
+})
+const rows=computed(()=>material.value?allRows.value.filter(r=>data.systems[r.id]===material.value):allRows.value)
+const nameOf=r=>systems[data.systems[r.id]][0]
+const groupName=computed(()=>systems[material.value]?.[0]||'全材料系')
+watch(tab,()=>{if(!counts.value[material.value])material.value=''})
+watch(material,()=>{rowPage.value=0;chosen.value=null;term.value='';page.value=0})
+
 const total=computed(()=>rows.value.reduce((n,r)=>n+r.raw.length,0))
 const multi=computed(()=>rows.value.filter(r=>r.min!==r.max).length)
-const ranked=computed(()=>ranking(data,tab.value,metric.value,direction.value))
+const ranked=computed(()=>ranking(data,tab.value,metric.value,direction.value,material.value))
 const filtered=computed(()=>ranked.value.filter(f=>(!family.value||family.value===f.family)
  &&(f.name+' '+f.family).toLowerCase().includes(query.value.toLowerCase().trim())))
 const top=computed(()=>filtered.value.slice(page.value*10,page.value*10+10))
+function compareRadii(){
+ family.value='';query.value=''
+ const rank=ranked.value.findIndex(f=>f.name==='MagpieData range CovalentRadius')
+ if(rank>=0){page.value=Math.floor(rank/10);active.value=ranked.value[rank].i}
+}
 const selected=computed(()=>filtered.value.find(f=>f.i===active.value)||top.value[0])
 watch([tab,metric,direction,family,query],()=>{page.value=0;active.value=null},{flush:'sync'})
-watch(page,()=>active.value=null)
+watch(page,()=>active.value=null,{flush:'sync'})
 watch(tab,()=>term.value='')
 watch(term,()=>rowPage.value=0)
 const memo=new Map()
@@ -42,7 +59,7 @@ watch([()=>selected.value?.i,reload],async ([col],_,cleanup)=>{
   values.value=v
  }catch{if(!ctrl.signal.aborted)failure.value=true}
 },{immediate:true})
-const points=computed(()=>values.value?rows.value.filter(r=>Number.isFinite(values.value[r.id])).map(r=>({id:r.id,x:values.value[r.id],tc:r.tc})):[])
+const points=computed(()=>values.value?rows.value.filter(r=>Number.isFinite(values.value[r.id])).map(r=>({id:r.id,x:values.value[r.id],tc:r.tc,system:data.systems[r.id]})).sort((a,b)=>counts.value[b.system]-counts.value[a.system]):[])
 const searched=computed(()=>{
  const t=term.value.trim().toLowerCase()
  return rows.value.filter(r=>!t||r.raw.some(v=>v[1].toLowerCase().includes(t))).sort((a,b)=>b.tc-a.tc)
@@ -51,17 +68,17 @@ const table=computed(()=>searched.value.slice(rowPage.value*10,rowPage.value*10+
 const focus=computed(()=>rows.value.find(r=>r.id===chosen.value)||searched.value.find(r=>r.formula==='YBa2Cu3O7')||searched.value[0])
 watch([tab,term,rowPage],()=>{chosen.value=null})
 watch(tab,()=>rowPage.value=0)
-const outputName=computed(()=>'supercon-'+tab.value)
+const outputName=computed(()=>'supercon-'+tab.value+'-'+(material.value||'all-systems'))
 function exportRanking(){
- exportCsv(outputName.value+'-correlations',[['rank','family','feature','Pearson_r','Spearman_rho','N'],...filtered.value.map(f=>[f.rank,f.family,f.name,f.r,f.rho,f.n])])
+ exportCsv(outputName.value+'-correlations',[['system','rank','family','feature','Pearson_r','Spearman_rho','N'],...filtered.value.map(f=>[groupName.value,f.rank,f.family,f.name,f.r,f.rho,f.n])])
 }
 function exportRows(){
- exportCsv(outputName.value+'-Tc',[['formula','Tc_median_K','Tc_min_K','Tc_max_K','sources','records',selected.value.name],
- ...searched.value.map(r=>[r.formula,r.tc,r.min,r.max,r.sources,r.raw.length,values.value[r.id]])])
+ exportCsv(outputName.value+'-Tc',[['system','formula','Tc_median_K','Tc_min_K','Tc_max_K','sources','records',selected.value.name],
+ ...searched.value.map(r=>[nameOf(r),r.formula,r.tc,r.min,r.max,r.sources,r.raw.length,values.value[r.id]])])
 }
 function exportSource(){
- exportCsv(outputName.value+'-records',[['representative_formula','source','formula','Tc_K','pressure','row_or_id','DOI'],
- ...searched.value.flatMap(r=>r.raw.map(([s,...v])=>[r.formula,s,...v]))])
+ exportCsv(outputName.value+'-records',[['system','representative_formula','source','formula','Tc_K','pressure','row_or_id','DOI'],
+ ...searched.value.flatMap(r=>r.raw.map(([s,...v])=>[nameOf(r),r.formula,s,...v]))])
 }
 </script>
 <template>
@@ -69,7 +86,15 @@ function exportSource(){
   <nav class="tabs" aria-label="データの切り替え">
    <button v-for="(name,key) in databases" :key="key" :aria-pressed="tab===key" @click="tab=key">{{name}}</button>
   </nav>
-  <p class="summary" aria-live="polite"><strong>{{fmt(rows.length)}} 組成</strong>　{{fmt(total)}} 件の記録のうち、{{fmt(multi)}} 組成に複数の転移温度があります。</p>
+  <div class="systems" role="group" aria-label="材料系で絞り込む">
+   <button :aria-pressed="!material" @click="material=''">全材料系 <span>{{fmt(allRows.length)}}</span></button>
+   <button v-for="([name,light,dark],key) in systems" :key="key" :disabled="!counts[key]" :aria-pressed="material===key"
+    @click="material=material===key?'':key">
+    <span class="dot" :style="{'--light':light,'--dark':dark}"/>{{name}} <span>{{fmt(counts[key]||0)}}</span>
+   </button>
+  </div>
+  <small>凡例を選ぶと散布図・相関順位・一覧・CSVが切り替わります。分類は<a href="#systems">組成に基づく推定</a>です。</small>
+  <p class="summary" aria-live="polite"><strong>{{groupName}}　{{fmt(rows.length)}} 組成</strong>　記録 {{fmt(total)}} 件（転移温度が複数ある組成 {{fmt(multi)}} 件）</p>
   <p v-if="tab==='all'">同じ原子比の組成を1点にまとめ、重複を除いた転移温度の中央値を使います。測定圧力や結晶構造が異なる場合も含みます。<a href="#references">出典 [1–3]</a></p>
   <p v-else-if="tab==='paired'">文献からの自動抽出値を除いた統合版です。機械学習の標準データにもこの集計を使います。<a href="#ref-uci">[1, 2]</a></p>
   <p v-else-if="tab==='uci'">元素ごとの組成量と転移温度を使用。圧力の記録はありません。<a href="#ref-uci">[1]</a></p>
@@ -86,7 +111,7 @@ function exportSource(){
   <div class="charts">
    <section>
     <h2>転移温度との相関</h2>
-    <small>{{filtered.length}} / {{ranked.length}} 特徴量　全体順位 · {{label}}</small>
+    <small>{{filtered.length}} / {{ranked.length}} 特徴量　選択範囲の順位 · {{label}}</small>
     <p v-if="!filtered.length">該当する特徴量がありません。検索条件を変更してください。</p>
     <button v-for="f in top" :key="f.i" class="rank" :aria-pressed="selected?.i===f.i" @click="active=f.i">
      <small>{{f.rank}}</small><span>{{f.family==='ElementFraction'?'原子分率　':''}}{{f.name}}
@@ -99,7 +124,7 @@ function exportSource(){
     <button class="link" :disabled="!filtered.length" @click="exportRanking">相関係数をCSVで保存 ↓</button>
    </section>
    <section v-if="selected" class="chart">
-    <small>{{selected.family}}　有効 {{fmt(selected.n)}} 組成</small>
+    <small>{{groupName}}　／　{{selected.family}}　有効 {{fmt(selected.n)}} 組成</small>
     <h2>{{selected.family==='ElementFraction'?'原子分率　':''}}{{selected.name}}</h2>
     <p class="coeff">Pearson r　<b>{{coef(selected.r)}}</b>　 Spearman ρ　<b>{{coef(selected.rho)}}</b></p>
     <p v-if="failure">特徴量を取得できませんでした。<button class="link" @click="reload++">再試行</button></p>
@@ -107,9 +132,19 @@ function exportSource(){
     <template v-else>
      <TcPlot :points="points" :feature="selected.name" :selected="focus?.id" @select="chosen=$event"/>
      <p class="axis">{{selected.name}}</p>
+     <div v-if="!material" class="plot-legend">
+      <template v-for="([name,light,dark],key) in systems" :key="key">
+       <span v-if="counts[key]"><span class="dot" :style="{'--light':light,'--dark':dark}"/>{{name}}</span>
+      </template>
+     </div>
+     <p v-if="!material && selected.family==='ElementFraction'" class="tip">
+      {{selected.name}} を含まない組成は横軸の 0 に重なります。
+      <button class="link" @click="compareRadii">共有結合半径の差で比較</button>
+     </p>
      <p v-if="selected.v==null">値が一定、または有効な組成が3件未満のため、相関係数を定義できません。</p>
      <small>点を選ぶと組成と出典を確認できます。重なった点は組成一覧から選択できます。</small>
      <div v-if="focus" class="readout">
+      <p><span class="dot" :style="{'--light':systems[data.systems[focus.id]][1],'--dark':systems[data.systems[focus.id]][2]}"/>{{nameOf(focus)}}</p>
       <strong>{{focus.formula}}　{{+focus.tc.toPrecision(8)}} K</strong>
       <p>特徴量 {{values[focus.id]??'欠測'}}　／　転移温度 {{focus.min}}–{{focus.max}} K</p>
       <details :key="focus.id"><summary>測定値と出典（{{focus.raw.length}} 件）</summary>
@@ -131,15 +166,23 @@ function exportSource(){
     <button class="secondary" :disabled="!searched.length" @click="exportSource">元の記録と出典のCSV</button>
    </div>
    <div class="scroll">
-    <table><thead><tr><th>組成式</th><th>Tc 中央値 (K)</th><th>最小–最大 (K)</th><th>{{selected.name}}</th><th>収録元</th></tr></thead>
+    <table><thead><tr><th>組成式</th><th>材料系</th><th>Tc 中央値 (K)</th><th>最小–最大 (K)</th><th>{{selected.name}}</th><th>収録元</th></tr></thead>
      <tbody><tr v-for="row in table" :key="row.id" :class="{marked:row.id===focus?.id}">
-      <td><button class="link" @click="chosen=row.id">{{row.formula}}</button></td><td>{{+row.tc.toPrecision(8)}}</td><td>{{row.min}}–{{row.max}}</td><td>{{values[row.id]??'—'}}</td><td>{{row.sources}}</td>
+      <td><button class="link" @click="chosen=row.id">{{row.formula}}</button></td><td><span class="dot" :style="{'--light':systems[data.systems[row.id]][1],'--dark':systems[data.systems[row.id]][2]}"/>{{nameOf(row)}}</td><td>{{+row.tc.toPrecision(8)}}</td><td>{{row.min}}–{{row.max}}</td><td>{{values[row.id]??'—'}}</td><td>{{row.sources}}</td>
      </tr></tbody>
     </table>
    </div>
    <nav v-if="searched.length" class="pages" aria-label="組成一覧のページ"><button :disabled="!rowPage" @click="rowPage--">前へ</button>{{rowPage+1}} / {{Math.ceil(searched.length/10)}}<button :disabled="(rowPage+1)*10>=searched.length" @click="rowPage++">次へ</button></nav>
   </section>
   <section class="method">
+   <h2 id="systems">材料系の分け方</h2>
+   <p>組成式に含まれる元素で分類しています。単体を分けた後、次の順で最初に当てはまる系にだけ数えます。同じ組成には全資料で共通のラベルを付けます。</p>
+   <ol>
+    <li>Cu と O を含む組成は Cu 系。Fe と、P・As・Sb・Bi・S・Se・Te のいずれかを含む組成は Fe 系です。水素を添加した鉄ヒ素系も Fe 系に含みます。</li>
+    <li>水素系は H の原子分率が 1/3 以上で、C・N・O を含まない組成です。水和物や有機物との混同を減らすための便宜的な基準です。水素量の少ない水素化物は対象外です。</li>
+    <li>残りは Ni と O、O、Mg と B、B、C、S・Se・Te のいずれか、その他の順に分類します。</li>
+   </ol>
+   <p>例えば YBa₂Cu₃O₇ は Cu 系、FeSe は Fe 系、LaH₁₀ は水素系です。結晶相や超伝導機構の同定には構造情報と原論文が必要です。分類閾値は本サイト独自のものです。<a href="https://github.com/rd070672/ai.bussei/blob/main/scripts/supercon_stats.py">分類と集計のコード</a></p>
    <h2>相関の読み方</h2>
    <p>目的変数は超伝導転移温度 Tc（K）です。Pearson の r は直線的な関係、Spearman の ρ は順位の対応を表します。どちらも −1 から 1 の範囲で、正なら特徴量が大きいほど Tc が高く、負なら低くなる傾向を示します。棒の中央が 0 です。</p>
    <p>例えば、MagpieData mean Electronegativity は各元素の電気陰性度を原子分率で重み付けした平均です。range は最大値と最小値の差、avg_dev は平均からの絶対偏差の加重平均です。ElementFraction は選んだ元素の原子分率です。</p>
@@ -175,6 +218,19 @@ function exportSource(){
 .tabs{border-bottom:1px solid var(--edge);gap:8px 20px}
 .tabs button{padding:9px 0 7px;color:var(--vp-c-text-2);border-bottom:3px solid transparent;font-weight:650}
 .tabs button[aria-pressed=true]{border-color:currentColor;color:var(--ink)}
+.systems{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(222px,100%),1fr));gap:6px 10px;margin:16px 0 6px}
+.systems button{display:flex;align-items:center;gap:6px;border:1px solid var(--edge);border-radius:7px;padding:7px 10px;font-size:13px;text-align:left;min-height:39px}
+.plot-legend{display:flex;flex-wrap:wrap;gap:3px 12px;margin:10px 0;font-size:12px}
+.plot-legend>span{white-space:nowrap}
+.tip{font-size:13px;padding-bottom:6px}
+.systems button span:last-child{margin-left:auto;flex:none;white-space:nowrap;font-variant-numeric:tabular-nums}
+.systems button:is([aria-pressed=true],:hover){border-color:var(--ink);background:var(--vp-c-brand-soft)}
+.systems button[aria-pressed=true]{font-weight:bold}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--light);flex-shrink:0;margin-right:4px}
+.dark .dot{background:var(--dark)}
+@media(max-width:480px){.tc .systems button{display:grid;grid-template-columns:auto 1fr;gap:1px 4px;align-content:center}.tc .systems button span:last-child{grid-column:2;font-size:12px;margin-left:0}.tc .systems button:first-child{display:flex;flex-direction:column;align-items:start;justify-content:center;padding-left:13px}}
+.method ol{list-style:decimal;padding-left:1.4em}
+@media(max-width:540px){.systems{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.systems button{padding:5px;gap:3px;font-size:12px;line-height:1.4;flex-wrap:wrap}.dot{margin-right:1px;width:9px;height:9px}}
 .summary{margin:18px 0 4px}
 .summary strong{font-size:22px}
 .warning{background:var(--vp-c-brand-soft);padding:10px 14px;margin:12px 0;border-radius:6px;font-size:14px}

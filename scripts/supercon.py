@@ -14,7 +14,7 @@ import zipfile
 from collections import Counter, defaultdict
 from fractions import Fraction
 from pathlib import Path
-from statistics import median
+from supercon_stats import system, summarize
 from urllib.request import urlopen
 
 cache = Path(sys.argv[1])
@@ -117,7 +117,6 @@ def save(key, value):
 
 
 from importlib.metadata import version
-from scipy.stats import rankdata
 from pymatgen.core import Composition
 from matminer.featurizers.composition import ElementProperty, ElementFraction, Stoichiometry, ValenceOrbital
 
@@ -156,32 +155,16 @@ for i in range(0, len(names), width):
     save('supercon-f' + str(i // width), list(zip(*(row[i:i+width] for row in matrix))))
 
 
-def correlation(a, b):
-    x, y = a - a.mean(), b - b.mean()
-    scale = math.sqrt(np.sum(x*x) * np.sum(y*y))
-    return round(float(np.clip(np.sum(x*y)/scale, -1, 1)), 9) if scale else None
 
-
-def score(x, y):
-    valid = np.isfinite(x)
-    a, b = x[valid], y[valid]
-    n = len(a)
-    if n < 3 or np.ptp(a) == 0 or np.ptp(b) == 0:
-        return [None, None, n]
-    return [correlation(a, b), correlation(rankdata(a), rankdata(b)), n]
 
 
 groups = [records[key] for key in keys]
-scores = {}
+labels = np.array([system(g[0][1]) for g in groups])
+scores, by_system = {}, {}
 X = np.array(matrix, dtype=float)
 for db in ['all', 'paired', *counts, 'ambient']:
-    # Count equal Tc values only once per composition, even when databases overlap.
-    samples = [(i, median(set(values))) for i, group in enumerate(groups)
-               if (values := [r[2] for r in group if db == 'all' or db == r[0]
-                              or (db == 'paired' and r[0] in ('lee', 'uci'))
-                              or (db == 'ambient' and r[3] == 'ambient pressure')])]
+    samples, scores[db], by_system[db] = summarize(groups, X, db, labels)
     ids, y = map(np.asarray, zip(*samples))
-    scores[db] = [score(X[ids, j], y) for j in range(len(names))]
     best = max(range(len(names)), key=lambda j: abs(scores[db][j][0] or 0))
     print(db, len(ids), y.min(), y.max(), names[best], scores[db][best], flush=True)
     if db == 'paired':
@@ -190,5 +173,5 @@ for db in ['all', 'paired', *counts, 'ambient']:
                    or name.startswith('MagpieData mean ')]
         rows = [[groups[i][0][1], tc, *[matrix[i][j] for j in indices]] for i, tc in samples]
         save('supercon-ml', [['formula', 'Tc_K', *[names[j] for j in indices]], rows])
-save('supercon', [dict(names=names, families=families, width=width, versions=versions,
+save('supercon', [dict(systems=labels.tolist(), bySystem=by_system, names=names, families=families, width=width, versions=versions,
                         groups=groups, counts=counts, scores=scores)])
