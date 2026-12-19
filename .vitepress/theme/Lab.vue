@@ -47,7 +47,7 @@ onMounted(load)
    <ResetButton v-if="data" @reset="restore"
      :confirm-reset="hasFile ? '読み込んだCSVを画面から外します。元のファイルは変更されません。初期状態に戻しますか？' : ''" />
   </header>
-  <References v-if="source" :entries="[name]" details/>
+  <References v-if="source && name!=='supercon'" :entries="[name]" details/>
   <nav v-if="periods.length>1" class="controls" aria-label="論文マップの収録期間">
    <button v-for="(p,i) in periods" :key="p.path" :aria-pressed="period===i" :class="period===i?'export':'secondary'" @click="switchPeriod(i)">{{p.from}} ～ {{p.to}}</button>
   </nav>

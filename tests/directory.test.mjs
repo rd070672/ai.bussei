@@ -4,7 +4,7 @@ import {existsSync} from 'node:fs'
 import {sections,examples,category,filterDirectory} from '../.vitepress/theme/directory.mjs'
 import {catalog} from '../.vitepress/theme/ml-data.mjs'
 
-test('19データの詳細ページと機械学習の収録データが対応する',()=>{
+test('20データの詳細ページと機械学習の収録データが対応する',()=>{
  const keys=sections.flatMap(([,rows])=>rows.map(([key])=>key))
  // The ML workspace also has an independent multi-edge spectroscopy collection.
  assert.deepEqual([...keys,'mn'].sort(),Object.keys(catalog).sort())
@@ -21,5 +21,6 @@ test('分野とキーワードを組み合わせて検索する',()=>{
  assert.deepEqual(keys('アモルファス 三元'),['glass'])
  assert.deepEqual(keys('状態図','機械特性'),[])
  assert.deepEqual(keys('鉄鋼','機械特性'),['steel','process'])
- assert.equal(keys('').length,19)
+ assert.deepEqual(keys('超伝導 matminer'),['supercon'])
+ assert.equal(keys('').length,20)
 })

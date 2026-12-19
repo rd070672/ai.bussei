@@ -141,3 +141,10 @@ html { scroll-padding-top:calc(var(--vp-nav-height) + var(--vp-layout-top-height
   .series-entrance .VPHome .VPHero {padding-bottom:84px}
   .series-entrance .VPHome .VPHero .tagline { font-size:clamp(15px,4.5vw,18px);line-height:1.65 }
 }
+/* 最後の「その他」だけをデスクトップでは三点で表示する。 */
+.VPNavBarMenu .VPNavBarMenuGroup:last-child .text { font-size:0 }
+.VPNavBarMenu .VPNavBarMenuGroup:last-child .text-icon { display:none }
+.VPNavBarMenu .VPNavBarMenuGroup:last-child .text::before {
+  content:''; width:4px; height:4px; margin-inline:8px; border-radius:50%;
+  background:currentColor; box-shadow:-7px 0,7px 0;
+}

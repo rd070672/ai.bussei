@@ -147,3 +147,19 @@ npm run docs:build
 - `/ml?data=xafs` ではTi・S・Feを選んでから「選んだ元素で次元削減」を押します。元データの再取得は `python scripts/xafs.py` で実行します。版を変更するときはMD5と利用条件、補間範囲、出典も更新します。
 - `/pilot?view=bayes` と `/pilot?view=pareto` は同一初期点のEI・EHVIと無作為抽出を比較します。目的方向、初期点数、上限、相関長、乱数種を変え、スライダーで各段階の予測分布を確認できます。
 - モデル比較用の元データを差し替えたときは `node .vitepress/digest.mjs`、`node scripts/search-pools.mjs`、`node --test tests/optimization.test.mjs` の順に実行します。候補は既定の入出力がそろう行から固定抽出した最大320行で、論文マップの定期更新とは独立に維持します。候補を更新したら data/lab/optimization.json.gz をコミットしてください。通常の公開ビルドでは再抽出しません。
+
+## 超伝導転移温度のデータ更新
+
+[超伝導体の転移温度](https://ai.bussei.jp/supercon) では UCI、Lee らの SuperCon 整理版、NIMS SuperCon2 を比較します。各配布物は CC BY 4.0 で、出典・加工方法はページ末尾と scripts/supercon.py にあります。自動抽出値を含む3資料統合は探索用です。機械学習では UCI と Lee らの2資料を統合し、相関の強さを使わずに選んだ組成特徴量を使います。
+
+通常の公開時は計算済みの data/lab/supercon*.json.gz を展開します。集計を更新する場合のみ、リポジトリ直下で Python 3.12 の独立環境を使って次を実行します。
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install matminer==0.10.1 pymatgen==2026.10.24 pymatgen-core==2026.12.15 numpy==2.5.5 scipy==1.18.1
+.\.venv\Scripts\python.exe scripts/supercon.py .cache/supercon
+node .vitepress/digest.mjs
+node --test tests/supercon.test.mjs
+```
+
+取得ファイルの SHA-256 が一致しない場合は自動更新を停止します。配布版を変更する際は利用条件・列・単位・組成数を確認し、出典、検査用のハッシュと件数を更新してください。特徴量定義を変更した際はキャッシュの保存先を変えて再計算してください。

@@ -4,21 +4,30 @@ description: 論文と材料データの出典、収録範囲、利用条件、�
 ---
 # このサイトについて
 
-Bussei AI は、論文の書誌情報や材料の実験・計算データを比較し、物性の予測や研究動向の分析を試せるサイトです。例えば、[鋼の強度と延性](/steel)では、同じ鋼種でも熱処理によって強度がどう変わるかを調べられます。[論文マップ](/papers)では、凝縮系物理学の論文を分野やキーワードから探せます。
+Bussei AI は、論文の書誌情報と材料の実験・計算データを可視化し、研究動向や組成と物性の関係を調べるサイトです。
 
-## データを選んで解析する
+- [データベース](/#catalog)では、収録値を比較し、選択したデータを CSV で保存できます。
+- [機械学習](/ml)では、収録データや手元の CSV を使って物性予測や次元削減を試せます。
+- [論文マップ](/papers)では、arXiv の凝縮系物理学分野をカテゴリやキーワードで比較できます。
 
-[データベース](/#catalog)から対象を選び、検索条件を設定すると、図と CSV に同じ絞り込みが反映されます。出典や利用条件はデータごとに異なります。研究で利用する際は原典と配布版を引用し、機械学習の出力を実測値と区別してください。
+## 研究に利用するとき
 
-- **収録データを解析する**　データを絞り込み、「選択データで機械学習」を押します。表示中の条件に対応する表が解析画面に渡ります。
-- **自分のデータを解析する**　[CSVの行と列を選ぶ](/local)か、[機械学習](/ml)で直接ファイルを開きます。
-- **計算例を読む**　[解析例](/pilot)で条件を切り替え、[検証結果](/benchmark)で予測誤差や次元削減の評価方法を確認できます。
+図やデータを引用する際は、各画面に示した原論文・データセットの著者、版、DOI、利用条件を確認してください。機械学習による推定値は実測値と区別し、抽出条件やモデルの設定を記録してください。
 
-## 研究に使うときの記録
+[運営者](https://bussei.jp/about) · [解析コード](https://github.com/rd070672/ai.bussei) · [訂正のご連絡](https://bussei.jp/contact)
 
-グラフの近くにある出典から配布ページを開き、データ作成者、公開年、データセット名、版、DOI と利用条件を確認してください。複数の資料を使った解析には、末尾に番号付きで原典を示しています。[収録範囲と加工内容](#datasets)には、単位の換算や欠測値の扱いをまとめました。
+<script setup>
+import { onMounted, onUnmounted } from 'vue'
+function revealSource(){
+  const target = document.getElementById(location.hash.slice(1))
+  const panel = target?.closest('details')
+  if (panel && !panel.open) { panel.open=true; target.scrollIntoView() }
+}
+onMounted(()=>{revealSource(); window.addEventListener('hashchange',revealSource)})
+onUnmounted(()=>window.removeEventListener('hashchange',revealSource))
+</script>
 
-独自に絞り込みや学習を行った場合は、抽出条件、説明変数、目的変数、学習・評価データの分け方、乱数種も記録します。原論文の測定値と、このサイトで算出した予測値は区別してください。
+::: details 機械学習の方法と検証
 
 ## 材料データの機械学習 {#ml}
 
@@ -49,7 +58,15 @@ SHAP値は学習時に各枝を通った標本数の比を用いる木経路依�
 
 [計算ライブラリのライセンス](/ml-licenses.txt)
 
+:::
+
+::: details データごとの出典・収録範囲・利用条件
+
 ## データ別の収録範囲と出典 {#datasets}
+
+### [超伝導体の転移温度](/supercon) {#supercon}
+
+[UCI](https://doi.org/10.24432/C53P47)、[Lee らの SuperCon 整理版](https://doi.org/10.5281/zenodo.14052692)、[NIMS SuperCon2](https://doi.org/10.48505/nims.3735) の公開データ（各 CC BY 4.0）から、組成と転移温度を抽出しました。同一原子比では重複する温度を一度だけ数え、中央値を用います。構造や測定圧力による違いもあるため、個別の値と原典は[採用条件と出典](/supercon#references)をご確認ください。
 
 以下の鉄損から磁気輸送までの7項目では、[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) の公開データを抽出・加工しています。arXivの書誌情報は[CC0](https://creativecommons.org/publicdomain/zero/1.0/)です。手元のCSVはブラウザ内で処理し、サーバーへ送信しません。
 
@@ -163,6 +180,10 @@ C. S. Ragusa ほか、[HEFMAG データ](https://doi.org/10.5281/zenodo.8292861)
 
 [材料検索](/elastic)では、無機結晶の体積弾性率やせん断弾性率を比較できます。収録した値は第一原理計算の結果です。温度、組織、欠陥などの影響を含む実試料の測定値と区別してご利用ください。
 
+:::
+
+::: details 無機結晶の弾性特性を探す
+
 ## 材料の探し方 {#guide}
 
 1. 検索欄に `Fe` と入力すると鉄を含む材料を、`Fe Si` では両元素を含む材料を表示します。組成式はデータにある順序で、例えば `SiC` と入力します。同じ組成でも結晶構造が異なる場合があるため、材料 ID と空間群番号をご確認ください。
@@ -170,6 +191,10 @@ C. S. Ragusa ほか、[HEFMAG データ](https://doi.org/10.5281/zenodo.8292861)
 3. 「検索結果をCSVで保存」で、表示中のページに限らず、条件に合う全件を現在の並び順で取得できます。UTF-8（BOM 付き）です。
 
 [全件のCSVをダウンロード](/data/elastic.csv) · [全件のJSONを取得](/data/elastic.json)
+
+:::
+
+::: details 弾性特性の定義と単位
 
 ## 物理量と単位 {#fields}
 
@@ -188,6 +213,10 @@ C. S. Ragusa ほか、[HEFMAG データ](https://doi.org/10.5281/zenodo.8292861)
 
 体積弾性率は体積の変化に対する抵抗、せん断弾性率はせん断変形に対する抵抗を表します。画面では値を丸めています。解析には CSV または JSON をお使いください。
 
+:::
+
+::: details 弾性特性の分類と類似度
+
 ## 機械学習と類似度 {#model}
 
 弾性率が近くても結晶の異方性が異なる場合があります。ここでは K、G、原子あたりの体積 V、弾性異方性指数 Aᵁ の4量を使います。K と G は GPa、V は Å³/原子で表した数値です。
@@ -198,6 +227,10 @@ C. S. Ragusa ほか、[HEFMAG データ](https://doi.org/10.5281/zenodo.8292861)
 
 分類はこのデータ内の傾向を示します。化学的な類似性、相の安定性、用途に対する適合性は別途検討してください。機械学習で物性値を補完した行はありません。
 
+:::
+
+::: details 弾性特性の原論文と利用条件
+
 ## 出典と利用条件 {#rights}
 
 - M. de Jong et al., [Charting the complete elastic properties of inorganic crystalline compounds](https://doi.org/10.1038/sdata.2015.9), Scientific Data **2**, 150009 (2015).
@@ -207,3 +240,5 @@ C. S. Ragusa ほか、[HEFMAG データ](https://doi.org/10.5281/zenodo.8292861)
 本サイトでは配布版の 1,181 件から組成、構造に関する基本情報と弾性特性を抽出し、結晶系、原子あたりの体積、ヤング率、クラスタを追加しました。弾性テンソル全成分や構造ファイルは配布元から取得できます。研究成果に利用する際は原論文と原データを引用してください。フッターの著作権表示は本サイト独自の文章とデザインに関するものです。
 
 [データ取得・解析コード](https://github.com/rd070672/ai.bussei) · [運営者](https://bussei.jp/about) · [訂正・お問い合わせ](https://bussei.jp/contact)
+
+:::

@@ -1,4 +1,5 @@
 export const catalog={
+ supercon:'超伝導体の転移温度（UCI ＋ Lee）',
  xafs:'実測XAFS（Ti・S・Fe K端）',steel:'鋼の引張強さ',composites:'Fe/MgO の保磁力',core:'磁心の鉄損',magnets:'永久磁石の磁気分極',
  heusler:'ホイスラー合金の磁気モーメント',ribbons:'軟磁性薄帯の透磁率',process:'鋼の組成と引張強さ（論文）',
  elastic:'無機結晶の弾性率',dielectric:'比誘電率',thermoelectric:'熱電材料の zT',glass:'三元合金の非晶質形成',
@@ -6,6 +7,7 @@ export const catalog={
  transport:'EuIn₂As₂ の抵抗率',phase:'二元系状態図の不変反応',papers:'論文の特徴語',trends:'研究動向の年別比較'
 }
 const settings={
+ supercon:['Tc_K',/^MagpieData mean /,'formula'],
  xafs:['K_reference_eV',/^mu_/],steel:['UTS_MPa',/_wt_pct$/,'formula'],
  composites:['Hc_measured_A_m',/^(MgO_nm|pressure_MPa|T_C|time_min|air|nitrogen)$/],
  core:['loss_kW_m3',/^(frequency_kHz|B_mT|T_C|Hdc_A_m|triangular|trapezoidal|材種_)/],
@@ -66,6 +68,10 @@ export function prepare(table,cols,target,group){
 }
 export async function preset(name,get){
  const key=name==='mn'?'xanes':name
+ if(key==='supercon'){
+  const [header,rows]=await get('supercon-ml')
+  return {key,header,rows,note:'UCI と Lee らの統合版で、同じ原子比ごとに転移温度の中央値を使用。組成のみから事前に定めた特徴量を収録し、全データの相関順位による変数選択を避けています。'}
+ }
  const data=await get(key==='trends'?'history':key)
  const pack=(header,rows,note='')=>({key,header,rows,note})
  if(['steel','heusler','dielectric','thermoelectric'].includes(key)){

@@ -1,6 +1,7 @@
 export const cc='https://creativecommons.org/licenses/by/4.0/'
 const mit='https://ai.bussei.jp/matminer-license.txt'
 export const sources={
+ supercon:['K. Hamidieh (2018)、S. Lee & O. A. von Lilienfeld (2024) を組成ごとに統合','https://ai.bussei.jp/supercon#references',cc],
  xafs:['Z. Lin (2025), Experimental XANES Dataset for CGXAS Model','10.5281/zenodo.17356346',cc],
  elastic:['M. de Jong et al. / matminer','10.6084/m9.figshare.7108787.v2',mit],
  core:['Princeton University / MagNet','https://huggingface.co/datasets/minjiechen/MagNet',cc],
