@@ -13,8 +13,8 @@ hero:
       text: データを探す
       link: "#catalog"
     - theme: alt
-      text: 機械学習を試す
-      link: /ml
+      text: 解析と比較
+      link: "#research"
     - theme: alt
       text: 解析例を見る
       link: "#examples"

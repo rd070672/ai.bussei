@@ -1,0 +1,29 @@
+---
+layout: page
+markdownStyles: false
+title: 機械学習ポテンシャルの比較
+description: 同じ結晶候補に対する安定性の判定とエネルギーの予測誤差を、Matbench Discoveryの公開結果から比較します。
+---
+<script setup>
+import ResearchPage from '../.vitepress/theme/ResearchPage.vue'
+import ModelCompare from '../.vitepress/theme/ModelCompare.vue'
+</script>
+
+<ResearchPage>
+<ModelCompare />
+<template #notes>
+
+## 何を比べているか
+
+[Matbench Discovery](https://arxiv.org/abs/2308.14920) の WBM テストのうち、構造プロトタイプの重複を除いた **215,488件** が対象です。学習データが異なる16モデルを選び、[公式リポジトリの固定版](https://github.com/janosh/matbench-discovery/tree/1f25494788859291a5e6b071c9a2e1aa8b3607cf/matbench_discovery/models) から discovery の unique_prototypes を集計しました。各行の「評価値」から対応する原データを開けます。
+
+- **適合率** は安定と予測したうち、基準のDFT計算でも安定な割合です。追加計算の候補を絞るときに参照します。
+- **再現率** はDFTで安定な候補をどれだけ拾えたかを表します。両者の調和平均が **F1** です。
+- **MAE** はエネルギーの平均絶対誤差です。原表の eV/atom を1,000倍して meV/atom に換算しました。欠損件数は原表の missing_preds です。
+
+例えば eSEN-30M の MP 版と OAM 版は、パラメータ数が近くても F1 が異なります。学習データと評価条件も併せて確認してください。ここでは結晶の安定性を評価しており、磁性、欠陥、液体・非晶質の分子動力学に対する精度は個別に検証する必要があります。
+
+[結晶構造生成AIの比較へ](/generation)
+
+</template>
+</ResearchPage>

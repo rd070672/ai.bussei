@@ -1,6 +1,6 @@
 <script setup>
 import {computed,ref,onMounted,onUnmounted} from 'vue'
-import {sections,examples,filterDirectory} from './directory.mjs'
+import {sections,examples,filterDirectory,projects} from './directory.mjs'
 const term=ref(''),field=ref('')
 const shown=computed(()=>filterDirectory(field.value,term.value))
 const count=computed(()=>shown.value.reduce((n,[,rows])=>n+rows.length,0))
@@ -12,6 +12,13 @@ onUnmounted(()=>window.removeEventListener('hashchange',legacy))
 </script>
 <template>
  <div class="bussei-frame explorer directory">
+  <section id="research">
+   <header class="heading"><h2>解析とモデル比較</h2><a href="#catalog">データベースへ ↓</a></header>
+   <nav class="lab-list" aria-label="解析とモデル比較">
+    <a v-for="[key,title,detail] in projects" :key="key" :href="'/'+key"><strong>{{title}}</strong><span>{{detail}}</span></a>
+    <a href="/ml"><strong>データの機械学習</strong><span>収録データやCSVで回帰・SHAP・次元削減を実行</span></a>
+   </nav>
+  </section>
   <section id="catalog">
    <header class="heading"><h2>データベース</h2><a href="/local">手元のCSVを使う →</a></header>
    <p class="how">グラフや表でデータを絞り込み、そのまま機械学習に使ったり、CSVで保存したりできます。</p>
@@ -42,6 +49,7 @@ onUnmounted(()=>window.removeEventListener('hashchange',legacy))
  </div>
 </template>
 <style scoped>
+#research{margin-bottom:46px}
 .directory #examples{margin:58px 0;padding-top:30px;border-top:2px solid var(--line)}
 .how{margin-top:10px;color:var(--muted)}
 .find{display:flex;gap:16px;align-items:center;margin:22px 0 14px}

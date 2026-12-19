@@ -1,3 +1,10 @@
+export const projects=[
+ ['descriptors','材料記述子の生成','組成式から原子半径差、電気陰性度差、VECなどを計算'],
+ ['micrographs','材料組織・磁区画像の解析','粒径分布、面積率、磁区幅、反転領域を画像から測る'],
+ ['inverse','多目的最適化と逆設計','複数の目標物性から合金組成の候補を探す'],
+ ['mlip','機械学習ポテンシャルの比較','Matbench Discovery の結晶安定性とエネルギー誤差'],
+ ['generation','結晶構造生成AIの比較','MatterGen などの安定性・新規性を比較']
+]
 export const sections=[
  ['磁性・電気伝導',[
   ['core','軟磁性材料の鉄損とB–H曲線','MagNet 15材種の実測値と鉄損予測','磁心 コア 損失'],

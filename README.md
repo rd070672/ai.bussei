@@ -2,6 +2,15 @@
 
 公開先 https://ai.bussei.jp/　GitHub は rd070672/ai.bussei、作業フォルダは ai-bussei です。
 
+## 解析とモデル比較の管理
+
+- [材料記述子](https://ai.bussei.jp/descriptors) は formula 列に原子数比の組成式を入れます。出力した7列を既存の機械学習画面に渡せます。半径・電気陰性度は matminer の Magpie 表を使い、利用条件は `src/public/magpie-license.txt` に収録しています。
+- [材料組織・磁区画像](https://ai.bussei.jp/micrographs) は既知の長さで画像を校正してから領域を分けます。画像をサーバーへ送信しません。結果の検証には既知の粒子数と面積を持つ試験画像を使います。
+- [逆設計](https://ai.bussei.jp/inverse) は `data/steel.json` の実測値と組成補間による推定値を区別します。自分のCSVでは試料名と2物性を指定し、パレート最適な候補を調べます。
+- [機械学習ポテンシャル](https://ai.bussei.jp/mlip) と [結晶構造生成AI](https://ai.bussei.jp/generation) は公開ベンチマークの再集計です。再取得するときだけルートで `python scripts/compare-models.py` を実行します。Matbench Discovery の固定コミットと LeMat-GenBench 第1版表1から `.vitepress/theme/comparisons.json` を作ります。出典の版を変える場合は評価母集団、単位、欠損値、抽出条件、本文中の例も照合してください。
+
+解説は各URLと同名の `src/*.md`、計算と画面は `.vitepress/theme/`、トップの項目は `.vitepress/theme/directory.mjs` にあります。数値の確認には `node --test tests/material-analysis.test.mjs` を使います。通常の更新時には外部ベンチマークを取得しません。
+
 ## 日常の更新
 
 Node.js 24 を用意し、初回は npm.cmd ci を実行します。PowerShell でこのフォルダを開きます。
