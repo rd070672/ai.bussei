@@ -11,7 +11,8 @@ const legend=computed(()=>{
  for(const n of p.groups)counts.set(n,(counts.get(n)||0)+1)
  return [...counts].sort((a,b)=>a[0].localeCompare(b[0]))
 })
-const xr=computed(()=>range(p.x)),yr=computed(()=>range(p.y))
+const bounds=computed(()=>range([...p.x,...p.y]))
+const xr=computed(()=>p.diagonal?bounds.value:range(p.x)),yr=computed(()=>p.diagonal?bounds.value:range(p.y))
 const scale=(v,[a,b])=>(v-a)/(b-a||1)
 const px=i=>80+574*scale(p.x[i],xr.value),py=i=>390-345*scale(p.y[i],yr.value)
 watch(()=>p.x,()=>index.value=0,{flush:'sync'})
@@ -20,6 +21,10 @@ watchEffect(()=>{
  if(!el)return
  const ctx=el.getContext('2d')
  ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,700,465)
+ if(p.diagonal){
+  ctx.save();ctx.setLineDash([5,5]);ctx.strokeStyle='#8e929c'
+  ctx.beginPath();ctx.moveTo(80,390);ctx.lineTo(654,45);ctx.stroke();ctx.restore()
+ }
  const map=new Map(legend.value.map(([n],j)=>[n,colors[j%colors.length]])),n=p.x.length
  for(let i=0;i<n;i++){
   ctx.fillStyle=map.get(p.groups[i])

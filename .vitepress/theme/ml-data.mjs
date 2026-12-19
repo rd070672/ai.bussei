@@ -1,4 +1,5 @@
 export const catalog={
+ magnetostriction:'立方晶の磁歪定数 λ₁₀₀（実験）',
  supercon:'超伝導体の転移温度（UCI ＋ Lee）',
  xafs:'実測XAFS（Ti・S・Fe K端）',steel:'鋼の引張強さ',composites:'Fe/MgO の保磁力',core:'磁心の鉄損',magnets:'永久磁石の磁気分極',
  heusler:'ホイスラー合金の磁気モーメント',ribbons:'軟磁性薄帯の透磁率',process:'鋼の組成と引張強さ（論文）',
@@ -7,6 +8,7 @@ export const catalog={
  transport:'EuIn₂As₂ の抵抗率',phase:'二元系状態図の不変反応',papers:'論文の特徴語',trends:'研究動向の年別比較'
 }
 const settings={
+ magnetostriction:['lambda100_ppm',/^MagpieData mean /,'formula'],
  property:['property_value',/^MagpieData mean /,'formula'],
  supercon:['Tc_K',/^MagpieData mean /,'formula'],
  xafs:['K_reference_eV',/^mu_/],steel:['UTS_MPa',/_wt_pct$/,'formula'],
@@ -69,6 +71,10 @@ export function prepare(table,cols,target,group){
 }
 export async function preset(name,get){
  const key=name==='mn'?'xanes':name
+ if(key==='magnetostriction'){
+  const [{records},{dataset},table]=await Promise.all([import('./magnetostriction-data.mjs'),import('./magnetostriction.mjs'),get('prop-elements')])
+  return dataset(records,table)
+ }
  if(key==='supercon'){
   const [header,rows]=await get('supercon-ml')
   return {key,header,rows,note:'UCI と Lee らの統合版で、同じ原子比ごとに転移温度の中央値を使用。組成のみから事前に定めた特徴量を収録し、全データの相関順位による変数選択を避けています。'}

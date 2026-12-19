@@ -182,6 +182,7 @@ onMounted(()=>{
   <template v-if="table&&meta">
    <p v-if="source==='selected'" class="handoff">{{selectedName}}から {{fmt(table.rows.length)}} 行を引き継ぎました。<span v-if="incoming.key!=='local'">データセットを選び直すと、標準の解析対象に切り替わります。</span></p>
    <References v-if="sources[table.key] || table.key==='mn'" :entries="[table.key==='mn'?'xanes':table.key]" details/>
+   <a class="link" v-if="table.key==='magnetostriction'" href="/magnetostriction#sources">磁歪データの原文献・単位と収録条件 →</a>
    <XafsPlot v-if="table.spectra" :table="table" @filter="filterScans"/>
    <p class="lab-note" v-if="table.note">{{table.note}}</p>
   <h2 class="step"><span>2</span>解析方法を選ぶ<a v-if="answer" class="link jump" href="#analysis-results">結果へ ↓</a></h2>

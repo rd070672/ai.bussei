@@ -1,0 +1,259 @@
+<script setup>
+import {computed,onMounted,ref,shallowRef,reactive,watch} from 'vue'
+import {records,sources} from './magnetostriction-data.mjs'
+import {convertedErrors,finite,grouped,describe,predict,validate,lambda} from './magnetostriction.mjs'
+import {save} from './research.mjs'
+import PropertyChart from './PropertyChart.vue'
+import OrbitalResponse from './OrbitalResponse.vue'
+
+const table=shallowRef(),failed=ref(false)
+async function load(){
+ failed.value=false
+ try{
+  const r=await fetch('/data/prop-elements.json')
+  if(!r.ok)throw Error()
+  const t=await r.json()
+  if(t.names?.[20]!=='GSmagmom')throw Error()
+  table.value=t
+ }catch{failed.value=true}
+}
+onMounted(load)
+const families=[...new Set(records.map(r=>r.family))]
+const types=[...new Set(records.map(r=>r.type))]
+const indirect=ref(false),axis=ref(100),method=ref('model'),width=ref(0.5)
+const type=ref('実験'),family=ref(''),search=ref('')
+const formula=ref('Fe83Ga17'),structure=ref('bcc 系')
+const manual=reactive({100:{b:-17,s:56},111:{b:10.9,s:122}})
+const state=computed(()=>manual[axis.value])
+const is100=computed(()=>axis.value===100)
+const L=computed(()=>is100.value?'λ₁₀₀':'λ₁₁₁'),B=computed(()=>is100.value?'B₁':'B₂')
+const C=computed(()=>is100.value?'C₁₁ − C₁₂':'C₄₄')
+const key=computed(()=>indirect.value?(is100.value?'b1':'b2'):(is100.value?'l100':'l111'))
+const unit=computed(()=>indirect.value?'MPa':'ppm')
+const label=computed(()=>indirect.value?B.value:L.value)
+const rows=computed(()=>records.filter(r=>(!type.value||type.value===r.type)&&(!family.value||r.family===family.value)))
+const visible=computed(()=>rows.value.filter(r=>[r.formula,r.family,r.condition,r.type].join(' ').toLowerCase().includes(search.value.trim().toLowerCase())))
+const groups=computed(()=>table.value?grouped(rows.value,key.value,table.value):[])
+const q=computed(()=>{
+ if(!table.value)return null
+ const d=describe(formula.value.trim(),table.value)
+ return d?{...d,family:structure.value}:null
+})
+const estimate=computed(()=>predict(groups.value,q.value,width.value))
+const holdout=computed(()=>validate(groups.value,width.value))
+const converted=computed(()=>indirect.value?convertedErrors(rows.value,groups.value,holdout.value,axis.value):null)
+const known=computed(()=>groups.value.find(r=>r.key===q.value?.key))
+const model=computed(()=>!indirect.value||method.value==='model')
+const inputB=computed(()=>model.value?estimate.value?.value:state.value.b)
+const result=computed(()=>indirect.value?lambda(axis.value,inputB.value,state.value.s):estimate.value?.value)
+const samples=computed(()=>records.filter(r=>finite(r[is100.value?'b1':'b2'])&&finite(r[is100.value?'diff':'c44'])))
+const sample=ref('')
+function applySample(){
+ const r=samples.value[Number(sample.value)]
+ if(!r||sample.value==='')return
+ formula.value=r.formula;structure.value=r.family
+ state.value.b=r[is100.value?'b1':'b2']
+ state.value.s=r[is100.value?'diff':'c44']
+ type.value=r.type;family.value=''
+}
+watch([axis,method,indirect],()=>{
+ sample.value=''
+ if(indirect.value&&method.value==='model'){
+  const matching=samples.value.filter(a=>a.formula===formula.value.trim()&&a.type===type.value)
+  state.value.s=matching.length===1?matching[0][is100.value?'diff':'c44']:''
+  if(matching.length===1)sample.value=String(samples.value.indexOf(matching[0]))
+ }
+ if(method.value==='manual'){
+  state.value.b=is100.value?-17:10.9
+  state.value.s=is100.value?56:122
+ }
+})
+function example(r){
+ if(indirect.value&&method.value==='orbital'){method.value='model';type.value=r.type}
+ formula.value=r.formula;structure.value=r.family
+ if(indirect.value){
+  const s=r[is100.value?'diff':'c44']
+  state.value.s=s??''
+  if(method.value==='manual')state.value.b=r[is100.value?'b1':'b2']??''
+  sample.value=''
+ }
+ document.getElementById('ms-input')?.scrollIntoView({block:'start'})
+}
+const fmt=(x,n=2)=>finite(x)?Number(x.toFixed(n)).toLocaleString('ja-JP',{maximumFractionDigits:n}):'—'
+const number=new Set(records.map(r=>r.formula)).size
+function download(){
+ save('magnetostriction',['formula','family','method','condition','lambda100_ppm','lambda111_ppm','B1_MPa','B2_MPa','C11_GPa','C12_GPa','C44_GPa','C11_minus_C12_GPa','citation','url'],
+  visible.value.map(r=>[r.formula,r.family,r.type,r.condition,r.l100,r.l111,r.b1,r.b2,r.c11,r.c12,r.c44,r.diff,...sources[r.ref-1]]))
+}
+function cvCsv(){
+ save('magnetostriction-cv',['formula','family','target','unit','reference','out_of_fold','data_type','width','references'],
+ groups.value.map((g,i)=>[g.formula,g.family,key.value,unit.value,g.y,holdout.value.y[i],type.value||'全種',width.value,
+  [...new Set(rows.value.filter(r=>g.formulas.has(r.formula)&&finite(r[key.value])).map(r=>sources[r.ref-1][1]))].join(' ')]))
+}
+</script>
+<template>
+<div class="ms">
+ <div class="ms-tabs" role="group" aria-label="磁歪の予測方法">
+  <button :aria-pressed="!indirect" @click="indirect=false">組成から直接予測</button>
+  <button :aria-pressed="indirect" @click="indirect=true">磁気弾性から間接予測</button>
+ </div>
+ <p v-if="failed" role="alert">元素データを取得できませんでした。<button class="link" @click="load">再試行</button></p>
+ <p v-else-if="!table" role="status">元素データを読み込んでいます…</p>
+ <template v-else>
+  <div id="ms-input" class="ms-line">
+   <div class="ms-switch" role="group" aria-label="結晶方位">
+    <button v-for="a in [100,111]" :key="a" :aria-pressed="axis===a" @click="axis=a">{{a===100?'λ₁₀₀':'λ₁₁₁'}}</button>
+   </div>
+   <label v-if="indirect">磁気弾性定数の求め方
+    <select v-model="method" aria-label="磁気弾性定数の求め方">
+     <option value="model">組成から {{B}} を予測</option><option value="orbital">電子状態から推定</option><option value="manual">文献値・手入力で換算</option>
+    </select>
+   </label>
+   <span v-else>組成式と結晶構造の近い材料から、飽和磁歪定数を推定します。</span>
+  </div>
+  <div v-if="indirect" class="ms-eq">
+   <b>{{is100?'λ₁₀₀ = −2B₁ / [3(C₁₁ − C₁₂)]':'λ₁₁₁ = −B₂ / (3C₄₄)'}}</b>
+   <span>立方晶・微小ひずみ・応力ゼロ。式では B と C の単位をそろえます。<a href="#ms-ref-2">[2]</a> <a href="#ms-ref-3">[3]</a></span>
+  </div>
+  <OrbitalResponse v-show="indirect&&method==='orbital'" :axis="axis" :table="table"/>
+  <div v-if="!indirect||method!=='orbital'" class="ms-grid">
+   <section>
+    <h2>{{model?'予測する材料':'磁気弾性定数と弾性定数'}}</h2>
+    <label v-if="indirect" class="ms-wide">文献から条件を入力
+     <select v-model="sample" @change="applySample" aria-label="文献から条件を入力">
+      <option value="">材料を選ぶ</option>
+      <option v-for="(r,i) in samples" :key="i" :value="String(i)">{{r.formula}}　{{r.type}}・{{r.condition}} [{{r.ref}}]</option>
+     </select>
+    </label>
+    <div class="ms-fields">
+     <template v-if="model">
+      <label>組成式<input v-model="formula" maxlength="96" autocomplete="off" placeholder="Fe83Ga17" @input="sample='';if(indirect)state.s=''"></label>
+      <label>構造・材料系<select v-model="structure" @change="sample='';if(indirect)state.s=''" aria-label="構造・材料系"><option v-for="f in families" :key="f">{{f}}</option></select></label>
+      <label>学習データ<select v-model="type" @change="sample='';if(indirect)state.s=''" aria-label="学習データ"><option value="">全種を統合</option><option v-for="t in types" :key="t">{{t}}</option></select></label>
+      <label>学習する材料系<select v-model="family" aria-label="学習する材料系"><option value="">すべて</option><option v-for="f in families" :key="f">{{f}}</option></select></label>
+     </template>
+     <label v-else>{{B}}（MPa）<input v-model.number="state.b" type="number" step="any" @input="sample=''"></label>
+     <label v-if="indirect">{{C}}（GPa）<input v-model.number="state.s" aria-label="弾性定数 GPa" type="number" min="0" step="any" @input="sample=''"></label>
+     <label v-if="model">カーネル幅<select v-model.number="width"><option v-for="w in [0.25,0.5,1]" :key="w" :value="w">{{w}}</option></select></label>
+    </div>
+    <p class="lab-note" v-if="model">例　Fe70Co30、Co2MnSi、NiFe2O4。括弧を使わず、原子比で入力してください。{{indirect?'弾性定数は予測対象と同じ相・温度の値を指定します。':''}}</p>
+    <div class="ms-result" aria-live="polite">
+     <b>{{L}} {{model?'予測値':'換算値'}}{{model&&estimate&&(estimate.outside||groups.length<10||holdout?.r2<0)?'（参考値）':''}}</b>
+     <strong>{{fmt(result)}} <small>ppm</small></strong>
+     <span v-if="indirect">{{B}} {{model?'予測':'入力'}}　{{fmt(inputB)}} MPa</span>
+     <span v-if="model&&known">同一組成の文献中央値　{{fmt(known.y)}} {{unit}}（学習から除外）</span>
+     <span v-if="model&&estimate">学習 {{estimate.n}} 組成　近い組成　{{estimate.near.map(r=>r.formula).join('、')}}</span>
+    </div>
+    <p class="ms-warn" v-if="model&&!q">元素記号と正の原子比を確認してください。</p>
+    <p class="ms-warn" v-else-if="model&&!estimate">対象組成を除いて 3 組成以上が必要です。材料系かデータ種別を広げてください。</p>
+    <p class="ms-warn" v-else-if="model&&estimate.outside">学習範囲外の可能性があります。{{estimate.unseen.length?'未学習の元素　'+estimate.unseen.join('、'):'同じ材料系または近い組成のデータが不足しています。'}}</p>
+    <p v-if="indirect&&(!finite(state.s)||state.s<=0||(!model&&!finite(inputB)))" class="ms-warn">磁気弾性定数と正の弾性定数を入力してください。</p>
+    <p v-if="indirect" class="lab-note">手入力モードの初期値　λ₁₀₀ は Fe83Ga17 <a href="#ms-ref-5">[5]</a>、λ₁₁₁ は Fe（約 0 K）<a href="#ms-ref-3">[3]</a>。正の B は負の λ に対応します。</p>
+   </section>
+   <section v-if="model">
+    <div class="row"><h2>組成ごとの交差検証</h2><button class="link" v-if="holdout" @click="cvCsv">検証 CSV ↓</button></div>
+    <template v-if="holdout">
+     <p class="ms-stats">{{groups.length}} 組成　MAE <b>{{fmt(holdout.mae)}} {{unit}}</b>　R² <b>{{fmt(holdout.r2)}}</b>　r {{fmt(holdout.r)}}</p>
+     <p class="ms-warn" v-if="holdout.r2<0||holdout.mae>=holdout.naive||groups.length<10">検証組成が少ないか、平均値による推定を十分に上回っていません。定量予測には使えません。</p>
+     <PropertyChart diagonal :x="holdout.reference" :y="holdout.y" :groups="groups.map(g=>g.family)"
+      :xlabel="'文献値 '+label+' ('+unit+')'" :ylabel="'予測値 '+label+' ('+unit+')'" v-slot="{index:i}">
+      <b>{{groups[i]?.formula}}</b>　文献値 {{fmt(holdout.reference[i])}}　予測値 {{fmt(holdout.y[i])}} {{unit}}
+     </PropertyChart>
+     <p class="lab-note">各組成を一度ずつ除外し、残りから予測。学習平均による MAE は {{fmt(holdout.naive)}} {{unit}}。破線は予測値と文献値が一致する位置です。MAE は絶対誤差の平均です。</p>
+     <p v-if="converted" class="lab-note"><b>換算後の {{L}} の MAE　{{fmt(converted.mae)}} ppm</b>（{{converted.pairs.length}} 組成・{{converted.n}} 件）。B・λ・弾性定数がそろう条件で、組成を除外して予測した B と各文献の弾性定数から計算しました。複数条件の絶対誤差は組成内で平均してから組成間で平均します。直接予測とは評価対象が異なります。</p>
+     <p v-else-if="indirect" class="lab-note">弾性定数と λ がそろう文献値がないため、換算後の検証はできません。</p>
+    </template>
+    <p v-else class="lab-note">{{groups.length}} 組成。交差検証には 4 組成以上が必要です。</p>
+   </section>
+   <section v-else>
+    <h2>弾性定数が変わると</h2>
+    <p class="lab-note">{{B}} を一定に保ち、{{C}} を入力値の 0.5〜1.5 倍に変えて比較します。弾性定数が半分になると |{{L}}| は 2 倍です。</p>
+    <table v-if="finite(result)"><thead><tr><th>{{C}}（GPa）</th><th>{{L}}（ppm）</th></tr></thead>
+     <tbody><tr v-for="v in [0.5,0.75,1,1.25,1.5]" :key="v"><td>{{fmt(state.s*v)}}</td><td>{{fmt(result/v)}}</td></tr></tbody>
+    </table>
+    <p class="lab-note">報告値との小さな差は丸めや評価条件でも生じます。多結晶の平均磁歪 λs とは区別してください。</p>
+   </section>
+  </div>
+  <details v-if="model">
+   <summary>学習方法と解釈の注意点</summary>
+   <p>元素分率、材料系、<a href="https://hackingmaterials.lbl.gov/matminer/">matminer</a> の Magpie 元素表から得た原子番号・共有結合半径・電気陰性度・d、f、全価電子数・原子体積・磁気モーメントの組成平均を使い、ガウスカーネルリッジ回帰で予測します（正則化 0.05）。元素単体の磁気モーメントは合金の実測値とは異なります。</p>
+   <p>原子比が同じデータは 1 組成とし、選択範囲の中央値を学習します。温度、配列、基板拘束、計算手法の差はモデルに含みません。異なる材料系の桁違いの値が R² を押し上げる場合があり、系列内の傾向や因果関係は保証されません。全種を統合すると実験と計算が混在します。</p>
+   <p>収録 B には文献中で λ と弾性定数から換算された値を含みます。間接予測の学習には λ を入力しません。確度の判断には同じ結晶相・温度の独立測定が必要です。</p>
+  </details>
+  <section class="ms-data">
+   <div class="row"><h2>磁歪・磁気弾性の文献値</h2><button class="export" :disabled="!visible.length" @click="download">文献値 CSV ↓</button></div>
+   <p class="lab-note">全 {{number}} 組成・{{records.length}} 件。実験と計算、原子配列の違いを行ごとに区別しています。表の組成式を選ぶと入力欄に反映します。</p>
+   <div class="ms-line">
+    <label v-if="!model">種別<select v-model="type"><option value="">すべて</option><option v-for="t in types" :key="t">{{t}}</option></select></label>
+    <label v-if="!model">材料系<select v-model="family"><option value="">すべて</option><option v-for="f in families" :key="f">{{f}}</option></select></label>
+    <input type="search" v-model="search" aria-label="文献値を検索" placeholder="表を検索　例　Fe、薄膜">
+    <span>{{visible.length}} 件　{{type||'全種'}}・{{family||'全材料系'}}</span>
+    <button class="link" @click="type='';family='';search=''">全件を表示</button>
+   </div>
+   <div class="scrolltable" tabindex="0" aria-label="文献値一覧">
+    <table><thead><tr><th>組成式</th><th>λ₁₀₀</th><th>λ₁₁₁</th><th>B₁</th><th>B₂</th><th>C₁₁ − C₁₂</th><th>C₄₄</th><th>出典</th><th>材料系・種別・条件</th></tr></thead>
+     <tbody><tr v-for="(r,i) in visible" :key="i">
+      <td><button class="link" @click="example(r)">{{r.formula}}</button></td>
+      <td v-for="k in ['l100','l111','b1','b2','diff','c44']" :key="k" :class="{chosen:k===key&&model}">{{fmt(r[k])}}</td>
+      <td><a :href="sources[r.ref-1][1]" :title="sources[r.ref-1][0]">[{{r.ref}}]</a></td>
+      <td>{{r.family}}・{{r.type}}・{{r.condition}}</td>
+     </tr></tbody>
+    </table>
+   </div>
+   <p v-if="!visible.length">該当する文献値がありません。</p>
+   <p class="lab-note">λ は ppm、B は MPa、C は GPa。— は未収録。立方晶の λ₀₀₁ は λ₁₀₀ と等価です。[4] と [5] の (3/2)λ は 2/3 倍して収録し、[1] の単位胞あたりの係数は体積密度 B と区別して除外しました。表内の検索は学習に影響しません。</p>
+   <a href="/ml?data=magnetostriction&amp;method=rf">実験値 λ₁₀₀ をランダムフォレストと SHAP で調べる →</a>
+  </section>
+  <section id="sources" class="ms-refs">
+   <h2>出典・理論</h2>
+   <p v-for="([citation,url],i) in sources" :key="url" :id="'ms-ref-'+(i+1)">[{{i+1}}] <a :href="url">{{citation}}</a></p>
+   <p>[7] の原著　<a href="https://doi.org/10.1143/JPSJ.22.1201">Magnetostriction Constants of Rare Earth Iron Garnets, J. Phys. Soc. Jpn. 22, 1201 (1967).</a></p>
+   <p id="ms-ref-11">[11] <a href="https://doi.org/10.1103/PhysRevB.39.865">P. Bruno, Phys. Rev. B 39, 865 (1989).</a></p>
+   <p id="ms-ref-12">[12] <a href="https://doi.org/10.1088/1361-648X/ac943f">Y. Miura & J. Okabayashi, J. Phys. Condens. Matter 34, 473001 (2022).</a></p>
+  </section>
+ </template>
+</div>
+</template>
+<style>
+.lab-magnetostriction .ms{overflow-wrap:anywhere}
+.ms .ms-tabs,.ms .ms-line,.ms .ms-switch{display:flex;align-items:center;flex-wrap:wrap;gap:12px 22px}
+.ms .ms-tabs{border-bottom:1px solid var(--line);margin-top:16px;gap:0 24px}
+.ms-tabs button{font-size:17px;font-weight:650;color:var(--muted);padding:12px 0;border-bottom:3px solid transparent}
+.ms-tabs button[aria-pressed=true]{border-color:currentColor;color:var(--accent-ink)}
+.ms .ms-line{margin:20px 0;align-items:flex-end;font-size:14px}
+.ms .ms-line>span{align-self:center}
+.ms .ms-switch{gap:0}
+.ms-switch button{font-weight:600;border:1px solid var(--line);padding:7px 19px;min-height:42px}
+.ms-switch button:first-child{border-radius:8px 0 0 8px}
+.ms-switch button:last-child{border-radius:0 8px 8px 0}
+.ms-switch button[aria-pressed=true]{background:var(--vp-c-brand-1);color:var(--vp-button-brand-text);border-color:var(--vp-c-brand-1)}
+.ms :is(.ms-line,.ms-refs p,section){scroll-margin-top:150px}
+.ms .ms-grid{display:grid;grid-template-columns:1fr 1.13fr;gap:30px 5%;margin:22px 0}
+.ms .ms-grid>section{min-width:0}
+.ms .ms-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
+.ms label.ms-wide{margin-bottom:14px}
+.ms :is(input,select){min-width:0;max-width:100%;width:100%;font-size:15px}
+.ms .ms-line input{width:230px}
+.ms .ms-line label{max-width:100%}
+.ms h2{font-size:21px;margin-bottom:12px}
+.ms .ms-stats{font-size:15px;margin-bottom:10px}
+.ms .ms-eq,.ms .ms-result{padding:16px 20px;display:grid;gap:5px;background:var(--wash);border-left:3px solid var(--accent-ink);font-size:14px}
+.ms .ms-eq b{font-size:19px}
+.ms .ms-result{margin-top:20px}
+.ms .ms-result strong{font-size:30px;line-height:1.4;color:var(--accent-ink)}
+.ms .ms-result small{font-size:18px}
+.ms .ms-warn{margin:10px 0;font-weight:550;font-size:14px;color:var(--accent-ink)}
+.ms details,.ms .ms-data,.ms .ms-refs{border-top:1px solid var(--line);margin-top:25px;padding-top:20px}
+.ms details summary{cursor:pointer;font-weight:600;color:var(--accent-ink)}
+.ms details p,.ms .ms-refs p{font-size:14px;margin-top:9px}
+.ms .ms-refs a{color:var(--vp-c-text-2);text-decoration:underline}
+.ms .scrolltable{margin-top:16px}
+.ms table{width:100%;border-collapse:collapse;font-size:14px}
+.ms :is(th,td){text-align:right;padding:8px 11px;white-space:nowrap;border-bottom:1px solid var(--line)}
+.ms :is(th,td):first-child,.ms-data :is(th,td):last-child{text-align:left}
+.ms th{background:var(--vp-c-bg-alt)}
+.ms td.chosen{background:var(--wash);font-weight:650}
+.ms .ms-data table td:has(button){min-width:120px;white-space:nowrap}
+@media(max-width:840px){.ms .ms-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.ms .ms-tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ms-tabs button{font-size:14px;height:100%}.ms .ms-fields{gap:11px}.ms :is(input,select){padding:0 6px;font-size:14px}.ms .ms-line{gap:10px 15px}}
+</style>

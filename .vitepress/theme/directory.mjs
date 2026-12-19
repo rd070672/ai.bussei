@@ -1,4 +1,5 @@
 export const projects=[
+ ['magnetostriction','磁歪定数の予測','組成からの予測と磁気弾性・電子状態に基づく推定'],
  ['properties','物性別の相関と候補探索','10物性の特徴量・機械学習・パレート比較'],
  ['papers?view=outlook','研究テーマの将来性分析','論文の構成比と次期の試算を過去の予測誤差と比較'],
  ['papers?view=graph','材料と物性の知識グラフ','材料と物性・現象を結ぶ論文を調べる'],
@@ -11,6 +12,7 @@ export const projects=[
 ]
 export const sections=[
  ['磁性・電気伝導',[
+  ['magnetostriction','磁歪・磁気弾性定数','立方晶の方向別磁歪と弾性定数を文献ごとに比較','磁歪定数 磁気ひずみ λ100 λ111 B1 B2 FeCo FeGa Bruno SOC'],
   ['supercon','超伝導体の転移温度','組成から求めた特徴量と転移温度の相関を比較','超伝導 Tc SuperCon2 matminer 相関係数 銅酸化物 Cu系 鉄系 Fe系 水素系 水素化物'],
   ['core','軟磁性材料の鉄損とB–H曲線','MagNet 15材種の実測値と鉄損予測','磁心 コア 損失'],
   ['ribbons','軟磁性薄帯の周波数特性','複素透磁率と磁気損失の比較','磁心'],
