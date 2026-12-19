@@ -10,6 +10,7 @@ const {name}=defineProps({name:String})
 const data=shallowRef(null),failed=ref(false)
 const source=sources[name]
 const version=ref(0)
+const periods=shallowRef([]),period=ref(0)
 const hasFile=ref(false)
 function restore(){
  hasFile.value=false
@@ -19,16 +20,23 @@ function checkFile(event){
  if(event.target.type==='file')hasFile.value=!!event.target.files?.length
 }
 async function load(){
+ const selected=period.value
  failed.value=false
  if(name==='local'||name==='ml'){data.value=[];return}
  try{
-  const response=await fetch('/data/'+(name==='trends'?'papers':name)+'.json')
+  if(name==='papers'&&!periods.value.length){
+   const list=await fetch('/data/paper-periods.json')
+   if(list.ok)periods.value=await list.json()
+  }
+  const path=periods.value[selected]?.path||((name==='trends'?'papers':name)+'.json')
+  const response=await fetch('/data/'+path)
   if(!response.ok)throw Error('fetch')
   const rows=await response.json()
   if(!rows.length)throw Error('empty')
-  data.value=rows
- }catch{failed.value=true}
+  if(period.value===selected)data.value=rows
+ }catch{if(period.value===selected)failed.value=true}
 }
+function switchPeriod(i){period.value=i;data.value=null;restore();load()}
 onMounted(load)
 </script>
 <template>
@@ -38,6 +46,9 @@ onMounted(load)
    <ResetButton v-if="data" @reset="restore"
      :confirm-reset="hasFile ? '読み込んだCSVを画面から外します。元のファイルは変更されません。初期状態に戻しますか？' : ''" />
   </header>
+  <nav v-if="periods.length>1" class="controls" aria-label="論文マップの収録期間">
+   <button v-for="(p,i) in periods" :key="p.path" :aria-pressed="period===i" :class="period===i?'export':'secondary'" @click="switchPeriod(i)">{{p.from}} ～ {{p.to}}</button>
+  </nav>
   <p v-if="failed" class="empty" role="alert">データを取得できませんでした。<button class="link" @click="load">再試行</button></p>
   <div v-else-if="data" :key="version" @change="checkFile"><slot :data="data"/></div>
   <p v-else class="empty" role="status">データを読み込んでいます…</p>

@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync, mkdirSync,copyFileSync,readdirSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
+import { existsSync } from 'node:fs'
 import { analyze } from '../scripts/analysis.mjs'
 import { csv } from './theme/materials.mjs'
 const source = JSON.parse(readFileSync('data/elastic-2015.json','utf8'))
@@ -18,6 +19,18 @@ const index=diagrams.map(({tdb,elements},i)=>({tdb,elements,bucket:Math.floor(i/
 for(let i=0;i<diagrams.length;i+=32)writeFileSync(dir+'phase-'+(i/32)+'.json',JSON.stringify(diagrams.slice(i,i+32)))
 writeFileSync(dir+'phase.json',JSON.stringify(index))
 const papers=JSON.parse(readFileSync('data/papers.json'))
+const folder='data/paper-archive'
+const versions=[{from:papers.at(-1).window,to:papers[0].until,path:'papers.json'}]
+if(existsSync(folder))for(const name of readdirSync(folder).sort().reverse()){
+ if(!/^\d{4}-\d\d-\d\d_\d{4}-\d\d-\d\d\.json\.gz$/.test(name))continue
+ const bytes=gunzipSync(readFileSync(folder+'/'+name))
+ const old=JSON.parse(bytes),from=old.at(-1).window,to=old[0].until
+ if(name!==from+'_'+to+'.json.gz'||to>=versions.at(-1).to)throw Error('保存期間の不一致 '+name)
+ const path='papers-'+to+'.json'
+ writeFileSync(dir+path,bytes)
+ versions.push({from,to,path})
+}
+writeFileSync(dir+'paper-periods.json',JSON.stringify(versions))
 writeFileSync('src/public/digest.json',JSON.stringify([
  {title:'arXiv 論文マップ',path:'/papers',detail:papers[0].date+' までの '+papers.length.toLocaleString('ja-JP')+'件'},
  {title:'軟磁性材料の鉄損とB–H曲線',path:'/core',detail:'15材種の実測値と鉄損予測'},

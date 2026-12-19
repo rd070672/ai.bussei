@@ -1,7 +1,7 @@
 :root {--accent:#C24C0B}
 .series-entrance .VPHome .VPHero.VPHomeHero {
   padding-top:calc(var(--vp-nav-height) + var(--vp-layout-top-height) + clamp(62px,7vw,100px));
-  padding-bottom:clamp(80px,8vw,114px);
+  padding-bottom:calc(clamp(80px,8vw,114px) + clamp(54px,5vw,76px));
   background:linear-gradient(180deg,#020c24b5,transparent 45%),
     linear-gradient(90deg,#041029d9 0%, #04102965 38%, transparent 80%),
     #0a1633 var(--cover) center center/cover no-repeat;
@@ -12,6 +12,12 @@
 .series-entrance .VPHome .VPHero.VPHomeHero .actions {padding-top:30px;justify-content:flex-start}
 .series-entrance .VPHome .VPHero.VPHomeHero .actions .alt {background:#0c1b32ca;border-color:#ffffff91;color:white}
 .series-entrance .VPHome .VPHero.VPHomeHero .actions .alt:hover {background:#203452}
+@media(max-width:767px){
+ .series-entrance .VPHome .VPHero.VPHomeHero {
+   background-position:center,center,right center;
+   background-image:linear-gradient(180deg,#020c2499,transparent),linear-gradient(90deg,#041029bb,#04102930),var(--cover);
+ }
+}
 @media(max-width:500px){
  .series-entrance .VPHome .VPHero.VPHomeHero .actions .action{padding:3px}
  .series-entrance .VPHome .VPHero.VPHomeHero .actions .VPButton {padding:0 9px;font-size:13px}

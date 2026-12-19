@@ -35,6 +35,17 @@ export default defineConfig({
   },
   themeConfig:{
     siteTitle:'AI',
+    search:{provider:'local',options:{
+      _render(src,env,md){
+        const body=md.render(src,env)
+        const {title,description,search}=env.frontmatter||{}
+        if(search===false)return ''
+        if(!title||/<h1\b/.test(body))return body
+        const terms=[...new Intl.Segmenter('ja',{granularity:'word'}).segment(title+' '+description)].filter(x=>x.isWordLike).map(x=>x.segment)
+        return md.render('# '+title+'\n\n'+description+' '+terms.join(' ')) + body
+      },
+      locales:{root:{translations:{button:{buttonText:'データを検索',buttonAriaLabel:'データを検索'},modal:{noResultsText:'該当するページがありません',resetButtonTitle:'検索語を消去',footer:{selectText:'選択',navigateText:'移動',closeText:'閉じる'}}}}}
+    }},
     nav:[{text:'データベース',link:'/#catalog'},{text:'解析と比較',items:projects.map(([key,text])=>({text,link:'/'+key}))},{text:'機械学習',link:'/ml'},{text:'解析例',link:'/pilot'},{text:'検証結果',link:'/benchmark'},{text:'使い方と出典',link:'/about'}],
     outline:{label:'目次'},returnToTopLabel:'ページ上部へ',
     socialLinks:[{icon:'github',link:'https://github.com/rd070672/ai.bussei'}],

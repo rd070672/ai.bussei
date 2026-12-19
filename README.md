@@ -41,10 +41,10 @@ python -m venv .venv
 ```
 
 - collect.py は無機結晶の弾性特性、experiments.py は二元系状態図、三元非晶質合金、圧粉磁心、薄帯の固定版を照合します。保存する場合のみ --check を外します。原典のハッシュが変化したら、配布条件、版、列と単位を確認してから対応します。
-- [arXiv 論文マップ](https://ai.bussei.jp/papers) は週次のGitHub Actionsで更新します。手動の場合は Actions の Deploy VitePress site to Pages から Run workflow を開き、arXiv再取得を有効にします。通常の push では取得し直さず、公開中の期間が新しい場合はそちらを引き継ぎます。
+- [arXiv 論文マップ](https://ai.bussei.jp/papers) は3・6・9・12月の19日 11:42 JSTにGitHub Actionsで更新します。手動で更新する場合は Actions → Deploy VitePress site to Pages → Run workflow の再取得を有効にします。
 - ローカルで再計算する場合は Python 3.12 で `python -m pip install -r scripts/requirements.txt`、`python scripts/papers.py` の順に実行します。`scripts/arxiv_window.py` がUTCで前日0時を終端（含まない）とし、6か月分を1区間ずつ4秒以上の間隔で取得します。初回投稿が対象です。区間ごとにAPI件数、各ID、日付を照合します。取得失敗時には既存ファイルを残します。抄録は公開データに含めません。
 - 分類別の分布は `/papers?view=heat`、将来性は `?view=outlook`、知識グラフは `?view=graph`、未開拓領域は `?view=gaps` で開けます。辞書・集計は `.vitepress/theme/topics.mjs`、画面は `Papers.vue` と `TopicPanel.vue` です。分類や語句を変更した場合は `node --test tests/topics.test.mjs tests/research.test.mjs` で確認します。
-- 毎週土曜 11:42 JST に GitHub Actions が論文マップを更新します。Actions → Deploy VitePress site to Pages → Run workflow の再取得オプションでも実行できます。データの取得失敗やテスト不合格時は公開処理を中止し、前回の公開を維持します。自動更新結果は Pages にだけ反映し、リポジトリに自動コミットしません。通常の配信時は、公開中の論文データの日付がより新しければそちらを使います。公開時の版を残すには /data/papers.json を日付とともに保存してください。
+- 更新ごとに直近6か月の地図を作り直し、前の地図は data/paper-archive/ に日付別に圧縮保存します。3か月ずつ重なるため、半年ごとの比較にはタブを1つおきに選びます。2回目の公開から /papers に期間選択が現れます。取得・テスト・ビルド成功後に対象データのみを main に通常pushします。作業前に `git pull --ff-only` で最新の保存版を取り込んでください。通常のpushでは論文を再取得しません。
 - properties.py はホイスラー合金、鋼、熱電材料、誘電体の Figshare 固定版を照合します。再生成には --check を外します。データ更新時は出典・件数・欠測と単位を確認し、.vitepress/theme/properties.mjs の比較項目と tests/properties.test.mjs を併せて見直します。
 - 解析・加工の方法は [データの出典](https://ai.bussei.jp/about#datasets) にあります。ORCHID、HEFMAG、Fe/MgO、UCSB の CC BY 4.0 データは引用情報を保持します。Figshare の MIT 配布版には [許諾表示](src/public/matminer-license.txt) を添えています。原著、転載図、データの権利はそれぞれの権利者に帰属します。
 
@@ -80,7 +80,7 @@ python scripts/history.py $cache
 
 fetch_atlas.py は6ファイルのSHA-256を照合します。loops.py と structures.py は配布ファイルの一部だけを取得します。atlas.py は末尾に対象名を1つだけ指定して再計算できます。学習結果はライブラリや実行環境により変動する場合があります。
 
-arXivの年別統計は2016〜2025年の固定集計で、取得済みの応答を再利用します。再照会には別の空のキャッシュを指定します。対象年を繰り上げるときは history.py、tests/atlas.test.mjs と出典の期間を合わせます。最近の特徴語と共起図は週次更新の論文マップに連動します。テストとビルドに成功したら差分を確認して `.\up` で公開します。
+arXivの年別統計は2016〜2025年の固定集計で、取得済みの応答を再利用します。再照会には別の空のキャッシュを指定します。対象年を繰り上げるときは history.py、tests/atlas.test.mjs と出典の期間を合わせます。最近の特徴語と共起図は四半期ごと更新の論文マップに連動します。テストとビルドに成功したら差分を確認して `.\up` で公開します。
 
 ## 機械学習ページの更新
 
@@ -105,7 +105,7 @@ node scripts/trial-report.mjs $run (Get-Date -Format yyyy-MM-dd)
 .\up --build
 ```
 
-中断した同一実験に限り同じ $run を再利用できます。データやモデルを変更したら新規フォルダで実行してください。対象は作業ツリーに収録されたデータです。週次で公開される論文は収録版と異なることがあります。実験の条件は scripts/trial*.mjs と .vitepress/theme/ml-variants.mjs にあります。集計結果を読み、件数・測定単位・比較条件を確認してから公開してください。
+中断した同一実験に限り同じ $run を再利用できます。データやモデルを変更したら新規フォルダで実行してください。対象は作業ツリーに収録されたデータです。四半期ごとで公開される論文は収録版と異なることがあります。実験の条件は scripts/trial*.mjs と .vitepress/theme/ml-variants.mjs にあります。集計結果を読み、件数・測定単位・比較条件を確認してから公開してください。
 
 ## 4つの機械学習実験を更新する
 

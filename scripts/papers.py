@@ -1,5 +1,6 @@
 """arXiv API, TF-IDF / SVD / t-SNE. 抄録は解析時だけ使用する。"""
 import json
+import gzip
 import sys
 from pathlib import Path
 import numpy as np
@@ -38,6 +39,19 @@ def main():
             sim[start+pos]=-1
             rows[start+pos]["related"]=[[rows[j]["id"],round(float(sim[j]),4)] for j in sorted(np.argpartition(-sim,5)[:5],key=lambda j:-sim[j])]
     file=ROOT/"data"/"papers.json"
+    archive=file.parent/'paper-archive'
+    archive.mkdir(exist_ok=True)
+    if file.exists():
+        previous=file.read_bytes()
+        old=json.loads(previous)
+        if old[0]['until']>=rows[0]['until']:
+            raise ValueError('新しい期間ではないため既存の論文マップを保持します')
+        target=archive/(old[-1]['window']+'_'+old[0]['until']+'.json.gz')
+        if target.exists() and gzip.decompress(target.read_bytes())!=previous:
+            raise ValueError('既存の保存版は上書きしません')
+        if not target.exists():
+            with target.open('xb') as out:
+                out.write(gzip.compress(previous,mtime=0))
     file.with_suffix(".tmp").write_text(json.dumps(rows,ensure_ascii=False,separators=(",",":")),encoding="utf8")
     file.with_suffix(".tmp").replace(file)
     print(len(rows),rows[-1]["date"],rows[0]["date"])

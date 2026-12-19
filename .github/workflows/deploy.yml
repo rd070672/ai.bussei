@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: '42 2 * * 6'
+    - cron: '42 2 19 3,6,9,12 *'
   workflow_dispatch:
     inputs:
       update_papers:
@@ -22,6 +22,9 @@ concurrency:
 
 jobs:
   build:
+    permissions:
+      contents: write
+      pages: read
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -29,7 +32,7 @@ jobs:
         with:
           # VitePress uses the last commit for each page's lastUpdated timestamp.
           fetch-depth: 0
-          persist-credentials: false
+          persist-credentials: ${{ github.event_name == 'schedule' || inputs.update_papers == true }}
       - name: Setup Node
         uses: actions/setup-node@v7
         with:
@@ -52,13 +55,20 @@ jobs:
         run: |
           python -m pip install -r scripts/requirements.txt
           python scripts/papers.py
-      - name: Keep a newer published map on normal deploys
-        if: github.event_name != 'schedule' && !inputs.update_papers
-        run: node scripts/latest.mjs
       - run: node --test tests/*.test.mjs
       - run: npm run docs:build
+      - name: Preserve validated windows before publication
+        if: (github.event_name == 'schedule' || inputs.update_papers) && github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- data/papers.json data/paper-archive/
+          if ! git diff --cached --quiet; then
+            git commit -m "Archive previous cond-mat map and refresh six-month window"
+            git push origin HEAD:main
+          fi
       - name: Record the deployed commit
-        run: printf '%s\n' "$GITHUB_SHA" > .vitepress/dist/revision.txt
+        run: git rev-parse HEAD > .vitepress/dist/revision.txt
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
         with:
