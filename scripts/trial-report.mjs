@@ -16,6 +16,7 @@ const maps=[],reg=[],more=[],small=[]
 const rows=[['dataset','label','method','variant','target','n_source_table','n_valid','n_used','n_train','n_test','group','seed','max_depth','parameter','k_eval','neighbor_overlap','PC1_PC2_fraction','r2','mae','rmse','baseline_mae','top1','mean_abs_SHAP_1','top2','mean_abs_SHAP_2','top3','mean_abs_SHAP_3','max_SHAP_error','features','input_sha256']]
 let forecasts=0,worst=0
 for(const [key,title] of Object.entries(catalog)){
+ if(key==='xafs')continue // keep the original 19 benchmark tasks reproducible
  const a=load('maps',key),b=load('rf',key)
  assert.equal(a.hash,b.hash)
  assert.deepEqual(a.features,b.features)
@@ -82,7 +83,7 @@ const page=[
  'UMAPの近傍数とt-SNEのPerplexityは標準15、変更後30（95行未満は3）を指定しました。実際の上限はUMAPで行数−1、t-SNEで行数から1を引いた値の3分の1を切り捨てた値です。2条件が同一になる場合もあります。CSVのparameter列が実際の値です。',
  'PCAの累積寄与率は2軸で説明できる分散の割合です。近傍の一致率とは異なります。もともと説明変数が2列ならPCAは二次元への回転に相当します。論文の頻出語など同じ入力が多い場合、地図上の細かな距離の解釈は控えてください。',
  '## 対象データと制約',
- 'その時点の[収録データと出典](/about#datasets)を用いた固定集計です。週次で変わる論文などは最新の画面と件数や値が異なる場合があります。MagNetは全45ファイルから10万件を抽出してから各手法の上限を適用しています。欠測は選択列単位で除外し、抽出後に一定となる列は標準化の対象から外します。',
+ 'その時点の[収録データと出典](/about#datasets)を用いた固定集計です。3か月ごとに更新する論文などは最新の画面と件数や値が異なる場合があります。MagNetは全45ファイルから10万件を抽出してから各手法の上限を適用しています。欠測は選択列単位で除外し、抽出後に一定となる列は標準化の対象から外します。',
  '試行別CSVのn_source_tableは解析用の表の行数、n_validは有効行数、n_usedはその試行の使用行数です。入力ファイルのSHA-256を記録しています。標準条件と変更条件の比較は探索的なものです。実際の研究に使うときは、別の試料や論文で確かめてください。 [計算方法](/about#ml)'
 ]
 writeFileSync('src/benchmark.md',page.slice(0,4).join('\n')+'\n\n'+page.slice(4).join('\n\n')+'\n')

@@ -2,7 +2,7 @@
 layout: page
 markdownStyles: false
 title: 材料データの機械学習
-description: 収録データや手元のCSVで物性を予測したり、似た材料を二次元の図で探したりできます。
+description: 材料の物性予測と次元削減。実測XAFSスペクトル（Ti・S・Fe K端）の重ね描きや手元のCSVの解析もできます。
 ---
 <script setup>
 import Lab from '../.vitepress/theme/Lab.vue'

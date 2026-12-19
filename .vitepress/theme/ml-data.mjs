@@ -1,12 +1,12 @@
 export const catalog={
- steel:'鋼の引張強さ',composites:'Fe/MgO の保磁力',core:'磁心の鉄損',magnets:'永久磁石の磁気分極',
+ xafs:'実測XAFS（Ti・S・Fe K端）',steel:'鋼の引張強さ',composites:'Fe/MgO の保磁力',core:'磁心の鉄損',magnets:'永久磁石の磁気分極',
  heusler:'ホイスラー合金の磁気モーメント',ribbons:'軟磁性薄帯の透磁率',process:'鋼の組成と引張強さ（論文）',
  elastic:'無機結晶の弾性率',dielectric:'比誘電率',thermoelectric:'熱電材料の zT',glass:'三元合金の非晶質形成',
  glassmd:'金属ガラスの局所構造',coatings:'被覆材別の鉄損',xanes:'Fe K端の標準試料',mn:'Mn K端の標準試料',
  transport:'EuIn₂As₂ の抵抗率',phase:'二元系状態図の不変反応',papers:'論文の特徴語',trends:'研究動向の年別比較'
 }
 const settings={
- steel:['UTS_MPa',/_wt_pct$/,'formula'],
+ xafs:['K_reference_eV',/^mu_/],steel:['UTS_MPa',/_wt_pct$/,'formula'],
  composites:['Hc_measured_A_m',/^(MgO_nm|pressure_MPa|T_C|time_min|air|nitrogen)$/],
  core:['loss_kW_m3',/^(frequency_kHz|B_mT|T_C|Hdc_A_m|triangular|trapezoidal|材種_)/],
  magnets:['J_T',/^(V_A3_atom|elements_n|Fe|Co|Ni|rare_earth|E_hull_meV_atom)$/,'formula'],
@@ -95,6 +95,20 @@ export async function preset(name,get){
    const order=r[5].split('-')
    return [r[0],r[1],r[2],r[5],+(r[2]==='AM'),...els.map(e=>r[6][order.indexOf(e)]??0)]
   }),'組成を確認できた試料。完全非晶質 AM を1、その他を0とした指標です。')
+ }
+ if(key==='xafs'){
+  const grid=Array.from({length:99},(_,i)=>i*.5-1)
+  const rows=data.map(([el,id,peak,x,y,file])=>{
+   const ref={Ti:4966,S:2472,Fe:7112}[el]
+   const mu=grid.map(delta=>{
+    const value=ref+delta
+    const j=x.findIndex(v=>v>=value)
+    if(j<0||value<x[0])throw Error('測定範囲外です。')
+    return j===0?y[0]:y[j-1]+(y[j]-y[j-1])*(value-x[j-1])/(x[j]-x[j-1])
+   })
+   return [id,el,file,ref,...mu]
+  })
+  return {...pack(['scan','element','source_file','K_reference_eV',...grid.map(v=>'mu_'+v)],rows,'吸収端近傍（XANES）の実測値です。次元削減には各元素の基準から −1 ～ +48 eV を 0.5 eV 刻みで線形補間した99点を使います。初期の色は元素別の基準値で、各試料の吸収端の実測値ではありません。'),spectra:data}
  }
  if(key==='xanes'){
   const rows=data.filter(r=>r[0]===(name==='mn'?'Mn':'Fe'))

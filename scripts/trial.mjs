@@ -85,7 +85,7 @@ async function run(name){
 }
 if(isMainThread){
  mkdirSync(dir,{recursive:true})
- const queue=Object.keys(catalog).filter(name=>!existsSync(file(name)))
+ const queue=Object.keys(catalog).filter(name=>name!=='xafs'&&!existsSync(file(name)))
  async function lane(){
   while(queue.length){
    const name=queue.shift()

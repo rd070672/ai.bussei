@@ -127,13 +127,13 @@ npm run docs:build
 - 自動比較では同じグループを学習と評価にまたがせず、学習側の3分割交差検証の平均絶対誤差で選びます。最終評価は1回の固定分割です。
 - 非晶質形成の検証は合金系ごとに5分割します。組成図は全件で再学習した推定で、検証スコアとは分けて読みます。
 - Isomap は近傍グラフが分断した場合に描画を止めます。Fe・Mn K端の測定スペクトルで近傍5点の一致率を確認します。
-- ベイズ最適化は既存候補からの逐次選択を100回模擬します。未測定材料での実験結果ではありません。
+- 旧集計のベイズ最適化は既存候補からの逐次選択を100回模擬します。公開画面の探索は下記のとおりブラウザで再計算します。未測定材料での実験結果ではありません。
 
 ## データベースと機械学習の導線
 
 - トップの一覧・分野名・検索用の別名は `.vitepress/theme/directory.mjs` の `sections` で管理します。各項目の先頭は詳細ページのパスと `ml-data.mjs` のデータ名に合わせます。弾性特性は `/elastic` に移し、旧リンク `/#database` も維持しています。
 - データを絞り込んだら「選択データで機械学習」で選択中の表を渡せます。受け渡しはブラウザのメモリ内で一度だけ行います。再読み込み前に必要な表をCSVで保存してください。
-- `/ml` はその場で計算する画面、`/pilot` は事前に計算した解析例、`/benchmark` は手法の検証結果です。解析例は `?view=compare`、`?view=glass`、`?view=isomap`、`?view=bayes` で直接開けます。
+- `/ml` はその場で計算する画面、`/pilot` はモデル比較・非晶質形成予測と逐次探索の解析例、`/benchmark` は手法の検証結果です。解析例は `?view=compare`、`?view=glass`、`?view=bayes`、`?view=pareto` で直接開けます。
 
 ## ページを追加する
 
@@ -141,3 +141,9 @@ npm run docs:build
 2. src/phase.md などを参考にページを作り、.vitepress/theme/ に Vue コンポーネントを追加します。.vitepress/theme/research.mjs に出典と計算関数を追加し、tests/ で検証します。新しい収録ファイルを追加する場合は up.cmd の対象も明示します。
 3. .vitepress/digest.mjs に配布データとポータルの掲載候補を登録します。src/public/data/ と digest.json は自動生成です。src/index.md の入口、src/about.md の方法と利用条件を更新します。
 4. 実測と推定を区別し、同じ絞り込みで図の点数とCSV行数を照合します。公開後は /revision.txt と /digest.json、各ページのグラフ、CSVと出典を確認します。
+
+## 実測XAFSとベイズ最適化
+
+- `/ml?data=xafs` ではTi・S・Feを選んでから「選んだ元素で次元削減」を押します。元データの再取得は `python scripts/xafs.py` で実行します。版を変更するときはMD5と利用条件、補間範囲、出典も更新します。
+- `/pilot?view=bayes` と `/pilot?view=pareto` は同一初期点のEI・EHVIと無作為抽出を比較します。目的方向、初期点数、上限、相関長、乱数種を変え、スライダーで各段階の予測分布を確認できます。
+- モデル比較用の元データを差し替えたときは `node .vitepress/digest.mjs`、`node scripts/search-pools.mjs`、`node --test tests/optimization.test.mjs` の順に実行します。候補は既定の入出力がそろう行から固定抽出した最大320行で、論文マップの定期更新とは独立に維持します。候補を更新したら data/lab/optimization.json.gz をコミットしてください。通常の公開ビルドでは再抽出しません。

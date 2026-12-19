@@ -6,7 +6,7 @@ import {partition} from '../../.vitepress/theme/ml-forest.mjs'
 const out='.vitepress/.temp/pilot/'
 mkdirSync(out,{recursive:true})
 for(const [key,label] of Object.entries(catalog)){
- if(['trends','coatings'].includes(key))continue
+ if(['trends','coatings','xafs'].includes(key))continue
  const hash=createHash('sha256')
  const t=await preset(key,k=>{
   const raw=readFileSync('src/public/data/'+k+'.json')

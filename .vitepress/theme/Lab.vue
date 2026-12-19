@@ -57,7 +57,7 @@ onMounted(load)
    <nav>
     <a href="/#catalog">← データベースに戻る</a>
     <template v-if="name==='ml'">
-     <a href="/pilot">計算済みの解析例を見る →</a>
+     <a href="/pilot">機械学習の解析例を見る →</a>
      <a href="/benchmark">データ別の精度を確認する →</a>
     </template>
     <template v-else-if="name!=='local'">

@@ -33,7 +33,7 @@ onUnmounted(()=>window.removeEventListener('hashchange',legacy))
    <section v-for="[name,rows] in shown" :key="name" class="catalog-section">
     <h3>{{name}}</h3>
     <nav class="lab-list" :aria-label="name">
-     <a v-for="[key,title,detail] in rows" :key="key" :href="'/'+key">
+     <a v-for="[key,title,detail] in rows" :key="key" :href="key==='xafs'?'/ml?data=xafs':'/'+key">
       <strong>{{title}}</strong><span>{{detail}}</span>
      </a>
     </nav>

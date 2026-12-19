@@ -1,8 +1,10 @@
+import {readFileSync} from 'node:fs'
+import {gunzipSync} from 'node:zlib'
 import {build} from 'vite'
 import vue from '@vitejs/plugin-vue'
 import {writeFileSync,mkdirSync} from 'node:fs'
 import {dirname} from 'node:path'
-const bundle=await build({configFile:false,plugins:[vue()],define:{'process.env.NODE_ENV':'"production"'},build:{write:false,lib:{entry:'scripts/pilot/start.mjs',formats:['iife'],name:'Bussei'}}})
+const bundle=await build({configFile:false,plugins:[vue()],define:{__BUSSEI_POOLS__:gunzipSync(readFileSync("data/lab/optimization.json.gz")).toString(),'process.env.NODE_ENV':'"production"'},build:{write:false,lib:{entry:'scripts/pilot/start.mjs',formats:['iife'],name:'Bussei'}}})
 const {output}=Array.isArray(bundle)?bundle[0]:bundle
 const js=output.find(f=>f.type==='chunk').code
 const css=output.find(f=>f.fileName.endsWith('.css')).source

@@ -4,20 +4,22 @@ import {catalog,preset,describe,prepare} from './ml-data.mjs'
 import {parseCsv} from './local-csv.mjs'
 import {consume} from './ml-share.mjs'
 import {variants,withComparison} from './ml-variants.mjs'
+import XafsPlot from './XafsPlot.vue'
 import MLResult from './MLResult.vue'
 import {labels} from './properties.mjs'
 import {fmt,sources} from './research.mjs'
-const methods={rf:'ランダムフォレスト ＋ SHAP',pca:'PCA',tsne:'t-SNE',umap:'UMAP'}
+const methods={rf:'ランダムフォレスト ＋ SHAP',pca:'PCA',tsne:'t-SNE',umap:'UMAP',isomap:'Isomap'}
 const hints={
+ isomap:'近い試料同士を結び、経路に沿った距離を二次元で近似します。グラフが分かれるときは近傍数を増やします。',
  rf:'組成や測定条件から物性を予測し、どの変数が予測に寄与したかをSHAPで調べます。',
  pca:'多数の変数を2つの主成分にまとめます。試料の分布と、各軸に効く変数を確認できます。',
  tsne:'元のデータでよく似た試料が近くに集まるように配置します。局所的なまとまりに注目してください。',
  umap:'試料どうしの近さを二次元で表します。近傍数を変えて、まとまり方の変化を確認できます。'
 }
-const caps={rf:5000,pca:100000,tsne:1000,umap:5000}
+const caps={isomap:350,rf:5000,pca:100000,tsne:1000,umap:5000}
 const depth=ref(8)
 const firstQuery=new URLSearchParams(globalThis.location?.search)
-const names={...labels,Hc_measured_A_m:'保磁力（A/m）',J_T:'磁気分極（T）',loss_kW_m3:'鉄損（kW/m³）',mu_real:'透磁率の実部',K_VRH_GPa:'体積弾性率（GPa）',AM:'完全非晶質の有無',icosahedra:'正二十面体型の原子数',resistivity_uOhm_cm:'抵抗率（μΩ cm）',edge_eV:'微分最大のエネルギー（eV）'}
+const names={...labels,K_reference_eV:'K端基準 (eV)',Hc_measured_A_m:'保磁力（A/m）',J_T:'磁気分極（T）',loss_kW_m3:'鉄損（kW/m³）',mu_real:'透磁率の実部',K_VRH_GPa:'体積弾性率（GPa）',AM:'完全非晶質の有無',icosahedra:'正二十面体型の原子数',resistivity_uOhm_cm:'抵抗率（μΩ cm）',edge_eV:'微分最大のエネルギー（eV）'}
 const table=shallowRef(null),meta=shallowRef(null),answer=shallowRef(null)
 const source=ref('steel'),method=ref('rf'),target=ref(-1),features=ref([]),group=ref(-1),seed=ref(42),neighbors=ref(15),minDist=ref(.15)
 const selected=ref(false),file=ref(null),busy=ref(false),progress=ref(0),loading=ref(''),error=ref(''),filename=ref('')
@@ -67,6 +69,14 @@ function init(t,run=true){
   }
   if(active.value.length)execute()
  }
+}
+function filterScans(ids){
+ const t=table.value,all=t.original||t.rows,keep=method.value
+ init({...t,original:all,rows:ids.map(i=>all[i])},false)
+ if(!meta.value.numeric.some(c=>c.h==='K_reference_eV'))target.value=-1
+ features.value=meta.value.numeric.filter(c=>c.h.startsWith('mu_')).map(c=>c.i)
+ method.value=keep==='rf'?'pca':keep
+ execute()
 }
 async function choose(){
  const id=++ticket
@@ -158,6 +168,7 @@ onMounted(()=>{
   <p v-if="loading" role="status">{{loading}}…</p>
   <template v-if="table&&meta">
    <p v-if="source==='selected'" class="handoff">{{selectedName}}から {{fmt(table.rows.length)}} 行を引き継ぎました。<span v-if="incoming.key!=='local'">データセットを選び直すと、標準の解析対象に切り替わります。</span></p>
+   <XafsPlot v-if="table.spectra" :table="table" @filter="filterScans"/>
    <p class="lab-note" v-if="table.note">{{table.note}}</p>
   <h2 class="step"><span>2</span>解析方法を選ぶ<a v-if="answer" class="link jump" href="#analysis-results">結果へ ↓</a></h2>
   <div class="ml-tabs" aria-label="解析方法">
@@ -175,7 +186,7 @@ onMounted(()=>{
      <option v-for="(h,i) in columns" :disabled="i===target" :key="i" :value="i">{{({formula:'組成式',paper_doi:'原論文',file:'測定ファイル',system:'合金系'})[h]||h}} ごと</option>
     </select></label>
     <label v-if="rf">木の最大深さ<select v-model="depth"><option :value="5">5</option><option :value="8">8</option></select></label>
-    <label v-if="method==='umap'||method==='tsne'">{{method==='umap'?'近傍数':'Perplexity'}}<select v-model="neighbors"><option v-for="k in [3,5,10,15,30,50]" :key="k" :value="k">{{k}}</option></select></label>
+    <label v-if="method==='umap'||method==='isomap'||method==='tsne'">{{method!=='tsne'?'近傍数':'Perplexity'}}<select v-model="neighbors"><option v-for="k in [3,5,10,15,30,50]" :key="k" :value="k">{{k}}</option></select></label>
     <label v-if="method==='umap'">min_dist<select v-model="minDist"><option v-for="x in [0,.05,.15,.3,.5,.8]" :key="x" :value="x">{{x}}</option></select></label>
     <label v-if="method!=='pca'">乱数種<input type="number" min="0" max="4294967295" v-model.number="seed"></label>
     <button class="export push" @click="busy?stop():execute()">{{busy?'中断する':'解析を実行'}}</button>

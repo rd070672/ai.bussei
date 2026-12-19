@@ -29,6 +29,7 @@ export const sections=[
   ['elastic','無機結晶の弾性特性','第一原理計算による弾性率と類似材料の検索','DFT 体積弾性率 ヤング率']
  ]],
  ['分光・熱電・誘電特性',[
+  ['xafs','実測XAFSスペクトル','Ti・S・Fe K端の重ね描きと次元削減','XANES X線吸収分光 チタン 硫黄 鉄'],
   ['xanes','Fe・Mn K端のXANES','標準試料のスペクトル比較・主成分分析・線形結合','XAFS X線吸収分光'],
   ['thermoelectric','熱電材料の性能指数','温度別の zT と出力因子','ゼーベック'],
   ['dielectric','無機結晶の誘電特性','比誘電率の電子成分とイオン成分','誘電体']
@@ -41,8 +42,8 @@ export const sections=[
 export const examples=[
  ['compare','モデルの自動比較','6手法の予測誤差を比べる','steel'],
  ['glass','非晶質形成予測','三元組成図で実測と推定を見比べる','glass'],
- ['isomap','XANESとIsomap','似たスペクトルが近くに並ぶか確かめる','xanes'],
- ['bayes','ベイズ最適化','少ない測定で有望な候補を探す','composites']
+ ['bayes','単目的ベイズ最適化','最良値に到達するまでの試行数を比較する','steel'],
+ ['pareto','多目的ベイズ最適化','二つの目的からパレートフロントを探す','composites']
 ]
 export function filterDirectory(field,search){
  const normalize=s=>s.normalize('NFKC').toLowerCase()

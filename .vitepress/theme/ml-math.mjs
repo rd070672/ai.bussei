@@ -2,7 +2,7 @@ import {Matrix,EigenvalueDecomposition} from 'ml-matrix'
 import {UMAP} from 'umap-js'
 import {forest} from './ml-forest.mjs'
 
-export const limits={rf:5000,pca:100000,tsne:1000,umap:5000}
+export const limits={isomap:350,rf:5000,pca:100000,tsne:1000,umap:5000}
 export function random(seed=42){
  return ()=>{
   seed=(Math.imul(seed,1664525)+1013904223)>>>0
@@ -96,6 +96,27 @@ export function tsne(X,perplexity,rng,notify){
  return X.map((_,i)=>[y[2*i],y[2*i+1]])
 }
 
+// Symmetric k-NN graph, geodesics, classical metric MDS.
+export function isomap(x,k){
+ const n=x.length
+ const dist=x.map(a=>x.map(b=>Math.sqrt(a.reduce((sum,v,i)=>sum+(v-b[i])**2,0))))
+ const d=x.map((_,i)=>Float64Array.from(x,(_,j)=>i===j?0:Infinity))
+ for(let i=0;i<n;i++){
+  const order=x.map((_,j)=>j).filter(j=>j!==i).sort((a,b)=>dist[i][a]-dist[i][b])
+  for(const j of order.slice(0,k))d[j][i]=d[i][j]=dist[i][j]
+ }
+ for(let m=0;m<n;m++)for(let i=0;i<n;i++){
+  const s=d[i][m]
+  if(Number.isFinite(s))for(let j=0;j<n;j++)if(s+d[m][j]<d[i][j])d[i][j]=s+d[m][j]
+ }
+ if(d[0].some(v=>!Number.isFinite(v)))throw Error('近傍グラフが分断されました。近傍数を増やして再実行してください。')
+ const means=d.map(r=>r.reduce((s,v)=>s+v*v,0)/n),mean=means.reduce((s,v)=>s+v,0)/n
+ const gram=new Matrix(d.map((r,i)=>Array.from(r,(v,j)=>-.5*(v*v-means[i]-means[j]+mean))))
+ const ev=new EigenvalueDecomposition(gram,{assumeSymmetric:true})
+ const vals=ev.realEigenvalues
+ const idx=vals.map((_,i)=>i).sort((a,b)=>vals[b]-vals[a]).slice(0,2)
+ return x.map((_,i)=>idx.map(j=>Math.sqrt(Math.max(0,vals[j]))*ev.eigenvectorMatrix.get(i,j)))
+}
 export function analyze({method,X,y,groups,seed,neighbors,minDist,maxDepth=8},notify=()=>{}){
  const rng=random(seed)
  const ids=Array.from({length:X.length},(_,i)=>i)
@@ -117,6 +138,10 @@ export function analyze({method,X,y,groups,seed,neighbors,minDist,maxDepth=8},no
  }
  const {z,keep,omitted}=projectInput(rows)
  if(method==='pca')return {...pca(z),ids,keep,omitted}
+ if(method==='isomap'){
+  const k=Math.min(neighbors,m-1)
+  return {xy:isomap(z,k),k,ids,keep,omitted}
+ }
  const k=Math.min(neighbors,method==='umap'?m-1:Math.max(2,Math.floor((m-1)/3)))
  const xy=method==='tsne'?tsne(z,k,rng,notify):new UMAP({nComponents:2,nNeighbors:k,minDist,nEpochs:250,random:rng}).fit(z,i=>{if(i%10===0)notify(i/250)})
  if(!xy.every(r=>r.every(Number.isFinite)))throw Error('座標を計算できませんでした。近傍数や列を変更してください。')

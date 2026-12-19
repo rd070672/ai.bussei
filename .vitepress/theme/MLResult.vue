@@ -29,8 +29,8 @@ const zlim=computed(()=>{
  return [l,h]
 })
 const pc=i=>'PC'+(i+1)+' （'+(r.variance[i]*100).toFixed(1)+'%）'
-const xlab=computed(()=>rf?compare.value?'目的変数の値':names[column.value]:pca?pc(0):method==='tsne'?'t-SNE 1':'UMAP 1')
-const ylab=computed(()=>rf?compare.value?'予測値':'SHAP値':pca?pc(1):method==='tsne'?'t-SNE 2':'UMAP 2')
+const xlab=computed(()=>rf?compare.value?'目的変数の値':names[column.value]:pca?pc(0):method==='tsne'?'t-SNE 1':method==='isomap'?'Isomap 1':'UMAP 1')
+const ylab=computed(()=>rf?compare.value?'予測値':'SHAP値':pca?pc(1):method==='tsne'?'t-SNE 2':method==='isomap'?'Isomap 2':'UMAP 2')
 const scale=(v,[l,h])=>(v-l)/(h-l||1)
 const positions=computed(()=>xyz.value.map(([x,y])=>[80+574*scale(x,xr.value),390-345*scale(y,yr.value)]))
 const highlight=computed(()=>positions.value[current.value])
@@ -86,7 +86,7 @@ function importance(){
 <template>
  <div class="ml-results">
   <div class="row">
-   <h3>{{rf?'評価データの予測結果':pca?'主成分得点':method==='tsne'?'t-SNE':'UMAP'}}　{{fmt(data.length)}} 件</h3>
+   <h3>{{rf?'評価データの予測結果':pca?'主成分得点':method==='tsne'?'t-SNE':method==='isomap'?'Isomap':'UMAP'}}　{{fmt(data.length)}} 件</h3>
    <button class="export" @click="output">{{rf?'予測値とSHAP値':'座標と元データ'}}をCSVで保存</button>
   </div>
   <p class="lab-note" v-if="rf">まず MAE（平均絶対誤差）を学習データの平均値で予測した場合と比べてください。下の図で試料を選ぶと、その予測に対する各変数の寄与を確認できます。</p>
