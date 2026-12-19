@@ -96,6 +96,28 @@ node scripts/trial-report.mjs $run (Get-Date -Format yyyy-MM-dd)
 
 中断した同一実験に限り同じ $run を再利用できます。データやモデルを変更したら新規フォルダで実行してください。対象は作業ツリーに収録されたデータです。週次で公開される論文は収録版と異なることがあります。実験の条件は scripts/trial*.mjs と .vitepress/theme/ml-variants.mjs にあります。集計結果を読み、件数・測定単位・比較条件を確認してから公開してください。
 
+## 4つの機械学習実験を更新する
+
+`/ml` から `/pilot` を開きます。表示用の集計は `.vitepress/theme/pilot-results.json` に保存します。通常のビルド、`.\up`、`.\up-all` では再学習しません。元データの変更に合わせて、次の順で明示的に再計算してください。Python 3.12、NumPy 2.2.6、SciPy 1.15.3、scikit-learn 1.7.2 で検証しています。
+
+```powershell
+node .vitepress/digest.mjs
+node scripts/pilot/prepare.mjs
+python scripts/pilot/compare.py
+python scripts/pilot/maps.py
+python scripts/pilot/bayes.py
+python scripts/pilot/pack.py
+node scripts/pilot/offline.mjs ./dist/Bussei-AI-lab.html
+npm run docs:build
+```
+
+各コマンドが正常終了したことを確認してから次に進みます。一時ファイルは `.vitepress/.temp/pilot` にあるため、途中でビルドを挟まないでください。単体HTMLが不要なら offline.mjs を省略できます。出力先は任意です。
+
+- 自動比較では同じグループを学習と評価にまたがせず、学習側の3分割交差検証の平均絶対誤差で選びます。最終評価は1回の固定分割です。
+- 非晶質形成の検証は合金系ごとに5分割します。組成図は全件で再学習した推定で、検証スコアとは分けて読みます。
+- Isomap は近傍グラフが分断した場合に描画を止めます。Fe・Mn K端の測定スペクトルで近傍5点の一致率を確認します。
+- ベイズ最適化は既存候補からの逐次選択を100回模擬します。未測定材料での実験結果ではありません。
+
 ## ページを追加する
 
 1. 公開許諾、引用情報、単位、欠損処理、版と取得日を記録します。私有データ・APIキーをリポジトリや公開ファイルに置かないでください。公開できないデータは利用条件の範囲内で /local から端末上で処理します。

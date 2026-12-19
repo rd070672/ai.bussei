@@ -147,6 +147,7 @@ onMounted(()=>{
    <button class="secondary" @click="file.click()">CSVを開く</button>
    <span class="small">{{filename||'UTF-8 ・ 25 MBまで'}}　端末内で処理します</span>
    <a class="link" href="/benchmark">全データの検証結果 →</a>
+    <a class="link" href="/pilot">モデル比較・非晶質形成・Isomap・ベイズ最適化 →</a>
   </div>
   <p v-if="loading" role="status">{{loading}}…</p>
   <template v-if="table&&meta">
