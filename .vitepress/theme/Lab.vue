@@ -1,4 +1,5 @@
 <script setup>
+import References from './References.vue'
 import StudyTrail from './StudyTrail.vue'
 import {examples} from './directory.mjs'
 import ResetButton from './ResetButton.vue'
@@ -46,6 +47,7 @@ onMounted(load)
    <ResetButton v-if="data" @reset="restore"
      :confirm-reset="hasFile ? '読み込んだCSVを画面から外します。元のファイルは変更されません。初期状態に戻しますか？' : ''" />
   </header>
+  <References v-if="source" :entries="[name]" details/>
   <nav v-if="periods.length>1" class="controls" aria-label="論文マップの収録期間">
    <button v-for="(p,i) in periods" :key="p.path" :aria-pressed="period===i" :class="period===i?'export':'secondary'" @click="switchPeriod(i)">{{p.from}} ～ {{p.to}}</button>
   </nav>
@@ -53,7 +55,6 @@ onMounted(load)
   <div v-else-if="data" :key="version" @change="checkFile"><slot :data="data"/></div>
   <p v-else class="empty" role="status">データを読み込んでいます…</p>
   <footer class="references">
-   <p v-if="source">出典　<a :href="source[1].startsWith('10.')?'https://doi.org/'+source[1]:name==='papers'?'https://info.arxiv.org/help/api/tou.html':source[1]">{{source[0]}}</a> · <a :href="source[2]">{{['trends','papers'].includes(name)?'CC0 1.0':source[2].endsWith('license.txt')?'MIT':'CC BY 4.0'}}</a>　収録範囲、加工内容、引用文献は<a :href="'/about#'+(['core','magnets','xanes','glassmd','coatings','process','transport','trends'].includes(name)?name:'datasets')">データの出典</a>をご覧ください。</p>
    <nav>
     <a href="/#catalog">← データベースに戻る</a>
     <template v-if="name==='ml'">

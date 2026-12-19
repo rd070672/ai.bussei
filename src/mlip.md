@@ -10,6 +10,11 @@ import ModelCompare from '../.vitepress/theme/ModelCompare.vue'
 </script>
 
 <ResearchPage>
+<template #source>
+
+評価データ　[Matbench Discovery](https://arxiv.org/abs/2308.14920) ・ [集計に用いた公開版](https://github.com/janosh/matbench-discovery/tree/1f25494788859291a5e6b071c9a2e1aa8b3607cf/matbench_discovery/models)　各モデルの原論文は比較表から開けます。
+
+</template>
 <ModelCompare />
 <template #notes>
 

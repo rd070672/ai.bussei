@@ -10,6 +10,11 @@ import ModelCompare from '../.vitepress/theme/ModelCompare.vue'
 </script>
 
 <ResearchPage>
+<template #source>
+
+評価データ　[LeMat-GenBench, 第1版・表1](https://arxiv.org/html/2512.04562v1#S4.T1)　[1〜3の参考資料](#generation-refs)
+
+</template>
 <ModelCompare generation />
 <template #notes>
 
@@ -23,7 +28,15 @@ import ModelCompare from '../.vitepress/theme/ModelCompare.vue'
 
 安定な新規構造の件数では PLaID++ が26件、MatterGen が6件です。準安定構造の MSUN は MatterGen が15.0%、PLaID++ が7.6%です。構造緩和を生成手順に含めるかでも比較条件が変わります。これらは計算に基づく候補であり、合成の成否を示す値ではありません。
 
-[評価方法とモデルの出典一覧](https://arxiv.org/abs/2512.04562v1) ・ [MatterGen の実装](https://github.com/microsoft/mattergen) ・ [機械学習ポテンシャルの比較へ](/mlip)
+## 参考文献・評価データ {#generation-refs}
+
+[1] [LeMat-GenBench 第1版・表1](https://arxiv.org/html/2512.04562v1#S4.T1)
+
+[2] [評価方法とモデルの出典一覧](https://arxiv.org/abs/2512.04562v1)
+
+[3] [MatterGen の実装](https://github.com/microsoft/mattergen)
+
+[機械学習ポテンシャルの比較へ](/mlip)
 
 </template>
 </ResearchPage>

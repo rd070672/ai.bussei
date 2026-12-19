@@ -1,3 +1,4 @@
+import {citeReport} from './report-citations.mjs'
 import {readFileSync,writeFileSync} from 'node:fs'
 import {join} from 'node:path'
 import assert from 'node:assert/strict'
@@ -86,5 +87,5 @@ const page=[
  'その時点の[収録データと出典](/about#datasets)を用いた固定集計です。3か月ごとに更新する論文などは最新の画面と件数や値が異なる場合があります。MagNetは全45ファイルから10万件を抽出してから各手法の上限を適用しています。欠測は選択列単位で除外し、抽出後に一定となる列は標準化の対象から外します。',
  '試行別CSVのn_source_tableは解析用の表の行数、n_validは有効行数、n_usedはその試行の使用行数です。入力ファイルのSHA-256を記録しています。標準条件と変更条件の比較は探索的なものです。実際の研究に使うときは、別の試料や論文で確かめてください。 [計算方法](/about#ml)'
 ]
-writeFileSync('src/benchmark.md',page.slice(0,4).join('\n')+'\n\n'+page.slice(4).join('\n\n')+'\n')
+writeFileSync('src/benchmark.md',citeReport(page.slice(0,4).join('\n')+'\n\n'+page.slice(4).join('\n\n')))
 console.log(rows.length-1,total,forecasts,worst)

@@ -1,4 +1,5 @@
 <script setup>
+import References from './References.vue'
 import {computed,ref,shallowRef,onBeforeUnmount,onMounted,watch} from 'vue'
 import {catalog,preset,describe,prepare} from './ml-data.mjs'
 import {parseCsv} from './local-csv.mjs'
@@ -168,6 +169,7 @@ onMounted(()=>{
   <p v-if="loading" role="status">{{loading}}…</p>
   <template v-if="table&&meta">
    <p v-if="source==='selected'" class="handoff">{{selectedName}}から {{fmt(table.rows.length)}} 行を引き継ぎました。<span v-if="incoming.key!=='local'">データセットを選び直すと、標準の解析対象に切り替わります。</span></p>
+   <References v-if="sources[table.key] || table.key==='mn'" :entries="[table.key==='mn'?'xanes':table.key]" details/>
    <XafsPlot v-if="table.spectra" :table="table" @filter="filterScans"/>
    <p class="lab-note" v-if="table.note">{{table.note}}</p>
   <h2 class="step"><span>2</span>解析方法を選ぶ<a v-if="answer" class="link jump" href="#analysis-results">結果へ ↓</a></h2>
@@ -214,9 +216,15 @@ onMounted(()=>{
    <p v-if="busy" role="status">計算しています。完了するとグラフとCSV保存ボタンが表示されます。</p>
    <p v-else-if="!answer&&!error" class="lab-note">設定を確認し、「解析を実行」を押してください。</p>
    <MLResult v-if="answer" :result="answer" :table="table"/>
-   <p class="lab-note" v-if="sources[table.key]">出典　<a :href="sources[table.key][1].startsWith('10.')?'https://doi.org/'+sources[table.key][1]:sources[table.key][1]">{{sources[table.key][0]}}</a> ・ <a :href="sources[table.key][2]">利用条件</a></p>
   </template>
   <p v-if="error" role="alert" class="readout">{{error}}</p>
+  <p class="lab-note" v-if="table">手法の参考文献　
+   <template v-if="method==='rf'"><a href="https://doi.org/10.1023/A:1010933404324">L. Breiman, Random Forests (2001)</a> ・ <a href="https://arxiv.org/abs/1705.07874">S. Lundberg &amp; S.-I. Lee, SHAP (2017)</a></template>
+   <a v-else-if="method==='pca'" href="https://doi.org/10.1098/rsta.2015.0202">I. Jolliffe &amp; J. Cadima, Principal component analysis (2016)</a>
+   <a v-else-if="method==='umap'" href="https://arxiv.org/abs/1802.03426">L. McInnes et al., UMAP (2018)</a>
+   <a v-else-if="method==='tsne'" href="https://www.jmlr.org/papers/v9/vandermaaten08a.html">L. van der Maaten &amp; G. Hinton, Visualizing Data using t-SNE (2008)</a>
+   <a v-else-if="method==='isomap'" href="https://doi.org/10.1126/science.290.5500.2319">J. Tenenbaum et al., Isomap (2000)</a>
+  </p>
   <p class="lab-note"><a href="/about#ml">計算方法・収録範囲と制約</a></p>
  </div>
 </template>

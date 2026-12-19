@@ -10,6 +10,11 @@ import Micrographs from '../.vitepress/theme/Micrographs.vue'
 </script>
 
 <ResearchPage>
+<template #source>
+
+二値化の原典　N. Otsu, [A Threshold Selection Method from Gray-Level Histograms](https://doi.org/10.1109/TSMC.1979.4310076), IEEE Trans. Syst. Man Cybern. **9**, 62–66 (1979). 初期画像は本サイトの模擬画像です。
+
+</template>
 <Micrographs />
 <template #notes>
 

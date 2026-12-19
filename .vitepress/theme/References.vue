@@ -1,7 +1,12 @@
 <script setup>
 import {sources} from './research.mjs'
-defineProps({entries:Array,numbered:Boolean})
+defineProps({entries:Array,numbered:Boolean,details:Boolean})
+const link=k=>['papers','trends'].includes(k)?'https://info.arxiv.org/help/api/index.html':sources[k][1].startsWith('10.')?'https://doi.org/'+sources[k][1]:sources[k][1]
 const titles={
+ xafs:'Z. Lin (2025). Experimental XANES Dataset for CGXAS Model. Zenodo.',
+ xanes:'T. Chamarelli Felipe et al. Fe and Mn K-edge XANES reference standards. Zenodo.',
+ coatings:'H. Ke et al. Interfacial spin-order engineering. Figshare, v1.',
+ trends:'arXiv. Condensed Matter metadata. arXiv API.',
  glass:'Y. Kawazoe et al. (2018). Glass Ternary Landolt Data. Figshare.',
  steel:'Hacking Materials (2018). Steel Strength Data. Figshare.',
  composites:'V. Milyutin et al. (2025). The first experimentally obtained dataset on processing parameters and properties of soft magnetic composites v.2. Figshare.',
@@ -22,11 +27,12 @@ const titles={
 <template>
  <section class="refs">
   <h3 v-if="entries.length>1">参考文献・データ出典</h3>
-  <div v-for="(key,i) in entries" :key="key" :id="'cite-'+key">{{entries.length>1||numbered?'['+(i+1)+']':'出典'}}　{{titles[key]}}
-   <a :href="sources[key][1].startsWith('10.')?'https://doi.org/'+sources[key][1]:sources[key][1]">{{sources[key][1]}}</a>
+  <div v-for="(key,i) in entries" :key="key" :id="'cite-'+key">{{entries.length>1||numbered?'['+(i+1)+']':'出典'}}　{{titles[key] || sources[key][0]}}
+   <a :href="link(key)">{{sources[key][1].startsWith('10.')?'DOI '+sources[key][1]:'配布元'}}</a>
+   <template v-if="details"> ・ <a :href="sources[key][2]">{{['trends','papers'].includes(key)?'CC0 1.0':sources[key][2].endsWith('license.txt')?'MIT':'CC BY 4.0'}}</a> ・ <a :href="'/about#'+key">収録範囲と加工内容</a></template>
   </div>
  </section>
 </template>
 <style scoped>
-.refs{font-size:14px;line-height:1.75;margin:12px 0 20px;overflow-wrap:anywhere}.refs div{margin:9px 0;scroll-margin-top:140px}.refs a{color:var(--hot)}h3{font-size:18px;font-weight:650}
+.refs{font-size:14px;line-height:1.75;margin:12px 0 20px;overflow-wrap:anywhere}.refs div{margin:9px 0;scroll-margin-top:140px}.refs a{color:var(--hot,var(--vp-c-brand-1));text-decoration:underline;text-underline-offset:3px}h3{font-size:18px;font-weight:650}
 </style>

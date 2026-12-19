@@ -1,4 +1,5 @@
 <script setup>
+import References from './References.vue'
 import StudyTrail from './StudyTrail.vue'
 import MlLink from './MlLink.vue'
 import {parseCsv} from './local-csv.mjs'
@@ -96,6 +97,7 @@ function analyze(send){
       <MlLink :output="analyze" :disabled="!results.length"/>
       </div>
     </header>
+    <References :entries="['elastic']" details/>
     <p v-if="failed" role="alert">データを読み込めませんでした。<button class="link" @click="load">再読み込み</button></p>
     <p v-else-if="!db" role="status">データを読み込んでいます…</p>
     <template v-else>
@@ -210,7 +212,7 @@ function analyze(send){
     <footer class="references">
       <h3>データと関連資料</h3>
       <p>de Jong らによる無機結晶の弾性特性の計算結果を使用しています。ヤング率とクラスタは本サイトで算出しました。</p>
-      <p><a href="/about">使い方と出典</a> · <a href="/data/elastic.csv" download>全件のCSV</a> · <a href="/data/elastic.json" download>全件のJSON</a></p>
+      <p><a href="/about">このサイトについて</a> · <a href="/data/elastic.csv" download>全件のCSV</a> · <a href="/data/elastic.json" download>全件のJSON</a></p>
       <nav aria-label="関連コンテンツ">
         <a href="https://review.bussei.jp/topic/2605/2026-05-17_hea-electron-density-ml">高エントロピー合金の物性予測 ↗</a>
         <a href="https://notes.bussei.jp/calc/elastic-constant">弾性定数の導出 ↗</a>

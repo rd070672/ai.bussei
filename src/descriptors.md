@@ -10,6 +10,11 @@ import Descriptors from '../.vitepress/theme/Descriptors.vue'
 </script>
 
 <ResearchPage>
+<template #source>
+
+出典　[matminer, Magpie 元素データ](https://github.com/hackingmaterials/matminer/tree/main/src/matminer/utils/data_files/magpie_elementdata) ・ [合金形成の指標と計算式](https://www.mdpi.com/2076-3417/14/17/7576)
+
+</template>
 <Descriptors />
 <template #notes>
 

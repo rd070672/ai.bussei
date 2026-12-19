@@ -10,6 +10,11 @@ import Inverse from '../.vitepress/theme/Inverse.vue'
 </script>
 
 <ResearchPage>
+<template #source>
+
+収録例の出典　Hacking Materials, [Steel Strength Data](https://doi.org/10.6084/m9.figshare.7250453.v1), Figshare (2018). [利用条件](/about#steel)
+
+</template>
 <Inverse />
 <template #notes>
 
@@ -25,7 +30,6 @@ import Inverse from '../.vitepress/theme/Inverse.vue'
 
 UTF-8のCSVに見出しと3列を用意します。例えば「試料名,飽和磁化,保磁力」とし、物性1は「以上」、物性2は「以下」を選びます。CSVでは入力した候補を順位付けします。
 
-出典　[Hacking Materials / Citrine の鋼データ](https://doi.org/10.6084/m9.figshare.7250453.v1) ・ [利用条件](/about#datasets)
 
 </template>
 </ResearchPage>

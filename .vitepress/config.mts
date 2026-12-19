@@ -46,12 +46,12 @@ export default defineConfig({
       },
       locales:{root:{translations:{button:{buttonText:'データを検索',buttonAriaLabel:'データを検索'},modal:{noResultsText:'該当するページがありません',resetButtonTitle:'検索語を消去',footer:{selectText:'選択',navigateText:'移動',closeText:'閉じる'}}}}}
     }},
-    nav:[{text:'データベース',link:'/#catalog'},{text:'解析と比較',items:projects.map(([key,text])=>({text,link:'/'+key}))},{text:'機械学習',link:'/ml'},{text:'解析例',link:'/pilot'},{text:'検証結果',link:'/benchmark'},{text:'使い方と出典',link:'/about'}],
+    nav:[{text:'データベース',link:'/#catalog'},{text:'解析と比較',items:projects.map(([key,text])=>({text,link:'/'+key}))},{text:'機械学習',link:'/ml'},{text:'解析例',link:'/pilot'},{text:'検証結果',link:'/benchmark'},{text:'このサイトについて',link:'/about'}],
     outline:{label:'目次'},returnToTopLabel:'ページ上部へ',
     socialLinks:[{icon:'x',link:'https://x.com/antimeron'},{icon:'github',link:'https://github.com/rd070672/ai.bussei'}],
     footer:{
-      message:'<a href="/about">使い方と出典</a> <a href="/privacy">プライバシーポリシー</a> <a href="https://bussei.jp/contact">お問い合わせ</a>',
-      copyright:'<a href="/about#rights">© 2026– Bussei.jp. All rights reserved.</a>'
+      message:'<a href="/about">このサイトについて</a> <a href="/privacy">プライバシーポリシー</a> <a href="https://bussei.jp/contact">お問い合わせ</a>',
+      copyright:'© 2026– Bussei.jp. All rights reserved.'
     }
   }
 })

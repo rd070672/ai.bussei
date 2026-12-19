@@ -11,12 +11,15 @@ const version=ref(0)
   <nav class="crumb"><a href="/">AI</a>　/　<a href="/#research">解析とモデル比較</a>　/　{{page.title}}</nav>
   <header class="heading"><h1>{{page.title}}</h1><ResetButton confirm-reset="表示と入力を初期状態に戻しますか？" @reset="version++"/></header>
   <p class="intro">{{page.description}}</p>
+  <div class="source-line"><slot name="source"/></div>
   <div :key="version"><slot/></div>
   <article class="vp-doc"><slot name="notes"/></article>
   <footer class="references"><nav><a v-for="[key,title] in projects.filter(r=>r[0]+'.md'!==page.relativePath)" :href="'/'+key" :key="key">{{title}} →</a></nav></footer>
  </main>
 </template>
 <style>
+.research .source-line{font-size:14px;line-height:1.75;margin:0 0 18px;overflow-wrap:anywhere}
+.research .source-line a{color:var(--vp-c-brand-1);text-decoration:underline}
 .research .intro{margin:12px 0 24px;color:var(--muted);max-width:60em}
 .research .controls{margin:14px 0 20px}
 .research .controls input:not([type=checkbox]),.research .controls select{max-width:min(320px,100%);min-width:0}
