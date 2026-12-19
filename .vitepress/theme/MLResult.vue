@@ -89,6 +89,7 @@ function importance(){
    <h3>{{rf?'評価データの予測結果':pca?'主成分得点':method==='tsne'?'t-SNE':'UMAP'}}　{{fmt(data.length)}} 件</h3>
    <button class="export" @click="output">{{rf?'予測値とSHAP値':'座標と元データ'}}をCSVで保存</button>
   </div>
+  <p class="lab-note" v-if="rf">まず MAE（平均絶対誤差）を学習データの平均値で予測した場合と比べてください。下の図で試料を選ぶと、その予測に対する各変数の寄与を確認できます。</p>
   <div class="metrics" v-if="rf">
    <span v-for="[k,v] in [['学習',fmt(r.train)+' 行'],['決定係数 R²',num(r.r2)],['MAE',num(r.mae)],['RMSE',num(r.rmse)],['平均値予測の MAE',num(r.naive)]]" :key="k">{{k}}<b>{{v}}</b></span>
   </div>

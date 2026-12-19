@@ -1,8 +1,20 @@
 <script setup>
-import {computed,ref} from 'vue'
+import {examples} from './directory.mjs'
+import {computed,ref,onMounted} from 'vue'
 import data from './pilot-results.json'
 const {comparison,glass,spectra,bayes}=data
-const tabs=['モデル自動比較','非晶質形成予測','Isomap','ベイズ最適化']
+const props=defineProps({web:Boolean})
+const tabs=examples.map(e=>e[1])
+const origin=computed(()=>tab.value===0?result.value.key:tab.value===3?experiment.value.key:examples[tab.value][3])
+onMounted(()=>{
+ const key=new URLSearchParams(location.search).get('view')
+ const i=examples.findIndex(e=>e[0]===key)
+ if(i>=0)reset(i)
+})
+function openTab(i){
+ reset(i)
+ if(props.web) history.replaceState(history.state,'','?view='+examples[i][0])
+}
 const tab=ref(0),idx=ref(0),mode=ref(0),point=ref(0),k=ref(5),budget=ref(30)
 function reset(i){
  tab.value=i
@@ -52,10 +64,10 @@ function download(){
 
 <template>
 <section class="pilot">
- <header><small>BUSSEI.JP　/　AI　　実験版</small>
- <h1>材料データで試す機械学習</h1>
+ <header><small v-if="!web">BUSSEI.JP　/　AI　　解析例</small>
+ <h1>機械学習の解析例</h1>
  <p>公開データで事前に計算した結果です。データや条件を切り替えて、手法ごとの違いを調べられます。</p></header>
- <div class="switches"><button v-for="(t,i) in tabs" :key="t" :aria-pressed="tab===i" @click="reset(i)">{{t}}</button></div>
+ <div class="switches"><button v-for="(t,i) in tabs" :key="t" :aria-pressed="tab===i" @click="openTab(i)">{{t}}</button></div>
  <div v-if="tab===0">
   <h2>どのモデルが未知の試料に強いか</h2>
   <select aria-label="データ" v-model="idx"><option v-for="(d,i) in comparison" :value="i" :key="i">{{d.name}}</option></select>
@@ -133,7 +145,9 @@ function download(){
   <p>既知の測定値を伏せ、選んだ候補だけを順に開示した模擬実験です。期待改善量は予測値と不確かさを使い、現在の最良値をどの程度更新できそうかで次の候補を選びます。</p>
   <details><summary>探索の条件</summary>全候補の入力を標準化。ガウス過程の Matérn 5/2 カーネルに候補間距離の中央値を用い、観測値の標準化後のノイズ分散を0.02に固定しました。同じ入力は中央値で統合し、候補の再選択を禁止しました。各回の上位5%の境界は {{fmt(experiment.cutoff)}} {{experiment.unit}} です。<br>入力　{{experiment.features.join('、')}}</details>
  </div>
- <footer><button @click="download" :disabled="tab===2&&!map.xy.length">{{tab===0?'全14件の結果':'表示データ'}}をCSVで保存</button><button @click="reset(tab)">初期表示に戻す</button></footer>
+ <footer><button @click="download" :disabled="tab===2&&!map.xy.length">{{tab===0?'全14件の結果':'表示データ'}}をCSVで保存</button><button @click="reset(tab)">初期表示に戻す</button>
+  <nav v-if="web"><a :href="'/'+origin">元のデータベースを見る →</a><a :href="'/ml?data='+(tab===2&&idx===1?'mn':origin)">同じデータで解析する →</a><a href="/benchmark">検証結果 →</a></nav>
+ </footer>
 </section>
 </template>
 <style scoped>
@@ -159,6 +173,8 @@ function download(){
 .pilot i{display:inline-block;border-radius:50%;width:10px;height:10px;margin-right:6px}
 .gradient{display:inline-block;width:45%;height:10px;background:linear-gradient(90deg,#184eaa,#18b4bb,#2aca42,#abd42c,#e78019)}
 .pilot input{accent-color:var(--hot);vertical-align:middle;width:50%}
+.pilot nav{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:24px;font-size:15px;color:var(--hot)}
+.pilot nav a:hover{text-decoration:underline}
 .pilot footer{margin-top:35px;padding-top:16px;border-top:1px solid var(--line)}
 @media(max-width:700px){.pilot{padding:28px 16px 78px;font-size:15px}.pilot .switches{grid-template-columns:repeat(2,1fr)}.switches button{font-size:14px}.duo{grid-template-columns:100%;gap:2px}.pilot table{font-size:13px}.pilot th,.pilot td{padding:8px 3px}.bar{display:none}}
 </style>

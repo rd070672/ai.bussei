@@ -1,0 +1,47 @@
+export const sections=[
+ ['磁性・電気伝導',[
+  ['core','軟磁性材料の鉄損とB–H曲線','MagNet 15材種の実測値と鉄損予測','磁心 コア 損失'],
+  ['ribbons','軟磁性薄帯の周波数特性','複素透磁率と磁気損失の比較','磁心'],
+  ['coatings','軟磁性複合材料の界面と鉄損','非晶質材料の酸化物被覆による透磁率と損失の変化','磁心'],
+  ['composites','Fe/MgO 圧粉磁心の保磁力','274件の実測値と機械学習による予測','鉄 粉末'],
+  ['magnets','永久磁石の候補探索','磁気分極・結晶磁気異方性と相安定性','磁化'],
+  ['heusler','ホイスラー合金の磁性','価電子数と磁気モーメントの関係','Heusler'],
+  ['transport','磁気抵抗とホール効果','磁場掃引・2キャリアモデル・角度解析','輸送 抵抗率']
+ ]],
+ ['合金・状態図',[
+  ['phase','二元系状態図','1,233系の相境界と不変反応','相図 CALPHAD'],
+  ['glass','三元合金の非晶質形成','作製法別の実験結果と近傍組成からの推定','アモルファス 金属ガラス'],
+  ['glassmd','金属ガラスの局所構造','三次元原子配置と動径分布関数','アモルファス 非晶質 MD']
+ ]],
+ ['機械特性',[
+  ['steel','鋼の強度と延性','合金組成と引張強さ・伸びの関係','鉄鋼 UTS'],
+  ['process','鋼の加工・熱処理と機械特性','試験条件・強度・熱処理履歴と原論文','鉄鋼 引張強さ'],
+  ['elastic','無機結晶の弾性特性','第一原理計算による弾性率と類似材料の検索','DFT 体積弾性率 ヤング率']
+ ]],
+ ['分光・熱電・誘電特性',[
+  ['xanes','Fe・Mn K端のXANES','標準試料のスペクトル比較・主成分分析・線形結合','XAFS X線吸収分光'],
+  ['thermoelectric','熱電材料の性能指数','温度別の zT と出力因子','ゼーベック'],
+  ['dielectric','無機結晶の誘電特性','比誘電率の電子成分とイオン成分','誘電体']
+ ]],
+ ['論文・研究動向',[
+  ['papers','arXiv 論文マップ','研究分野ごとの投稿数と論文同士のつながり','プレプリント'],
+  ['trends','研究動向と分野のつながり','10年間の投稿数と新しい研究テーマ','arXiv']
+ ]]
+]
+export const examples=[
+ ['compare','モデルの自動比較','6手法の予測誤差を比べる','steel'],
+ ['glass','非晶質形成予測','三元組成図で実測と推定を見比べる','glass'],
+ ['isomap','XANESとIsomap','似たスペクトルが近くに並ぶか確かめる','xanes'],
+ ['bayes','ベイズ最適化','少ない測定で有望な候補を探す','composites']
+]
+export function filterDirectory(field,search){
+ const normalize=s=>s.normalize('NFKC').toLowerCase()
+ const words=normalize(search).trim().split(/\s+/)
+ return sections.filter(([name])=>!field||name===field).map(([name,rows])=>[name,rows.filter(row=>{
+  const text=normalize(name+' '+row.join(' '))
+  return words.every(w=>text.includes(w))
+ })]).filter(([,rows])=>rows.length)
+}
+export function category(key){
+ return sections.find(([,rows])=>rows.some(([name])=>name===key))?.[0]
+}

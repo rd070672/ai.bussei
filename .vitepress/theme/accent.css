@@ -8,7 +8,14 @@
 }
 .series-entrance .VPHome .VPHero.VPHomeHero .heading .text {margin:0}
 .series-entrance .VPHero .tagline {line-height:1.6;font-weight:500}
-.series-entrance .VPHome .VPHero.VPHomeHero .tagline {margin-bottom:2lh}
+.series-entrance .VPHome .VPHero.VPHomeHero .tagline {margin-bottom:0}
+.series-entrance .VPHome .VPHero.VPHomeHero .actions {padding-top:30px;justify-content:flex-start}
+.series-entrance .VPHome .VPHero.VPHomeHero .actions .alt {background:#0c1b32ca;border-color:#ffffff91;color:white}
+.series-entrance .VPHome .VPHero.VPHomeHero .actions .alt:hover {background:#203452}
+@media(max-width:500px){
+ .series-entrance .VPHome .VPHero.VPHomeHero .actions .action{padding:3px}
+ .series-entrance .VPHome .VPHero.VPHomeHero .actions .VPButton {padding:0 9px;font-size:13px}
+}
 .explorer {
   --line:var(--vp-c-divider);
   --muted:var(--vp-c-text-2);
@@ -112,4 +119,7 @@
   .explorer .sort select {font-size:16px}
   .explorer .pager {padding-right:20px;gap:10px}
   .series-entrance .VPHome .VPHero.VPHomeHero {padding-block:155px 68px}
+}
+@media(max-width:369px){
+ .series-entrance .VPHome .VPHero.VPHomeHero .actions .VPButton{font-size:12px;padding:0 7px}
 }

@@ -8,6 +8,12 @@ import MLResult from './MLResult.vue'
 import {labels} from './properties.mjs'
 import {fmt,sources} from './research.mjs'
 const methods={rf:'ランダムフォレスト ＋ SHAP',pca:'PCA',tsne:'t-SNE',umap:'UMAP'}
+const hints={
+ rf:'組成や測定条件から物性を予測し、どの変数が予測に寄与したかをSHAPで調べます。',
+ pca:'多数の変数を2つの主成分にまとめます。試料の分布と、各軸に効く変数を確認できます。',
+ tsne:'元のデータでよく似た試料が近くに集まるように配置します。局所的なまとまりに注目してください。',
+ umap:'試料どうしの近さを二次元で表します。近傍数を変えて、まとまり方の変化を確認できます。'
+}
 const caps={rf:5000,pca:100000,tsne:1000,umap:5000}
 const depth=ref(8)
 const firstQuery=new URLSearchParams(globalThis.location?.search)
@@ -67,7 +73,6 @@ async function choose(){
  ctrl?.abort();ctrl=new AbortController()
  invalidate();table.value=null;meta.value=null;loading.value='';filename.value=''
  if(file.value)file.value.value=''
- if(source.value==='local'){file.value.click();return}
  if(source.value==='selected'){init(incoming);return}
  try{
   loading.value='データを読み込んでいます'
@@ -129,6 +134,7 @@ function execute(){
  }catch(e){stop();error.value=e.message}
 }
 const incoming=consume()
+const selectedName=incoming?.key==='local'?'手元のCSV':catalog[incoming?.presetName]||'選択データ'
 onMounted(()=>{
  if(incoming){source.value='selected';selected.value=true}
  else if(Object.hasOwn(catalog,firstQuery.get('data')))source.value=firstQuery.get('data')
@@ -137,24 +143,27 @@ onMounted(()=>{
 </script>
 <template>
  <div class="ml-panel">
+  <h2 class="step"><span>1</span>データを選ぶ</h2>
   <div class="controls ml-source">
-   <label>解析するデータ<select v-model="source" @change="choose">
-    <option v-if="selected" value="selected">絞り込み結果 ・ {{fmt(incoming.rows.length)}} 行</option>
-    <option value="local">手元のCSV</option>
+   <label>データセット<select v-model="source" @change="choose">
+    <option v-if="selected" value="selected">{{selectedName}} ・ 選択した {{fmt(incoming.rows.length)}} 行</option>
+    <option v-if="source==='local'" value="local">手元のCSV</option>
     <option v-for="(v,k) in catalog" :value="k" :key="k">{{v}}</option>
    </select></label>
    <input hidden ref="file" type="file" accept=".csv,text/csv" @change="read">
    <button class="secondary" @click="file.click()">CSVを開く</button>
-   <span class="small">{{filename||'UTF-8 ・ 25 MBまで'}}　端末内で処理します</span>
-   <a class="link" href="/benchmark">全データの検証結果 →</a>
-    <a class="link" href="/pilot">モデル比較・非晶質形成・Isomap・ベイズ最適化 →</a>
+   <span class="small">{{filename||'UTF-8・25 MBまで'}}　端末内で処理</span>
+   <a class="link" href="/local">CSVの行・列を先に選ぶ →</a>
   </div>
   <p v-if="loading" role="status">{{loading}}…</p>
   <template v-if="table&&meta">
+   <p v-if="source==='selected'" class="handoff">{{selectedName}}から {{fmt(table.rows.length)}} 行を引き継ぎました。<span v-if="incoming.key!=='local'">データセットを選び直すと、標準の解析対象に切り替わります。</span></p>
    <p class="lab-note" v-if="table.note">{{table.note}}</p>
+  <h2 class="step"><span>2</span>解析方法を選ぶ<a v-if="answer" class="link jump" href="#analysis-results">結果へ ↓</a></h2>
   <div class="ml-tabs" aria-label="解析方法">
     <button v-for="(text,k) in methods" :key="k" :aria-pressed="method===k" @click="method=k;if(rf&&target<0)defaults();execute()">{{text}}</button>
    </div>
+   <p class="method-hint">{{hints[method]}}</p>
    <div class="controls ml-config">
     <label>{{rf?'目的変数 ・ 予測したい物性':'色分け ・ 座標計算から除外'}}
      <select v-model="target"><option v-if="!rf" :value="-1">色分けなし</option>
@@ -190,16 +199,26 @@ onMounted(()=>{
     <span v-if="busy" role="status">　計算中 {{progress||''}}{{progress?'%':'…'}}</span>
    </div>
    <p class="lab-note" v-if="answer?.omitted.length">抽出後に一定値となった {{answer.omitted.length}} 列を座標計算から除きました（{{answer.omitted.join('、')}}）。元データはCSVに残ります。</p>
+   <h2 class="step" id="analysis-results"><span>3</span>結果を確認する</h2>
+   <p v-if="busy" role="status">計算しています。完了するとグラフとCSV保存ボタンが表示されます。</p>
+   <p v-else-if="!answer&&!error" class="lab-note">設定を確認し、「解析を実行」を押してください。</p>
    <MLResult v-if="answer" :result="answer" :table="table"/>
    <p class="lab-note" v-if="sources[table.key]">出典　<a :href="sources[table.key][1].startsWith('10.')?'https://doi.org/'+sources[table.key][1]:sources[table.key][1]">{{sources[table.key][0]}}</a> ・ <a :href="sources[table.key][2]">利用条件</a></p>
-   <p class="lab-note" v-if="!answer&&!busy&&!error">列と解析方法を確認し、「解析を実行」を押してください。</p>
   </template>
   <p v-if="error" role="alert" class="readout">{{error}}</p>
-  <p class="lab-note"><a href="/about#ml">計算方法・収録範囲と制約</a>　<a href="/local">CSVの行と列を絞り込む →</a></p>
+  <p class="lab-note"><a href="/about#ml">計算方法・収録範囲と制約</a></p>
  </div>
 </template>
 <style scoped>
 .ml-panel{overflow-wrap:anywhere}
+.ml-panel .step{display:flex;gap:10px;align-items:center;margin:25px 0 10px;font-size:19px}
+.step .jump{margin-left:auto;font-size:14px;font-weight:500}
+.step span{display:grid;place-items:center;border-radius:50%;width:26px;height:26px;background:var(--vp-c-brand-soft);color:var(--accent-ink);font-size:14px}
+.method-hint,.handoff{font-size:14px;margin-top:12px;color:var(--muted)}
+.ml-panel .ml-source{border-top:0;padding:0}
+.ml-panel .ml-tabs{margin-top:0}
+.ml-panel .ml-tabs button{font-size:15px}
+@media(max-width:630px){.ml-panel .ml-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px}.ml-panel .ml-tabs button{font-size:14px;line-height:1.5}.ml-panel .ml-source{gap:7px 10px}.ml-panel .ml-source .secondary{padding:6px 10px}.ml-panel .ml-source .small{font-size:12px}.ml-source a{font-size:14px}.ml-panel .ml-config .push{width:100%}}
 .ml-compare{display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px;margin-bottom:14px;color:var(--muted)}
 .ml-panel .controls{margin-block:0}
 .ml-panel .ml-source .secondary{border:1px solid var(--vp-c-divider);border-radius:8px;padding:9px 16px;min-height:42px}

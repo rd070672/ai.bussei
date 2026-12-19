@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import {existsSync} from 'node:fs'
+import {sections,examples,category,filterDirectory} from '../.vitepress/theme/directory.mjs'
+import {catalog} from '../.vitepress/theme/ml-data.mjs'
+
+test('18データの詳細ページと機械学習の収録データが対応する',()=>{
+ const keys=sections.flatMap(([,rows])=>rows.map(([key])=>key))
+ // XANES alone has separate Fe and Mn presets.
+ assert.deepEqual([...keys,'mn'].sort(),Object.keys(catalog).sort())
+ for(const key of keys){
+  assert.ok(category(key))
+  assert.ok(existsSync(new URL('../src/'+key+'.md',import.meta.url)))
+ }
+ assert.equal(new Set(examples.map(([key])=>key)).size,4)
+ for(const [,,,source] of examples)assert.ok(keys.includes(source))
+})
+test('分野とキーワードを組み合わせて検索する',()=>{
+ const keys=(q,f='')=>filterDirectory(f,q).flatMap(([,rows])=>rows.map(([k])=>k))
+ assert.deepEqual(keys(' Ｘａｆｓ '),['xanes'])
+ assert.deepEqual(keys('アモルファス 三元'),['glass'])
+ assert.deepEqual(keys('状態図','機械特性'),[])
+ assert.deepEqual(keys('鉄鋼','機械特性'),['steel','process'])
+ assert.equal(keys('').length,18)
+})

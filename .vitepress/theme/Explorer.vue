@@ -1,4 +1,5 @@
 <script setup>
+import StudyTrail from './StudyTrail.vue'
 import MlLink from './MlLink.vue'
 import {parseCsv} from './local-csv.mjs'
 import ResetButton from './ResetButton.vue'
@@ -78,9 +79,10 @@ function analyze(send){
 
 <template>
   <main class="bussei-frame explorer" id="database">
+    <StudyTrail name="elastic" title="無機結晶の弾性特性"/>
     <header class="heading">
       <div>
-        <h2>無機結晶の弾性特性</h2>
+        <h1 class="elastic-title">無機結晶の弾性特性</h1>
         <p>第一原理計算（DFT）による1,181件のデータ
           <a href="/about#rights">出典と利用条件</a></p>
       </div>
@@ -217,3 +219,6 @@ function analyze(send){
     </footer>
   </main>
 </template>
+<style scoped>
+.elastic-title{font-size:clamp(23px,2.6vw,34px);line-height:1.45;font-weight:700}
+</style>

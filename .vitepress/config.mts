@@ -23,8 +23,8 @@ export default defineConfig({
       ['meta',{property:'og:title',content:pageData.title||'AI | Bussei.jp'}],
       ['meta',{property:'og:description',content:pageData.description||description}]
     ]
-    if(url===origin+'/') tags.push(['script',{type:'application/ld+json'},JSON.stringify({
-      '@context':'https://schema.org','@type':'Dataset',name:'無機結晶の弾性特性',description:'無機結晶1,181件の弾性特性とクラスタ分類',url:url+'#database',
+    if(url===origin+'/elastic') tags.push(['script',{type:'application/ld+json'},JSON.stringify({
+      '@context':'https://schema.org','@type':'Dataset',name:'無機結晶の弾性特性',description:'無機結晶1,181件の弾性特性とクラスタ分類',url,
       isBasedOn:['https://doi.org/10.5061/dryad.h505v','https://doi.org/10.6084/m9.figshare.7108787.v2'],
       citation:'https://doi.org/10.1038/sdata.2015.9',
       variableMeasured:['Bulk modulus','Shear modulus','Poisson ratio','Universal elastic anisotropy'],
@@ -34,7 +34,7 @@ export default defineConfig({
   },
   themeConfig:{
     siteTitle:'AI',
-    nav:[{text:'データ一覧',link:'/#catalog'},{text:'機械学習',link:'/ml'},{text:'論文マップ',link:'/papers'},{text:'使い方と出典',link:'/about'}],
+    nav:[{text:'データベース',link:'/#catalog'},{text:'機械学習',link:'/ml'},{text:'解析例',link:'/pilot'},{text:'検証結果',link:'/benchmark'},{text:'使い方と出典',link:'/about'}],
     outline:{label:'目次'},returnToTopLabel:'ページ上部へ',
     socialLinks:[{icon:'github',link:'https://github.com/rd070672/ai.bussei'}],
     footer:{

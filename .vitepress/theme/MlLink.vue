@@ -8,9 +8,9 @@ async function transfer(){
  if(props.output)props.output(stage)
  else{
   const {key,header,rows,note}=await preset(props.name,()=>props.rows)
-  stage(key,header,rows,note)
+  stage(key,header,rows,note,props.name)
  }
  router.go('/ml')
 }
 </script>
-<template><button type="button" class="secondary ml-pass" @click="transfer">このデータを解析 →</button></template>
+<template><button type="button" class="secondary ml-pass" @click="transfer">選択データで機械学習 →</button></template>
