@@ -66,7 +66,7 @@ function download(){
   <table><thead><tr><th>手法</th><th>MAE ↓</th><th>R²</th></tr></thead><tbody>
   <tr v-for="s in result.scores" :key="s.model"><th>{{s.model}}</th><td><span class="bar" :style="{width:70*s.mae/result.scores.at(-1).mae+'%'}"></span>{{fmt(s.mae)}}</td><td>{{s.r2.toFixed(3)}}</td></tr>
   </tbody></table>
-  <p>最大5,000行、乱数種42。グループの約2割を最終評価に取り置き、残りでMAEが最小のモデルを選びました。R² が負の場合、評価データの平均を使うより二乗誤差が大きくなります。</p>
+  <p>最大5,000行、シード値 42。グループの約2割を最終評価に取り置き、残りでMAEが最小のモデルを選びました。R² が負の場合、評価データの平均を使うより二乗誤差が大きくなります。</p>
   <details><summary>説明変数と比較条件</summary>{{result.features.join('、')}}。Ridge・kNN・SVRは学習側で標準化。RFは深さ8、64本のランダムフォレストです。HistGBはヒストグラム方式の勾配ブースティングです。論文の登録分野数は探索的な参考例です。</details>
  </div>
  <div v-if="tab===1">

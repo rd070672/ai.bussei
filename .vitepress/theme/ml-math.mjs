@@ -24,7 +24,7 @@ export function standardize(X){
 export function projectInput(rows){
  const keep=[],omitted=[]
  rows[0].forEach((v,j)=>(rows.some(row=>row[j]!==v)?keep:omitted).push(j))
- if(keep.length<2)throw Error('抽出した行で値が変化する説明変数が2列以上必要です。列か乱数種を変更してください。')
+ if(keep.length<2)throw Error('抽出した行で値が変化する説明変数が2列以上必要です。列かシード値を変更してください。')
  return {keep,omitted,z:standardize(omitted.length?rows.map(row=>keep.map(j=>row[j])):rows)}
 }
 export function pca(X){

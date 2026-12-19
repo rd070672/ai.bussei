@@ -121,7 +121,7 @@ function execute(){
  invalidate()
  if(!active.value.length||(!rf.value&&active.value.length<2)){error.value=rf.value?'説明変数を1列以上選んでください。':'低次元化には説明変数を2列以上選んでください。';return}
  if(rf.value&&target.value<0){error.value='予測する物性を選んでください。';return}
- if(!Number.isInteger(seed.value)||seed.value<0||seed.value>4294967295){error.value='乱数種は0〜4294967295の整数です。';return}
+ if(!Number.isInteger(seed.value)||seed.value<0||seed.value>4294967295){error.value='シード値は0〜4294967295の整数です。';return}
  if(tooLarge.value){error.value='計算量を抑えるため、入力を500万セル以内に絞ってください。';return}
  if(!valid.value?.ids.length){error.value='有効な行がありません。欠測の多い列を外してください。';return}
  const ds=valid.value
@@ -190,7 +190,7 @@ onMounted(()=>{
     <label v-if="rf">木の最大深さ<select v-model="depth"><option :value="5">5</option><option :value="8">8</option></select></label>
     <label v-if="method==='umap'||method==='isomap'||method==='tsne'">{{method!=='tsne'?'近傍数':'Perplexity'}}<select v-model="neighbors"><option v-for="k in [3,5,10,15,30,50]" :key="k" :value="k">{{k}}</option></select></label>
     <label v-if="method==='umap'">min_dist<select v-model="minDist"><option v-for="x in [0,.05,.15,.3,.5,.8]" :key="x" :value="x">{{x}}</option></select></label>
-    <label v-if="method!=='pca'">乱数種<input type="number" min="0" max="4294967295" v-model.number="seed"></label>
+    <label v-if="method!=='pca'">シード値<input type="number" min="0" max="4294967295" v-model.number="seed"></label>
     <button class="export push" @click="busy?stop():execute()">{{busy?'中断する':'解析を実行'}}</button>
    </div>
    <p class="lab-note" v-if="table.rows.length<20">この表は20行未満です。回帰の学習・評価には行数が不足するため、PCA・t-SNE・UMAPで比較してください。</p>

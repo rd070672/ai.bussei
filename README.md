@@ -145,7 +145,7 @@ npm run docs:build
 ## 実測XAFSとベイズ最適化
 
 - `/ml?data=xafs` ではTi・S・Feを選んでから「選んだ元素で次元削減」を押します。元データの再取得は `python scripts/xafs.py` で実行します。版を変更するときはMD5と利用条件、補間範囲、出典も更新します。
-- `/pilot?view=bayes` と `/pilot?view=pareto` は同一初期点のEI・EHVIと無作為抽出を比較します。目的方向、初期点数、上限、相関長、乱数種を変え、スライダーで各段階の予測分布を確認できます。
+- `/pilot?view=bayes` と `/pilot?view=pareto` は同一初期点のEI・EHVIと無作為抽出を比較します。目的方向、初期点数、上限、相関長、シード値を変え、スライダーで各段階の予測分布を確認できます。
 - モデル比較用の元データを差し替えたときは `node .vitepress/digest.mjs`、`node scripts/search-pools.mjs`、`node --test tests/optimization.test.mjs` の順に実行します。候補は既定の入出力がそろう行から固定抽出した最大320行で、論文マップの定期更新とは独立に維持します。候補を更新したら data/lab/optimization.json.gz をコミットしてください。通常の公開ビルドでは再抽出しません。
 
 ## 超伝導転移温度のデータ更新

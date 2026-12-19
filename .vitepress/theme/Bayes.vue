@@ -16,7 +16,7 @@ const options=computed(()=>pool.value.header.filter((h,j)=>new Set(pool.value.ro
 const score=(v,d=0)=>props.multi?100*v/(answer.value.optimum||1):v*signs.value[d]
 function run(){
  error.value='';answer.value=null;axis.value=0
- if(!Number.isInteger(seed.value)||seed.value<0||seed.value>4294967295){error.value='乱数種には0〜4294967295の整数を指定してください。';return}
+ if(!Number.isInteger(seed.value)||seed.value<0||seed.value>4294967295){error.value='シード値には0〜4294967295の整数を指定してください。';return}
  try{
   answer.value=simulate(pool.value,{initial:initial.value,budget:budget.value,seed:seed.value,scale:scale.value,targets:targets.value,signs:signs.value})
   step.value=Math.min(6,answer.value.steps.length-1)
@@ -99,7 +99,7 @@ function download(){
     <label>初期点数<select v-model="initial" @change="run"><option v-for="v in [3,6,10,15]" :value="v" :key="v">{{v}}</option></select></label>
     <label>評価上限<select v-model="budget" @change="run"><option v-for="v in [20,40,80]" :value="v" :key="v">{{v}}</option></select></label>
     <label>相関長<select v-model="scale" @change="run"><option v-for="v in [.25,.5,1,2,4]" :value="v" :key="v">{{v}}</option></select></label>
-    <label>乱数種<input type="number" min="0" v-model.number="seed" @change="run"></label>
+    <label>シード値<input type="number" min="0" v-model.number="seed" @change="run"></label>
     <button @click="seed=(seed+1)>>>0;run()">初期点を変える</button>
    </div>
    <button @click="reset">初期表示に戻す</button>
@@ -167,9 +167,9 @@ function download(){
    <p v-if="step">直前に評価した候補　行 {{answer.ids[cur.chosen.at(-1)]}}　{{targets.map((t,d)=>name(t)+' = '+fmt(cur.chosen.at(-1),d)).join(' ／ ')}}</p>
    <details><summary>探索条件と結果の読み方</summary>
     <p>入力は {{answer.features.join('、')}}。各列を標準化し、次元数で平均した二乗距離を使う Matérn 5/2 カーネルで独立なガウス過程を推定します。出力は観測済みの平均と標準偏差を使用し、標準偏差がゼロのときは平均の絶対値の1割、平均もゼロなら1とします。ノイズ分散は標準化後0.02です。</p>
-    <p>データセットごとに既定の入出力がそろう行から最大320件を固定抽出（乱数種42）。行番号は機械学習用の表での位置です。各行は一度だけ選びます。入力が同一の別試料は残します。測定条件や語の出現も目的に選べるため、物性の予測と区別して解釈してください。</p>
+    <p>データセットごとに既定の入出力がそろう行から最大320件を固定抽出（シード値 42）。行番号は機械学習用の表での位置です。各行は一度だけ選びます。入力が同一の別試料は残します。測定条件や語の出現も目的に選べるため、物性の予測と区別して解釈してください。</p>
     <p v-if="multi">到達度は初期点の各目的の最悪値を観測幅の10%だけ悪化させた参照点（{{answer.ref.map((r,i)=>num(r*signs[i])).join('、')}}）から非劣解までの支配面積を、全候補の支配面積で割った値です。初期の幅が0なら最悪値の絶対値または1を使います。100%はこの参照点から測った面積の一致を示します。</p>
-    <p>全候補での最良値と分布は事後評価だけに使用します。初期点によって優劣が変わります。乱数種を変えてお試しください。</p>
+    <p>全候補での最良値と分布は事後評価だけに使用します。初期点によって優劣が変わります。シード値を変えてお試しください。</p>
    </details>
    <details v-if="benchmark">
     <summary>初期点を変えた100回の集計を見る（別条件）</summary>
