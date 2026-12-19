@@ -2,7 +2,7 @@
 layout: page
 markdownStyles: false
 title: arXiv 論文マップ
-description: 物性物理に関わる論文を主分類とキーワードで絞り込み、研究のつながりと週ごとの投稿動向を調べます。
+description: 直近6か月に投稿された cond-mat の論文を分類や研究テーマで絞り込み、材料と物性のつながりを調べます。
 ---
 <script setup>
 import Lab from '../.vitepress/theme/Lab.vue'

@@ -8,7 +8,7 @@ else {
  if(!response.ok)throw Error('Failed to check the latest release: '+response.status)
  const deployed=await response.json()
  if(!Array.isArray(deployed)||!deployed[0]?.date)throw Error('Missing record date')
- if(deployed[0].date>bundled[0].date){
+ if(deployed[0].until>bundled[0].until){
   if(!process.env.GITHUB_ACTIONS)throw Error('This command only updates the build workspace in Actions')
   writeFileSync(path,JSON.stringify(deployed)+'\n')
   console.log('Using published map',deployed[0].date)
