@@ -1,10 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {gunzipSync} from 'node:zlib'
 import {readFileSync} from 'node:fs'
 import {records,sources} from '../.vitepress/theme/magnetostriction-data.mjs'
 import {convertedErrors,composition,grouped,predict,validate,lambda,electronic,readSeries,fields} from '../.vitepress/theme/magnetostriction.mjs'
 import {preset,describe} from '../.vitepress/theme/ml-data.mjs'
-const table=JSON.parse(readFileSync(new URL('../src/public/data/prop-elements.json',import.meta.url)))
+const table=JSON.parse(gunzipSync(readFileSync(new URL('../data/lab/prop-elements.json.gz',import.meta.url))))
 const close=(x,y,eps=1e-8)=>assert.ok(Math.abs(x-y)<eps,x+' != '+y)
 
 test('磁歪の文献表と出典、原子比の同一性',()=>{

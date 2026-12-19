@@ -190,6 +190,6 @@ npm run docs:build
 
 `/magnetostriction` の原表と引用は `.vitepress/theme/magnetostriction-data.mjs` にあります。出典を末尾に追加し、表番号、配列、温度、相、実験か計算かを記録してください。λ は ppm、B は MPa、C は GPa です。未報告は null とし、(3/2)λ の換算とせん断の係数に注意します。多結晶の λs や非立方晶の係数は混ぜません。
 
-- 組成別検証は `magnetostriction.mjs`。組成平均は既存の `src/public/data/prop-elements.json` を使用します。/ml には実験 λ₁₀₀ のみ渡します。
+- 組成別検証は `magnetostriction.mjs`。組成平均は既存の `data/lab/prop-elements.json.gz` を使用します。ビルド時に `src/public/data/prop-elements.json` に展開されます。/ml には実験 λ₁₀₀ のみ渡します。
 - 電子状態の CSV は「磁気弾性から間接予測」→「電子状態から推定」→「入力例 CSV」。同一条件で方向ごとに 1 組成 1 行とします。傾きは単位ひずみあたりで、100 は εzz に対する [001]−[100]、111 は 2εxy に対する [110]−[1−10]。参照 B は独立に評価した値を推奨します。空欄の行は予測対象になります。入力例は仮定値です。
 - 追加後は `node --test tests/magnetostriction.test.mjs tests/directory.test.mjs` で数値・出典・分割を確認し、件数の期待値を原表に合わせて更新してください。
