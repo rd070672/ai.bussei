@@ -17,5 +17,9 @@
     "data:papers": "python scripts/papers.py",
     "predocs:build": "node .vitepress/digest.mjs"
   },
-  "private": true
+  "private": true,
+  "dependencies": {
+    "ml-matrix": "6.12.1",
+    "umap-js": "1.4.0"
+  }
 }

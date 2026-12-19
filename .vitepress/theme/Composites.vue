@@ -1,4 +1,5 @@
 <script setup>
+import MlLink from './MlLink.vue'
 import {computed,ref} from 'vue'
 import {average,predict,save,unique} from './research.mjs'
 import Axes from './Axes.vue'
@@ -12,14 +13,15 @@ const rows=computed(()=>all.filter(r=>(!env.value||r[5]===env.value)&&(!size.val
 const current=computed(()=>rows.value.find(r=>r[0]===chosen.value)||rows.value[0])
 const mae=j=>average(rows.value.map(r=>Math.abs(r[j]-r[7]))).toFixed(1)
 const ranges={1:[0,1000],2:[500,1300],3:[0,900],6:[6,8],7:[200,850],9:[40,140]}
-const output=()=>save('composites',['row','MgO_nm','pressure_MPa','T_C','time_min','atmosphere','density_g_cm3','Hc_measured_A_m','resonance_kHz','mu_DC','mu_3kHz','Hc_LOO_5NN_A_m','Hc_LOO_mean_A_m'],rows.value,'Bussei.jp / leave-one-out 5NN and training mean')
+const output=(write=save)=>write('composites',['row','MgO_nm','pressure_MPa','T_C','time_min','atmosphere','density_g_cm3','Hc_measured_A_m','resonance_kHz','mu_DC','mu_3kHz','Hc_LOO_5NN_A_m','Hc_LOO_mean_A_m'],rows.value,'Bussei.jp / leave-one-out 5NN and training mean')
 </script>
 <template>
  <div class="controls">
   <label>横軸<select v-model="x"><option v-for="k in [7,2,3,1,6,9]" :key="k" :value="k">{{fields[k]}}</option></select></label>
   <label>熱処理<select v-model="env"><option value="">すべて</option><option v-for="(name,k) in atmos" :value="k" :key="k">{{name}}</option></select></label>
   <label>MgO 粒径<select v-model="size"><option value="">すべて</option><option v-for="n in unique(data.map(r=>r[1])).sort((a,b)=>a-b)" :key="n" :value="n">{{n}} nm</option></select></label>
-  <span>{{rows.length}} 件</span><button class="export push" @click="output" :disabled="!rows.length">実測値と予測値をCSVで保存</button>
+  <span>{{rows.length}} 件</span><button class="export push" @click="output()" :disabled="!rows.length">実測値と予測値をCSVで保存</button>
+  <MlLink :output="output" :disabled="!rows.length"/>
  </div>
  <div class="workspace" v-if="current">
   <section class="chart">

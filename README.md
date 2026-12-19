@@ -71,6 +71,14 @@ fetch_atlas.py は6ファイルのSHA-256を照合します。loops.py と struc
 
 arXivの年別統計は2016〜2025年の固定集計で、取得済みの応答を再利用します。再照会には別の空のキャッシュを指定します。対象年を繰り上げるときは history.py、tests/atlas.test.mjs と出典の期間を合わせます。最近の特徴語と共起図は週次更新の論文マップに連動します。テストとビルドに成功したら差分を確認して `.\up` で公開します。
 
+## 機械学習ページの更新
+
+[材料データの機械学習](https://ai.bussei.jp/ml) は src/ml.md と .vitepress/theme/ML.vue から開きます。CSVは端末内にだけ読み込み、ページ間の受け渡しは MlLink.vue と ml-share.mjs で行います。再読み込みすると消えます。計算方法は src/about.md の「材料データの機械学習」に記載しています。
+
+- 収録データの追加と列の設定は ml-data.mjs の catalog、settings、preset を更新します。予測前に利用できる情報だけを推奨説明変数にし、同じ組成や論文が学習・評価に分かれないようグループ列を設定します。
+- Web Worker の入口は ml.worker.mjs、回帰とSHAPは ml-forest.mjs、低次元化は ml-math.mjs、図と出力は MLResult.vue です。手法の行数上限は ML.vue と ml-math.mjs の両方を確認します。
+- 依存関係を追加したため初回は npm.cmd ci を実行します。ライブラリを更新するときは src/public/ml-licenses.txt も確認します。検証は .\test と .\up --build、公開は .\up です。
+
 ## ページを追加する
 
 1. 公開許諾、引用情報、単位、欠損処理、版と取得日を記録します。私有データ・APIキーをリポジトリや公開ファイルに置かないでください。公開できないデータは利用条件の範囲内で /local から端末上で処理します。

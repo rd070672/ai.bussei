@@ -1,0 +1,189 @@
+<script setup>
+import {computed,ref,shallowRef,onBeforeUnmount,onMounted,watch} from 'vue'
+import {catalog,preset,describe,prepare} from './ml-data.mjs'
+import {parseCsv} from './local-csv.mjs'
+import {consume} from './ml-share.mjs'
+import MLResult from './MLResult.vue'
+import {labels} from './properties.mjs'
+import {fmt,sources} from './research.mjs'
+const methods={rf:'ランダムフォレスト ＋ SHAP',pca:'PCA',tsne:'t-SNE',umap:'UMAP'}
+const caps={rf:5000,pca:100000,tsne:1000,umap:5000}
+const names={...labels,Hc_measured_A_m:'保磁力（A/m）',J_T:'磁気分極（T）',loss_kW_m3:'鉄損（kW/m³）',mu_real:'透磁率の実部',K_VRH_GPa:'体積弾性率（GPa）',AM:'完全非晶質の有無',icosahedra:'正二十面体型の原子数',resistivity_uOhm_cm:'抵抗率（μΩ cm）',edge_eV:'微分最大のエネルギー（eV）'}
+const table=shallowRef(null),meta=shallowRef(null),answer=shallowRef(null)
+const source=ref('steel'),method=ref('rf'),target=ref(-1),features=ref([]),group=ref(-1),seed=ref(42),neighbors=ref(15),minDist=ref(.15)
+const selected=ref(false),file=ref(null),busy=ref(false),progress=ref(0),loading=ref(''),error=ref(''),filename=ref('')
+const columns=computed(()=>table.value?.header||[])
+const title=i=>{const h=columns.value[i];return (names[h]?names[h]+' ・ ':'')+h}
+const eligible=computed(()=>meta.value?.numeric.filter(c=>!c.skip&&target.value!==c.i)||[])
+const active=computed(()=>features.value.filter(i=>i!==target.value).sort((a,b)=>a-b))
+const tooLarge=computed(()=>table.value?.rows.length*active.value.length>5000000)
+const valid=computed(()=>table.value&&active.value.length&&!tooLarge.value?prepare(table.value,active.value,target.value,method.value==='rf'?group.value:-2):null)
+const rowCount=computed(()=>valid.value?.X.length||0)
+const maximum=computed(()=>caps[method.value])
+const rf=computed(()=>method.value==='rf')
+let worker,ctrl,ticket=0
+function stop(){
+ worker?.terminate();worker=null;busy.value=false;progress.value=0
+}
+function invalidate(){stop();answer.value=null;error.value=''}
+watch([method,target,features,seed,group,neighbors,minDist],invalidate,{flush:'sync'})
+watch(target,i=>{features.value=features.value.filter(f=>f!==i);if(group.value===i)group.value=-1},{flush:'sync'})
+onBeforeUnmount(()=>{ticket++;stop();ctrl?.abort()})
+function defaults(){
+ const d=meta.value
+ target.value=d.target;features.value=d.features.slice();group.value=d.group
+}
+function init(t,run=true){
+ table.value=t;meta.value=describe(t)
+ defaults()
+ if(!meta.value.numeric.length){error.value='変化のある数値列が見つかりません。見出しと単位を確認してください。';return}
+ if(run){
+  method.value=['steel','composites','process'].includes(t.key)&&t.rows.length>=20?'rf':'pca'
+  if(!rf.value&&active.value.length===1&&target.value>=0&&!meta.value.numeric.find(c=>c.i===target.value)?.skip){
+   const previous=target.value;target.value=-1;features.value=[...features.value,previous]
+  }
+  if(active.value.length)execute()
+ }
+}
+async function choose(){
+ const id=++ticket
+ ctrl?.abort();ctrl=new AbortController()
+ invalidate();table.value=null;meta.value=null;loading.value='';filename.value=''
+ if(file.value)file.value.value=''
+ if(source.value==='local'){file.value.click();return}
+ if(source.value==='selected'){init(incoming);return}
+ try{
+  loading.value='データを読み込んでいます'
+  let count=0
+  const t=await preset(source.value,async k=>{
+   if(id!==ticket)throw Error()
+   const res=await fetch('/data/'+k+'.json',{signal:ctrl.signal})
+   if(!res.ok)throw Error()
+   if(++count>1)loading.value='データを読み込んでいます ・ '+(count-1)+' ファイル'
+   return res.json()
+  })
+  if(id===ticket)init(t)
+ }catch(e){if(id===ticket)error.value='データを開けません。回線を確認して再度選択してください。'}
+ finally{if(id===ticket)loading.value=''}
+}
+async function read(e){
+ const f=e.target.files[0]
+ if(!f)return
+ const id=++ticket
+ ctrl?.abort();invalidate();table.value=null;meta.value=null;source.value='local';filename.value=f.name
+ loading.value='CSVを読み込んでいます'
+ try{
+  if(f.size>25*1024*1024)throw Error('25 MB 以内のCSVを選択してください。')
+  const text=new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer())
+  if(id!==ticket)return
+  const [h,...rows]=parseCsv(text)
+  const header=h.map((v,i)=>v.trim()||'列'+(i+1))
+  if(new Set(header).size!==h.length)throw Error('同じ見出しが複数あります。列ごとに別の名前を付けてください。')
+  method.value=rows.length<20?'pca':'rf'
+  init({header,rows,key:'local'},false)
+ }catch(e){if(id===ticket)error.value=e instanceof TypeError?'UTF-8のCSVを選択してください。':e.message}
+ finally{if(id===ticket){loading.value='';file.value.value=''}}
+}
+function execute(){
+ invalidate()
+ if(!active.value.length||(!rf.value&&active.value.length<2)){error.value=rf.value?'説明変数を1列以上選んでください。':'低次元化には説明変数を2列以上選んでください。';return}
+ if(rf.value&&target.value<0){error.value='予測する物性を選んでください。';return}
+ if(!Number.isInteger(seed.value)||seed.value<0||seed.value>4294967295){error.value='乱数種は0〜4294967295の整数です。';return}
+ if(tooLarge.value){error.value='計算量を抑えるため、入力を500万セル以内に絞ってください。';return}
+ if(!valid.value?.ids.length){error.value='有効な行がありません。欠測の多い列を外してください。';return}
+ const ds=valid.value
+ if(rf.value&&active.value.some((_,j)=>ds.X.every((r,i)=>r[j]===ds.y[i]))){error.value='目的変数と同じ値の説明変数があります。該当列を外してください。';return}
+ busy.value=true
+ const config={method:method.value,seed:method.value==='pca'?42:seed.value,neighbors:neighbors.value,minDist:minDist.value}
+ try{
+  const engine=new Worker(new URL('./ml.worker.mjs',import.meta.url),{type:'module'})
+  worker=engine
+  engine.onmessage=({data})=>{
+   if(engine!==worker)return
+   if('progress' in data){progress.value=Math.round(data.progress*100);return}
+   stop()
+   if(data.error){error.value=data.error;return}
+   answer.value={...data.result,config,target:target.value,features:active.value,group:group.value,index:data.result.ids.map(i=>ds.ids[i]),total:rowCount.value}
+  }
+  engine.onerror=()=>{if(engine===worker){stop();error.value='計算を完了できませんでした。行数または列数を減らしてください。'}}
+  engine.postMessage({...config,X:ds.X,y:ds.y,groups:ds.groups})
+ }catch(e){stop();error.value=e.message}
+}
+const incoming=consume()
+onMounted(()=>{
+ if(incoming){source.value='selected';selected.value=true}
+ choose()
+})
+</script>
+<template>
+ <div class="ml-panel">
+  <div class="controls ml-source">
+   <label>解析するデータ<select v-model="source" @change="choose">
+    <option v-if="selected" value="selected">絞り込み結果 ・ {{fmt(incoming.rows.length)}} 行</option>
+    <option value="local">手元のCSV</option>
+    <option v-for="(v,k) in catalog" :value="k" :key="k">{{v}}</option>
+   </select></label>
+   <input hidden ref="file" type="file" accept=".csv,text/csv" @change="read">
+   <button class="secondary" @click="file.click()">CSVを開く</button>
+   <span class="small">{{filename||'UTF-8 ・ 25 MBまで'}}　端末内で処理します</span>
+  </div>
+  <p v-if="loading" role="status">{{loading}}…</p>
+  <template v-if="table&&meta">
+   <p class="lab-note" v-if="table.note">{{table.note}}</p>
+   <div class="ml-tabs" aria-label="解析方法">
+    <button v-for="(text,k) in methods" :key="k" :aria-pressed="method===k" @click="method=k;if(rf&&target<0)defaults();execute()">{{text}}</button>
+   </div>
+   <div class="controls ml-config">
+    <label>{{rf?'目的変数 ・ 予測したい物性':'色分け ・ 座標計算から除外'}}
+     <select v-model="target"><option v-if="!rf" :value="-1">色分けなし</option>
+      <option v-for="c in meta.numeric" :key="c.i" :value="c.i">{{title(c.i)}}</option>
+     </select>
+    </label>
+    <label v-if="rf">学習・評価の分け方<select v-model="group">
+     <option :value="-1">同じ説明変数をまとめる</option><option :value="-2">行ごとに分割</option>
+     <option v-for="(h,i) in columns" :disabled="i===target" :key="i" :value="i">{{({formula:'組成式',paper_doi:'原論文',file:'測定ファイル',system:'合金系'})[h]||h}} ごと</option>
+    </select></label>
+    <label v-if="method==='umap'||method==='tsne'">{{method==='umap'?'近傍数':'Perplexity'}}<select v-model="neighbors"><option v-for="k in [3,5,10,15,30,50]" :key="k" :value="k">{{k}}</option></select></label>
+    <label v-if="method==='umap'">min_dist<select v-model="minDist"><option v-for="x in [0,.05,.15,.3,.5,.8]" :key="x" :value="x">{{x}}</option></select></label>
+    <label v-if="method!=='pca'">乱数種<input type="number" min="0" max="4294967295" v-model.number="seed"></label>
+    <button class="export push" @click="busy?stop():execute()">{{busy?'中断する':'解析を実行'}}</button>
+   </div>
+   <details class="ml-options">
+    <summary>説明変数を選ぶ　{{active.length}} 列　<span>{{active.slice(0,4).map(i=>columns[i]).join('、')}}{{active.length>4?' ほか':''}}</span></summary>
+    <p class="lab-note">括弧内は数値のある行数です。物性から算出した列や測定後に分かる量を予測に使うと精度を過大評価することがあります。</p>
+    <div class="row"><button class="link" @click="defaults">推奨設定に戻す</button><button class="link" @click="features=eligible.map(c=>c.i)">数値列を選択</button><button class="link" @click="features=[]">すべて外す</button></div>
+    <div class="checks"><label v-for="c in eligible" :key="c.i"><input type="checkbox" v-model="features" :value="c.i">{{title(c.i)}}（{{fmt(c.count)}}）</label></div>
+    <p class="lab-note">一定値・文字列・識別子や既存の予測列などは候補から除きます。設定を変更したら「解析を実行」を押してください。</p>
+   </details>
+   <div class="ml-count" v-if="tooLarge">説明変数の列数を減らして500万セル以内にしてください。</div>
+   <div class="ml-count" v-else>全 {{fmt(table.rows.length)}} 行　有効 {{fmt(rowCount)}} 行　除外 {{fmt(table.rows.length-rowCount)}} 行
+    <strong v-if="rowCount>maximum">　無作為抽出 {{fmt(maximum)}} 行</strong>
+    <span v-if="busy" role="status">　計算中 {{progress||''}}{{progress?'%':'…'}}</span>
+   </div>
+   <MLResult v-if="answer" :result="answer" :table="table"/>
+   <p class="lab-note" v-if="sources[table.key]">出典　<a :href="sources[table.key][1].startsWith('10.')?'https://doi.org/'+sources[table.key][1]:sources[table.key][1]">{{sources[table.key][0]}}</a> ・ <a :href="sources[table.key][2]">利用条件</a></p>
+   <p class="lab-note" v-if="!answer&&!busy&&!error">列と解析方法を確認し、「解析を実行」を押してください。</p>
+  </template>
+  <p v-if="error" role="alert" class="readout">{{error}}</p>
+  <p class="lab-note"><a href="/about#ml">計算方法・収録範囲と制約</a>　<a href="/local">CSVの行と列を絞り込む →</a></p>
+ </div>
+</template>
+<style scoped>
+.ml-panel{overflow-wrap:anywhere}
+.ml-panel .controls{margin-block:0}
+.ml-panel .ml-source .secondary{border:1px solid var(--vp-c-divider);border-radius:8px;padding:9px 16px;min-height:42px}
+.ml-panel .ml-source{border-bottom:none;align-items:end;padding-bottom:10px}
+.ml-source .small{align-self:center;font-size:13px;color:var(--muted)}
+.ml-tabs{display:flex;flex-wrap:wrap;gap:0 24px;margin-top:14px;border-bottom:1px solid var(--line)}
+.ml-tabs button{padding:12px 2px;border-bottom:3px solid transparent;font-weight:600;color:var(--muted)}
+.ml-tabs button[aria-pressed=true]{border-color:var(--vp-c-brand-1);color:var(--accent-ink)}
+.ml-panel .ml-config{border:none;padding:18px 0}
+.ml-panel .controls select{max-width:min(340px,100%)}
+.ml-panel .controls input[type=number]{width:106px}
+.ml-options{border-block:1px solid var(--line);padding:11px 0;font-size:14px}
+.ml-options summary{cursor:pointer;font-weight:600}
+.ml-options summary span,.ml-count{font-size:13px;color:var(--muted);font-weight:400}
+.ml-options .checks{max-height:300px;overflow:auto}
+.ml-count{padding:12px 0;font-variant-numeric:tabular-nums}
+@media(max-width:639px){.ml-tabs{gap:0 12px;font-size:14px}.ml-panel .controls label{width:100%}.ml-options summary span{display:none}.ml-panel .controls select{width:100%;max-width:100%}}
+</style>

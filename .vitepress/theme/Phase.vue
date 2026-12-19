@@ -1,4 +1,5 @@
 <script setup>
+import MlLink from './MlLink.vue'
 import {ref,shallowRef,computed,watch} from 'vue'
 import Axes from './Axes.vue'
 import {unique,phaseRows,save,fmt} from './research.mjs'
@@ -41,7 +42,7 @@ const lines=computed(()=>diagram.value.regions.filter(show))
 const invariants=computed(()=>diagram.value.invariants.filter(r=>show(r.points)&&r.points.length).map(r=>({...r,xs:r.points.map(p=>p.x*100)})))
 const coords=(r,sx,sy)=>r.x.map((v,i)=>sx(v*100).toFixed(2)+','+sy(temp(r.T[i])).toFixed(2)).join(' ')
 const rows=computed(()=>diagram.value?phaseRows(diagram.value,phase.value):[])
-const exportData=()=>save('phase',['assessment','component_A','component_B','type','region_id','phases','phase','mole_fraction_B','T_K','assessment_reference','assessment_doi'],rows.value,'Bussei.jp / selected boundary and invariant points, ORCHID v2026.10.1')
+const exportData=(write=save)=>write('phase',['assessment','component_A','component_B','type','region_id','phases','phase','mole_fraction_B','T_K','assessment_reference','assessment_doi'],rows.value,'Bussei.jp / selected boundary and invariant points, ORCHID v2026.10.1')
 </script>
 <template>
  <div class="controls">
@@ -50,7 +51,8 @@ const exportData=()=>save('phase',['assessment','component_A','component_B','typ
   <label>熱力学評価<select v-model="tdb"><option v-for="r in candidates" :key="r.tdb">{{r.tdb}}</option></select></label>
   <label>温度<select v-model="unit"><option>K</option><option>°C</option></select></label>
   <label v-if="diagram">含まれる相<select v-model="phase"><option value="">すべて</option><option v-for="p in phases" :key="p">{{p}}</option></select></label>
-  <button class="export push" :disabled="!rows.length" @click="exportData">座標をCSVで保存</button>
+  <button class="export push" :disabled="!rows.length" @click="exportData()">座標をCSVで保存</button>
+  <MlLink :output="exportData" :disabled="!rows.length"/>
  </div>
  <p v-if="error" role="alert">読み込めませんでした。<button @click="reload++" class="link">再試行</button></p>
  <p v-else-if="!diagram" role="status">相境界を読み込んでいます…</p>

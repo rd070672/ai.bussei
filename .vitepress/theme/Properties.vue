@@ -1,4 +1,5 @@
 <script setup>
+import MlLink from './MlLink.vue'
 import {computed,ref,watch} from 'vue'
 import Axes from './Axes.vue'
 import {unique,save,fmt} from './research.mjs'
@@ -46,7 +47,8 @@ const ionic=computed(()=>current.value.epsilon_ionic/current.value.epsilon_stati
   <label>{{name==='steel'?'合金元素・試料番号':'元素・組成式'}}<input type="search" v-model="query" @input="pin=''" :placeholder="'例　'+spec.example"></label>
   <label>{{spec.filter}}<select v-model="filter"><option value="">すべて</option><option v-for="g in groups" :key="g">{{g}}</option></select></label>
   <label v-if="name==='thermoelectric'">測定温度<select v-model="temperature"><option value="">すべて</option><option v-for="t in [300,400,700,1000]" :key="t" :value="t">{{t}} K</option></select></label>
-  <button class="export push" :disabled="!rows.length" @click="output">表示中の{{fmt(rows.length)}}件をCSVで保存</button>
+  <button class="export push" :disabled="!rows.length" @click="output()">表示中の{{fmt(rows.length)}}件をCSVで保存</button>
+  <MlLink :name="name" :rows="sorted" :disabled="!rows.length"/>
  </div>
  <div class="count">
   <span role="status">{{spec.method}}　{{fmt(rows.length)}} / {{fmt(data.length)}} 件

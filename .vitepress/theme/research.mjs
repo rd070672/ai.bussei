@@ -1,6 +1,7 @@
 export const cc='https://creativecommons.org/licenses/by/4.0/'
 const mit='https://ai.bussei.jp/matminer-license.txt'
 export const sources={
+ elastic:['M. de Jong et al. / matminer','10.6084/m9.figshare.7108787.v2',mit],
  core:['Princeton University / MagNet','https://huggingface.co/datasets/minjiechen/MagNet',cc],
  magnets:['W. Xia et al. / NovoMag','10.5281/zenodo.17399362',cc],
  xanes:['T. Chamarelli Felipe et al. / Fe and Mn K-edge XANES reference standards','10.5281/zenodo.22554443',cc],

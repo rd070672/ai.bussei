@@ -1,4 +1,6 @@
 <script setup>
+import MlLink from './MlLink.vue'
+import {parseCsv} from './local-csv.mjs'
 import ResetButton from './ResetButton.vue'
 import { ref, shallowRef, computed, onMounted, nextTick, watch } from 'vue'
 import Scatter from './Scatter.vue'
@@ -68,6 +70,10 @@ function download() {
   document.body.appendChild(a);a.click();a.remove()
   setTimeout(()=>URL.revokeObjectURL(a.href),10000)
 }
+function analyze(send){
+ const [headers,...rows]=parseCsv(csv(results.value))
+ send('elastic',headers,rows)
+}
 </script>
 
 <template>
@@ -85,6 +91,7 @@ function download() {
           <path d="M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5"/>
         </svg>検索結果をCSVで保存
       </button>
+      <MlLink :output="analyze" :disabled="!results.length"/>
       </div>
     </header>
     <p v-if="failed" role="alert">データを読み込めませんでした。<button class="link" @click="load">再読み込み</button></p>

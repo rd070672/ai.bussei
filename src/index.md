@@ -43,6 +43,7 @@ const sections = [
 
 <section class="bussei-frame explorer directory" id="catalog">
   <div class="heading"><h2>データ一覧</h2><a href="/local">手元のCSVを絞り込む →</a></div>
+  <a class="ml-entry" href="/ml"><div><strong>材料データの機械学習</strong><span>収録データや手元のCSVで、物性予測とSHAP解析、PCA・t-SNE・UMAPを試せます。</span></div><b>解析を始める →</b></a>
   <section v-for="[field,links] in sections" :key="field" class="catalog-section">
     <h3>{{field}}</h3>
     <nav class="lab-list" :aria-label="field">

@@ -1,4 +1,5 @@
 <script setup>
+import MlLink from './MlLink.vue'
 import {ref,computed,shallowRef} from 'vue'
 import {save,fmt} from './research.mjs'
 import {parseCsv} from './local-csv.mjs'
@@ -31,7 +32,8 @@ async function open(event){
  <div class="controls"><label>CSVファイル（UTF-8・10 MB まで）<input type="file" accept=".csv,text/csv" @change="open"></label>
  <label>検索対象<select v-model="column"><option :value="-1">全列</option><option v-for="i in indices" :value="i" :key="i">{{i+1}}　{{headers[i]}}</option></select></label>
  <label>行の絞り込み<input type="search" v-model="term" placeholder="含まれる文字列"></label>
- <button class="export push" @click="save('local',subset(headers),matches.map(subset))" :disabled="!matches.length||!chosen.length">選択した行と列を保存</button></div>
+ <button class="export push" @click="save('local',subset(headers),matches.map(subset))" :disabled="!matches.length||!chosen.length">選択した行と列を保存</button>
+ <MlLink :output="send=>send('local',subset(headers),matches.map(subset))" :disabled="!matches.length||!chosen.length"/></div>
  <p v-if="error" role="alert">{{error}}</p>
  <section v-if="table.length">
   <div class="row">

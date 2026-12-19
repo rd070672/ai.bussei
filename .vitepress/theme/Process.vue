@@ -1,4 +1,6 @@
 <script setup>
+import MlLink from './MlLink.vue'
+import {processTable} from './ml-data.mjs'
 import {computed,ref,watch} from 'vue'
 import {save} from './research.mjs'
 import {sample,selection,unique,num} from './atlas.mjs'
@@ -28,6 +30,7 @@ const names=['measurement_id','property','value','unit','value_stat','value_natu
   <label>鋼種・処理・DOI<input type="search" v-model="q" placeholder="例　316L"></label>
   <label>横軸<select v-model="axis"><option :value="19">発表年</option><option :value="15">試験温度</option></select></label>
   <button class="export push" :disabled="!rows.length" @click="save('process',names,rows,'Literature data, original units; filtered selection')">{{rows.length}}件をCSVで保存</button>
+  <MlLink :disabled="!rows.length" :output="send=>send('process',...processTable(rows,property+'_'+unit))"/>
  </div>
  <div class="checks"><label><input v-model="scope" type="checkbox">各論文で測定した値のみ</label><label><input v-model="heat" type="checkbox">熱処理の明記あり</label></div>
  <div v-if="c" class="workspace">

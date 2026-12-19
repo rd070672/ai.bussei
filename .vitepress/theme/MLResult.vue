@@ -1,0 +1,167 @@
+<script setup>
+import {computed,ref,watchEffect} from 'vue'
+import Axes from './Axes.vue'
+import {save,fmt} from './research.mjs'
+import {range,num} from './atlas.mjs'
+import {ticks} from './properties.mjs'
+const {result:r,table:t}=defineProps({result:Object,table:Object})
+const method=r.config.method,rf=method==='rf',pca=method==='pca'
+const graph=ref(null),current=ref(0),column=ref(-1),local=ref(false)
+const header=t.header,names=r.features.map(i=>header[i])
+const data=r.index.map(i=>t.rows[i])
+const yname=header[r.target]||'色分けなし'
+const selected=computed(()=>data[current.value])
+const idcol=header.findIndex(h=>/^(formula|entry|row|source_row|scan|title|material|id|measurement_id|source|assessment|material_id|name|試料|試料名|組成式)$/i.test(h))
+const label=i=>idcol>=0?data[i][idcol]:'行 '+(r.index[i]+1)
+const xyz=computed(()=>data.map((row,i)=>{
+ const v=r.target<0?0:+row[r.target]
+ if(!rf)return [...r.xy[i],v]
+ if(column.value<0)return [...r.xy[i],r.pred[i]-v]
+ return [+row[r.features[column.value]],r.shap[i][column.value],v]
+}))
+const compare=computed(()=>rf&&column.value<0)
+const xr=computed(()=>range(compare.value?xyz.value.flatMap(a=>a.slice(0,2)):xyz.value.map(a=>a[0])))
+const yr=computed(()=>compare.value?xr.value:range(xyz.value.map(a=>a[1])))
+const zlim=computed(()=>{
+ let l=Infinity,h=-Infinity
+ for(const [,,z] of xyz.value){l=Math.min(l,z);h=Math.max(h,z)}
+ if(compare.value){h=Math.max(Math.abs(l),Math.abs(h));l=-h}
+ return [l,h]
+})
+const pc=i=>'PC'+(i+1)+' （'+(r.variance[i]*100).toFixed(1)+'%）'
+const xlab=computed(()=>rf?compare.value?'目的変数の値':names[column.value]:pca?pc(0):method==='tsne'?'t-SNE 1':'UMAP 1')
+const ylab=computed(()=>rf?compare.value?'予測値':'SHAP値':pca?pc(1):method==='tsne'?'t-SNE 2':'UMAP 2')
+const scale=(v,[l,h])=>(v-l)/(h-l||1)
+const positions=computed(()=>xyz.value.map(([x,y])=>[80+574*scale(x,xr.value),390-345*scale(y,yr.value)]))
+const highlight=computed(()=>positions.value[current.value])
+const paint=computed(()=>{
+ const [l,h]=zlim.value
+ return xyz.value.map(([,,z])=>{
+  const f=h===l?.1:(z-l)/(h-l)
+  const a=f<.5?[21,92,155]:[145,188,173],b=f<.5?[145,188,173]:[210,74,12]
+  return 'rgb('+a.map((v,j)=>Math.round(v+(b[j]-v)*(f<.5?2*f:2*f-1))).join(',')+')'
+ })
+})
+watchEffect(()=>{
+ const canvas=graph.value
+ if(!canvas)return
+ const ctx=canvas.getContext('2d')
+ ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,700,465)
+ const n=data.length
+ ctx.globalAlpha=n>10000?.4:n>2000?.62:.86
+ positions.value.forEach(([x,y],i)=>{
+  ctx.beginPath();ctx.fillStyle=paint.value[i];ctx.arc(x,y,n>10000?1.6:n>2000?2.7:4.8,0,Math.PI*2);ctx.fill()
+ })
+ ctx.globalAlpha=1
+ const [x,y]=highlight.value
+ ctx.beginPath();ctx.arc(x,y,9,0,Math.PI*2)
+ ctx.strokeStyle='#fff';ctx.lineWidth=5;ctx.stroke();ctx.lineWidth=2;ctx.strokeStyle='#182d45';ctx.stroke()
+},{flush:'post'})
+function pick(event){
+ const box=graph.value.getBoundingClientRect()
+ const x=700*(event.clientX-box.left)/box.width,y=465*(event.clientY-box.top)/box.height
+ let best=900
+ positions.value.forEach(([a,b],i)=>{
+  const d=(a-x)**2+(b-y)**2
+  if(d<best){best=d;current.value=i}
+ })
+}
+const bars=computed(()=>{
+ if(!rf&&!pca)return []
+ const scores=rf?local.value?r.shap[current.value]:r.scores:r.axes[0]
+ const max=Math.max(1e-20,...scores.map(Math.abs))
+ return scores.map((v,i)=>({name:names[i],v,i,width:100*Math.abs(v)/max})).sort((a,b)=>Math.abs(b.v)-Math.abs(a.v))
+})
+function output(){
+ const extra=rf?['ml_prediction','ml_error','ml_base',...names.map(h=>'SHAP_'+h)]:[method+'_1',method+'_2']
+ const group=r.group===-2?'row':r.group===-1?'same X':header[r.group]
+ const config=[method,yname,names.join('|'),r.config.seed,rf?group:(r.k||''),method==='umap'?r.config.minDist:'']
+ const records=data.map((row,i)=>[...row,r.index[i]+1,...(rf?[r.pred[i],r.pred[i]-r.xy[i][0],r.base,...r.shap[i]]:r.xy[i]),...config])
+ save(t.key,[...header,'ml_row',...extra,'ml_method','ml_target','ml_features','ml_seed','ml_split_or_neighbors','ml_min_dist'],records,'Bussei.jp ML / '+(rf?'test rows only, tree path dependent SHAP':'standardized X, two coordinates')+' / https://ai.bussei.jp/about#ml')
+}
+function importance(){
+ save(t.key,rf?['feature','mean_abs_SHAP','target','base','seed']:['feature','PC1_vector','PC2_vector','PC1_fraction','PC2_fraction'],names.map((n,i)=>rf?[n,r.scores[i],yname,r.base,r.config.seed]:[n,r.axes[0][i],r.axes[1][i],...r.variance.slice(0,2)]),'Bussei.jp ML / '+method)
+}
+</script>
+<template>
+ <div class="ml-results">
+  <div class="row">
+   <h3>{{rf?'評価データの予測結果':pca?'主成分得点':method==='tsne'?'t-SNE':'UMAP'}}　{{fmt(data.length)}} 件</h3>
+   <button class="export" @click="output">{{rf?'予測値とSHAP値':'座標と元データ'}}をCSVで保存</button>
+  </div>
+  <div class="metrics" v-if="rf">
+   <span v-for="[k,v] in [['学習',fmt(r.train)+' 行'],['決定係数 R²',num(r.r2)],['MAE',num(r.mae)],['RMSE',num(r.rmse)],['平均値予測の MAE',num(r.naive)]]" :key="k">{{k}}<b>{{v}}</b></span>
+  </div>
+  <p v-if="rf&&r.mae>=r.naive" class="lab-note">この分割では平均値を使った予測と比べてMAEが改善していません。説明変数とデータの分け方を確認してください。</p>
+  <p v-if="r.k" class="lab-note">{{method==='tsne'?'Perplexity':'近傍数'}} は {{r.k}} です。点の近さは探索の目安です。離れた群の距離や面積には物理的な尺度がありません。</p>
+  <p v-if="pca" class="lab-note">第2主成分までの累積寄与率は {{((r.variance[0]+r.variance[1])*100).toFixed(1)}}% です。各列を平均0、標準偏差1にそろえました。</p>
+  <div class="workspace">
+   <section class="chart">
+    <label v-if="rf">表示する関係<select v-model="column">
+     <option :value="-1">目的変数と予測値 ・ {{yname}}</option>
+     <option v-for="(n,i) in names" :value="i" :key="i">SHAP依存図 ・ {{n}}</option>
+    </select></label>
+    <div class="ml-plot">
+     <Axes :x="xr" :y="yr" :x-ticks="ticks(xr)" :y-ticks="ticks(yr)" :xlabel="xlab.slice(0,42)" :ylabel="ylab">
+      <path v-if="compare" d="M80 390L654 45" stroke="currentColor" opacity=".6" stroke-dasharray="6 5"/>
+     </Axes>
+     <canvas ref="graph" width="1400" height="930" @click="pick" :aria-label="xlab+' と '+ylab+' の散布図'"/>
+    </div>
+    <div v-if="r.target>=0" class="ml-scale"><span>{{compare?'予測値 − 目的変数':yname}}</span>{{num(zlim[0])}}<i/>{{num(zlim[1])}}</div>
+    <p class="lab-note">点を選ぶと試料と値を確認できます。{{compare?'破線は予測値と目的変数が一致する位置です。':''}}</p>
+    <div class="readout">
+     <div class="row"><b>{{String(label(current)).slice(0,110)}}</b><span>{{current+1}} / {{fmt(data.length)}}</span>
+      <div><button class="link" @click="current=(current+data.length-1)%data.length">前へ</button>　<button class="link" @click="current=(current+1)%data.length">次へ</button></div>
+     </div>
+     <span v-if="r.target>=0">{{yname}}　{{num(+selected[r.target])}}　</span>
+     <span v-if="rf">予測 {{num(r.pred[current])}}　差 {{num(r.pred[current]-r.xy[current][0])}}</span>
+     <span v-else>座標（{{num(r.xy[current][0])}}, {{num(r.xy[current][1])}}）</span>
+    </div>
+    <details v-if="rf||pca"><summary>選択した行の説明変数</summary><dl><div v-for="j in r.features" :key="j"><dt>{{header[j]}}</dt><dd>{{num(+selected[j])}}</dd></div></dl></details>
+   </section>
+   <aside class="detail">
+    <template v-if="rf||pca">
+     <h3>{{rf?'予測への寄与 ・ SHAP':'主成分の係数'}}</h3>
+     <div class="ml-switch" v-if="rf">
+      <button :aria-pressed="!local" @click="local=false">評価データ全体</button>
+      <button :aria-pressed="local" @click="local=true">選択した試料</button>
+     </div>
+     <p class="small">{{rf?(local?'基準値 '+num(r.base)+' に各列の寄与を足すと予測値になります。':'平均絶対SHAP値の大きい順です。列名を押すと依存図に切り替わります。'):'PC1の係数の絶対値順。右端はPC2の係数です。'}}</p>
+     <div class="ml-bars">
+      <component :is="rf?'button':'div'" v-for="b in bars" :key="b.i" @click="rf&&(column=b.i)" :class="{active:column===b.i}">
+       <span>{{b.name}}</span><b>{{num(b.v)}} <small v-if="pca">　{{num(r.axes[1][b.i])}}</small></b>
+       <i :style="{width:b.width+'%',background:b.v<0?'#4286ae':'var(--vp-c-brand-1)'}"/>
+      </component>
+     </div>
+     <p class="small" v-if="rf">寄与はモデルが予測に使った情報を示します。因果効果や独立した物理機構は推定できません。</p>
+     <button class="link" @click="importance">{{rf?'平均絶対SHAP値':'主成分係数と寄与率'}}をCSVで保存</button>
+    </template>
+    <template v-else>
+     <h3>選択した試料の説明変数</h3>
+     <dl><div v-for="j in r.features" :key="j"><dt>{{header[j]}}</dt><dd>{{num(+selected[j])}}</dd></div></dl>
+    </template>
+   </aside>
+  </div>
+ </div>
+</template>
+<style scoped>
+.ml-results{padding-top:12px}
+.metrics{display:flex;flex-wrap:wrap;gap:12px 6%;margin:16px 0 0;padding:15px 20px;background:var(--wash);border-radius:10px}
+.metrics span{font-size:13px;color:var(--muted)}
+.metrics b{display:block;font-size:21px;color:var(--vp-c-text-1);font-variant-numeric:tabular-nums}
+.ml-results .ml-plot{position:relative;width:100%;max-width:820px;margin:10px auto}
+.ml-results .ml-plot svg{height:auto;max-height:none;aspect-ratio:700/465}
+.ml-plot canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+.ml-scale{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;font-size:13px}
+.ml-scale i{width:110px;height:9px;border-radius:4px;background:linear-gradient(90deg,#155c9b,#91bcad,#d24a0c)}
+.ml-results .chart select{max-width:100%;min-width:0}
+.ml-switch{display:flex;gap:16px;font-size:14px;margin-top:12px}
+.ml-switch button[aria-pressed=true]{color:var(--accent-ink);border-bottom:2px solid currentColor}
+.ml-bars,dl{max-height:380px;overflow:auto;margin:15px 0}
+.ml-bars>*{display:flex;justify-content:space-between;flex-wrap:wrap;width:100%;gap:5px 10px;padding:6px 0 12px;font-size:14px;text-align:left;position:relative}
+.ml-bars i{position:absolute;left:0;bottom:5px;height:4px;border-radius:3px}
+.ml-bars b{font-weight:500;font-variant-numeric:tabular-nums}
+.ml-bars button:hover,.ml-bars .active{color:var(--accent-ink);text-decoration:underline}
+.ml-results summary{cursor:pointer;font-size:14px;margin-top:12px}
+@media(max-width:639px){.metrics b{font-size:17px}.ml-results .ml-plot svg{font-size:20px}}
+</style>

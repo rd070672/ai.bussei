@@ -1,4 +1,9 @@
 .explorer.directory{padding-bottom:0}
+.explorer .ml-entry{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;margin-top:20px;padding:20px 24px;background:var(--wash);border-left:4px solid var(--vp-c-brand-1);border-radius:0 10px 10px 0;text-decoration:none}
+.ml-entry strong{font-size:20px;color:var(--vp-c-text-1)}
+.ml-entry span{display:block;color:var(--muted);margin-top:4px;font-size:14px}
+.ml-entry b{color:var(--accent-ink);font-size:15px}
+.ml-entry:hover b{text-decoration:underline}
 .lab-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 4%;margin-top:22px;border-top:1px solid currentColor}
 .explorer .lab-list a{position:relative;display:flex;flex-direction:column;justify-content:center;gap:5px;padding:25px 28px 25px 0;border-bottom:1px solid var(--line);text-decoration:none}
 .lab-list a:after{position:absolute;content:"→";right:3px;font-size:22px}

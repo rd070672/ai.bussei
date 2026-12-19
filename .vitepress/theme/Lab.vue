@@ -18,7 +18,7 @@ function checkFile(event){
 }
 async function load(){
  failed.value=false
- if(name==='local'){data.value=[];return}
+ if(name==='local'||name==='ml'){data.value=[];return}
  try{
   const response=await fetch('/data/'+(name==='trends'?'papers':name)+'.json')
   if(!response.ok)throw Error('fetch')
@@ -41,7 +41,7 @@ onMounted(load)
   <p v-else class="empty" role="status">データを読み込んでいます…</p>
   <footer class="references">
    <p v-if="source">出典　<a :href="source[1].startsWith('10.')?'https://doi.org/'+source[1]:name==='papers'?'https://info.arxiv.org/help/api/tou.html':source[1]">{{source[0]}}</a> · <a :href="source[2]">{{['trends','papers'].includes(name)?'CC0 1.0':source[2].endsWith('license.txt')?'MIT':'CC BY 4.0'}}</a>　収録範囲、加工内容、引用文献は<a :href="'/about#'+(['core','magnets','xanes','glassmd','coatings','process','transport','trends'].includes(name)?name:'datasets')">データの出典</a>をご覧ください。</p>
-   <nav><a href="/#catalog">← データ一覧</a><a href="/local" v-if="source">保存したCSVから行と列を選ぶ →</a></nav>
+   <nav><a href="/#catalog">← データ一覧</a><a v-if="name!=='ml'" href="/ml">材料データの機械学習 →</a><a href="/local" v-if="source">保存したCSVから行と列を選ぶ →</a></nav>
   </footer>
  </main>
 </template>

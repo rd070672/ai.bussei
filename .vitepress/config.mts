@@ -34,7 +34,7 @@ export default defineConfig({
   },
   themeConfig:{
     siteTitle:'AI',
-    nav:[{text:'データ一覧',link:'/#catalog'},{text:'論文マップ',link:'/papers'},{text:'使い方と出典',link:'/about'}],
+    nav:[{text:'データ一覧',link:'/#catalog'},{text:'機械学習',link:'/ml'},{text:'論文マップ',link:'/papers'},{text:'使い方と出典',link:'/about'}],
     outline:{label:'目次'},returnToTopLabel:'ページ上部へ',
     socialLinks:[{icon:'github',link:'https://github.com/rd070672/ai.bussei'}],
     footer:{

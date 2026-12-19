@@ -1,4 +1,5 @@
 <script setup>
+import MlLink from './MlLink.vue'
 import {ref,computed,shallowRef} from 'vue'
 import {line,num,unique} from './atlas.mjs'
 import {inputTable} from './measure.mjs'
@@ -35,11 +36,11 @@ const axes=ref([.12,.08,.21]),theta=ref(35)
 const orbits=computed(()=>Array.from({length:181},(_,i)=>orbit(...axes.value,i)))
 const section=computed(()=>orbits.value[theta.value])
 const scale=computed(()=>112/Math.max(...axes.value))
-function output(){
- if(mode.value==='fermi')return save('local',['model','kx_inv_A','ky_inv_A','kz_inv_A','theta_deg','area_inv_A2','frequency_T','radius_xz_inv_A'],orbits.value.map(r=>['ellipsoid',...axes.value,...r]))
- if(mode.value==='field')return save('transport',['temperature_K','field_T','resistivity_uOhm_cm','channel','measured_temperature_K','source_row'],measured.value,'EuIn2As2 / units converted, temperature grouped')
- if(mode.value==='angle')return save('local',['angle_deg',local.value?'local_MR_pct':'model_MR_pct'],angle.value)
- save('local',['field_T','rho_xx_uOhm_cm','rho_xy_uOhm_cm','MR_pct','origin','n_1e19_cm3','p_1e19_cm3','mu_n_cm2_Vs','mu_p_cm2_Vs'],field.value.map((r,i)=>[...r,mr.value[i]?.[1],...(local.value?['local',null,null,null,null]:['Drude model',n.value,p.value,muN.value,muP.value])]))
+function output(write=save){
+ if(mode.value==='fermi')return write('local',['model','kx_inv_A','ky_inv_A','kz_inv_A','theta_deg','area_inv_A2','frequency_T','radius_xz_inv_A'],orbits.value.map(r=>['ellipsoid',...axes.value,...r]))
+ if(mode.value==='field')return write('transport',['temperature_K','field_T','resistivity_uOhm_cm','channel','measured_temperature_K','source_row'],measured.value,'EuIn2As2 / units converted, temperature grouped')
+ if(mode.value==='angle')return write('local',['angle_deg',local.value?'local_MR_pct':'model_MR_pct'],angle.value)
+ write('local',['field_T','rho_xx_uOhm_cm','rho_xy_uOhm_cm','MR_pct','origin','n_1e19_cm3','p_1e19_cm3','mu_n_cm2_Vs','mu_p_cm2_Vs'],field.value.map((r,i)=>[...r,mr.value[i]?.[1],...(local.value?['local',null,null,null,null]:['Drude model',n.value,p.value,muN.value,muP.value])]))
 }
 </script>
 <template>
@@ -47,7 +48,8 @@ function output(){
   <label>解析方法<select v-model="mode" @change="clear"><option value="field">EuIn₂As₂ の磁場掃引</option><option value="two">磁気抵抗とホール抵抗率</option><option value="angle">角度依存性とフーリエ解析</option><option value="fermi">楕円体フェルミ面と量子振動</option></select></label>
   <template v-if="mode==='field'"><label>温度<select v-model="temp"><option v-for="t in unique(data.map(r=>r[0]))" :key="t" :value="t">{{t}} K</option></select></label>
   <label>測定チャンネル<select v-model="channel"><option :value="1">ch 1</option><option :value="2">ch 2</option></select></label></template>
-  <button class="export push" @click="output">CSVで保存</button>
+  <button class="export push" @click="output()">CSVで保存</button>
+  <MlLink :output="output" />
  </div>
  <div v-if="mode==='field'" class="workspace">
   <section class="chart"><Figure x="印加磁場（T）" y="抵抗率（μΩ cm）" :lines="[line('EuIn₂As₂　'+temp+' K ・ ch '+channel,measured.map(r=>r.slice(1,3)))]"/></section>

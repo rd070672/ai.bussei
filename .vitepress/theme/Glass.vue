@@ -1,4 +1,5 @@
 <script setup>
+import MlLink from './MlLink.vue'
 import {ref,computed,watch} from 'vue'
 import {unique,glassMap,save} from './research.mjs'
 const {data}=defineProps({data:Array})
@@ -33,6 +34,7 @@ function predictionCsv(){
   <label v-if="!estimate">生成相<select v-model="type"><option value="">すべて</option><option v-for="(label,k) in labels" :value="k" :key="k">{{label}}</option></select></label>
   <button class="export push" v-if="estimate" @click="predictionCsv" :disabled="!predictions.length">推定値をCSVで保存</button>
   <button class="export push" v-else @click="output(points)" :disabled="!points.length">実験結果をCSVで保存</button>
+  <MlLink v-if="!estimate" name="glass" :rows="points" :disabled="!points.length"/>
  </div>
  <p v-if="estimate && !predictions.length" role="status">この条件では推定に必要な近傍の実験点が不足しています。
   <button class="link" @click="method='meltspin';system='B-Fe-Si';type=''">液体急冷法の B–Fe–Si 系で推定例を見る</button>

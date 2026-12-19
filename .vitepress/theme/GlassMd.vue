@@ -1,4 +1,5 @@
 <script setup>
+import MlLink from './MlLink.vue'
 import {ref,computed} from 'vue'
 import {save} from './research.mjs'
 import {usePart,line,num} from './atlas.mjs'
@@ -50,6 +51,7 @@ function gr(){save('glassmd',['source','pair','r_A','g_r'],distribution.value.fl
    <label v-for="(k,i) in ['回転','傾き','断面の厚さ']" :key="k">{{k}}<input type="range" :min="i===2?1:0" :max="i===2?100:360" :value="[angle,tilt,slice][i]" @input="i===0?angle=+$event.target.value:i===1?tilt=+$event.target.value:slice=+$event.target.value"></label>
    <p class="small">投影中 {{projection.length}} 原子。CSVにはこの配置の全原子を収録します。</p>
    <button class="link" :disabled="!atoms.length" @click="save('glassmd',['source','id','type_1Zr_2Cu','x_A','y_A','z_A','CN','icosahedral','n3','n4','n5','n6','cluster'],atoms.map(r=>[selected[0],...r.slice(0,11),r[11]+1]),'wrapped to cell, periodic Voronoi, k-means')">原子座標と解析結果をCSVで保存</button>
+   <MlLink :disabled="!atoms.length" :output="send=>send('glassmd',['configuration','id','type_1Zr_2Cu','x_A','y_A','z_A','CN','icosahedral','n3','n4','n5','n6','cluster'],atoms.map(r=>[selected[0],...r.slice(0,11),r[11]+1]),selected[0])"/>
   </aside>
  </div>
  <h3>{{mode===2?'局所環境の分類':'配位数分布'}}</h3>

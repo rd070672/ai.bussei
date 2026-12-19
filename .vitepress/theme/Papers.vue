@@ -1,4 +1,5 @@
 <script setup>
+import MlLink from './MlLink.vue'
 import {ref,computed,watch,watchEffect,onMounted,onBeforeUnmount} from 'vue'
 import {useData} from 'vitepress'
 import {fmt,save,tally,trend} from './research.mjs'
@@ -96,6 +97,7 @@ function saveTrend(){
   <label>初回投稿日（終了）<input v-model="end" type="date" :min="start||first" :max="last"></label>
   <button class="secondary" @click="reset">絞り込みを解除</button>
   <button class="export push" @click="download" :disabled="!selected.length">論文一覧をCSVで保存</button>
+  <MlLink name="papers" :rows="selected" :disabled="!selected.length"/>
  </div>
  <div class="row examples">
   <span>検索例</span>

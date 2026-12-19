@@ -1,4 +1,5 @@
 <script setup>
+import MlLink from './MlLink.vue'
 import {ref,computed,watch} from 'vue'
 import {save} from './research.mjs'
 import {line,num,unique,sample,selection,usePart} from './atlas.mjs'
@@ -27,8 +28,8 @@ const y=computed(()=>axis.value===5?6:5)
 const dots=computed(()=>sample(rows.value).map(r=>[r[axis.value],r[y.value],r,'A',r[0]]))
 const mae=computed(()=>rows.value.reduce((s,r)=>s+Math.abs(r[5]-r[6]),0)/rows.value.length)
 function loadLoops(){temp.value='';axis.value=1;loops.value=true}
-function output(){
- save('core',['material','wave','source_row','frequency_kHz','B_mT','T_C','Hdc_A_m','loss_kW_m3','test_prediction_kW_m3','duty_plus','duty_minus'],rows.value.map(r=>[material.value,wave.value,...r.slice(0,9)]),'quality_accepted / 5NN held-out predictions')
+function output(write=save){
+ write('core',['material','wave','source_row','frequency_kHz','B_mT','T_C','Hdc_A_m','loss_kW_m3','test_prediction_kW_m3','duty_plus','duty_minus'],rows.value.map(r=>[material.value,wave.value,...r.slice(0,9)]),'quality_accepted / 5NN held-out predictions')
 }
 </script>
 <template>
@@ -37,7 +38,8 @@ function output(){
   <label>励磁波形<select v-model="wave"><option v-for="(w,k) in waves" :key="k" :value="k">{{w}}</option></select></label>
   <label>温度<select v-model="temp"><option value="">すべて</option><option v-for="n in [25,50,70,90]" :key="n" :value="n">{{n}} °C</option></select></label>
   <label>横軸<select v-model="axis"><option v-for="k in [1,2,3,4,5]" :key="k" :value="k">{{k===5?'実測と予測を比較':fields[k]}}</option></select></label>
-  <button class="export push" :disabled="!rows.length" @click="output">{{num(rows.length)}}件をCSVで保存</button>
+  <button class="export push" :disabled="!rows.length" @click="output()">{{num(rows.length)}}件をCSVで保存</button>
+  <MlLink :output="output" :disabled="!rows.length"/>
  </div>
  <div class="checks"><label><input type="checkbox" v-model="loops">B–H 曲線を収録した測定のみ（この材種・波形で {{block[4]}} 件）</label></div>
  <div v-if="c" class="workspace">

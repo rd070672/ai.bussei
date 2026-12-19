@@ -1,4 +1,5 @@
 <script setup>
+import MlLink from './MlLink.vue'
 import {ref,computed,watch} from 'vue'
 import {line,num,unique} from './atlas.mjs'
 import {save} from './research.mjs'
@@ -92,6 +93,7 @@ function download(){
   </div>
   <section class="listing"><div class="row"><h3>関連論文　{{matches.length}}件</h3><button class="link" v-if="chosen" @click="chosen=''">{{chosen}} × 解除</button>
    <button :disabled="!matches.length" class="link" @click="save('papers',['id','date','title','tags','url'],matches.map(r=>[r.id,r.date,r.title,r.tags.join(' '),'https://arxiv.org/abs/'+r.id]),'selected metadata')">書誌情報をCSVで保存</button></div>
+   <MlLink name="papers" :rows="matches" :disabled="!matches.length"/>
    <p v-for="r in matches.slice(0,limit)" :key="r.id" class="lab-note">{{r.date}}　<a :href="'https://arxiv.org/abs/'+r.id">{{r.title}}</a></p>
    <button v-if="matches.length>limit" class="secondary" @click="limit+=20">さらに表示</button>
   </section>

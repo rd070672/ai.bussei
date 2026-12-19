@@ -1,4 +1,5 @@
 <script setup>
+import MlLink from './MlLink.vue'
 import {computed,ref,watch} from 'vue'
 import Figure from './Figure.vue'
 import {save} from './research.mjs'
@@ -33,6 +34,7 @@ function output(){save('coatings',['figure','series',views[key.value][1],views[k
  <div class="controls">
   <label>比較する特性<select v-model="key"><option v-for="(v,k) in views" :key="k" :value="k">{{v[0]}}</option></select></label>
   <button class="export push" @click="output" :disabled="!show.length">選択した系列をCSVで保存</button>
+  <MlLink v-if="key==='e'&&show.length>=2" name="coatings" :rows="visible.map(i=>raw[i])"/>
  </div>
  <div class="checks"><label v-for="(n,i) in names" :key="n"><input type="checkbox" v-model="visible" :value="i">{{n}}</label></div>
  <div v-if="show.length" class="workspace">

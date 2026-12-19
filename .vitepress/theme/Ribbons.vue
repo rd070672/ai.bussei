@@ -1,4 +1,5 @@
 <script setup>
+import MlLink from './MlLink.vue'
 import {ref,computed,watch} from 'vue'
 import {unique,save,fmt} from './research.mjs'
 import Axes from './Axes.vue'
@@ -27,15 +28,16 @@ function nearest(e,s){
  const [a,b]=domain.value,log=a+(p.x-80)/574*(b-a)
  focus.value=s.points.reduce((u,v)=>Math.abs(x(u)-log)<Math.abs(x(v)-log)?u:v)
 }
-function output(){
- save('ribbons',['material','thickness_um','Jp_mT','frequency_Hz','mu_real','mu_imag','loss_J_m3','file','line','method'],rows.value.map(r=>[...r,level.value==null?'VNA':'fluxmetric']),'Bussei.jp / selected frequencies and samples, source file and line retained')
+function output(write=save){
+ write('ribbons',['material','thickness_um','Jp_mT','frequency_Hz','mu_real','mu_imag','loss_J_m3','file','line','method'],rows.value.map(r=>[...r,level.value==null?'VNA':'fluxmetric']),'Bussei.jp / selected frequencies and samples, source file and line retained')
 }
 </script>
 <template>
  <div class="controls">
   <label>測定法・励磁条件<select v-model="level"><option :value="null">伝送線路法（VNA）</option><option v-for="n in levels" :key="n" :value="n">磁束計法　Jp = {{n}} mT</option></select></label>
   <label>縦軸<select v-model="key"><option v-for="j in level===null?[4,5]:[4,5,6]" :key="j" :value="j">{{fields[j]}}</option></select></label>
-  <span>{{fmt(rows.length)}} 点</span><button class="export push" @click="output" :disabled="!rows.length">測定値をCSVで保存</button>
+  <span>{{fmt(rows.length)}} 点</span><button class="export push" @click="output()" :disabled="!rows.length">測定値をCSVで保存</button>
+  <MlLink :output="output" :disabled="!rows.length"/>
  </div>
  <div class="workspace">
   <section class="chart">

@@ -1,4 +1,5 @@
 <script setup>
+import MlLink from './MlLink.vue'
 import {computed,ref,shallowRef,watch} from 'vue'
 import {save} from './research.mjs'
 import {line,num,unique} from './atlas.mjs'
@@ -42,6 +43,7 @@ function output(){
   <label>測定<select v-model="scan" @change="clear"><option v-for="(r,i) in rows" :value="i" :key="r[2]">{{label(r[1])}} ・ {{i+1}}</option></select></label>
   <label v-for="(_,j) in [a,b]" :key="j">標準 {{j?'B':'A'}}<select :value="j?b:a" @change="j?b=$event.target.value:a=$event.target.value"><option v-for="n in names" :value="n" :key="n">{{label(n)}}</option></select></label>
   <button class="export push" @click="output">CSVで保存</button>
+  <MlLink v-if="!own" :name="element==='Mn'?'mn':'xanes'" :rows="rows"/>
  </div>
  <div class="workspace">
   <section class="chart">

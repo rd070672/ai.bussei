@@ -1,0 +1,116 @@
+import {Matrix,EigenvalueDecomposition} from 'ml-matrix'
+import {UMAP} from 'umap-js'
+import {forest} from './ml-forest.mjs'
+
+export const limits={rf:5000,pca:100000,tsne:1000,umap:5000}
+export function random(seed=42){
+ return ()=>{
+  seed=(Math.imul(seed,1664525)+1013904223)>>>0
+  return seed/4294967296
+ }
+}
+export function standardize(X){
+ const n=X.length,avg=X[0].map(()=>0),sd=avg.slice()
+ for(const row of X)for(let j=0;j<avg.length;j++)avg[j]+=row[j]/n
+ for(const row of X)for(let j=0;j<avg.length;j++)sd[j]+=(row[j]-avg[j])**2/(n-1)
+ for(let j=0;j<avg.length;j++){
+  sd[j]=Math.sqrt(sd[j])
+  if(X.every(row=>row[j]===X[0][j])||!Number.isFinite(sd[j])||sd[j]===0)throw Error('説明変数の'+(j+1)+'列目が一定、または数値範囲外です。選択から外してください。')
+ }
+ return X.map(r=>r.map((v,j)=>(v-avg[j])/sd[j]))
+}
+export function pca(X){
+ const x=new Matrix(X)
+ const e=new EigenvalueDecomposition(x.transpose().mmul(x),{assumeSymmetric:true})
+ const values=e.realEigenvalues,idx=values.map((_,i)=>i).sort((a,b)=>values[b]-values[a])
+ const total=values.reduce((s,v)=>s+v,0)
+ const variance=idx.map(i=>Math.max(0,values[i])/total)
+ const axes=idx.slice(0,2).map(i=>e.eigenvectorMatrix.getColumn(i))
+ return {xy:x.mmul(new Matrix(axes).transpose()).to2DArray(),axes,variance}
+}
+
+// Exact symmetric t-SNE with a binary search for the entropy of each row.
+export function tsne(X,perplexity,rng,notify){
+ const n=X.length,p=new Float64Array(n*n),q=new Float64Array(n*n)
+ for(let i=0;i<n;i++){
+  let min=Infinity
+  for(let j=0;j<n;j++){
+   if(i===j)continue
+   let d=0
+   for(let k=0;k<X[i].length;k++)d+=(X[i][k]-X[j][k])**2
+   q[i*n+j]=d;min=Math.min(min,d)
+  }
+  let low=0,high=Infinity,beta=1,sum
+  for(let step=0;step<50;step++){
+   sum=0
+   let weighted=0
+   for(let j=0;j<n;j++){
+    if(j===i)continue
+    const d=q[i*n+j]-min
+    const w=Math.exp(-beta*d)
+    p[i*n+j]=w;sum+=w;weighted+=w*d
+   }
+   const delta=Math.log(sum)+beta*weighted/sum-Math.log(perplexity)
+   if(Math.abs(delta)<1e-6)break
+   if(delta>0)low=beta
+   else high=beta
+   beta=high===Infinity?2*beta:(low+high)/2
+  }
+  for(let j=0;j<n;j++)p[i*n+j]/=sum
+ }
+ for(let i=0;i<n;i++)for(let j=0;j<i;j++)p[i*n+j]=(p[i*n+j]+p[j*n+i])/(2*n)
+ const y=Float64Array.from({length:2*n},()=>.0002*(rng()-.5))
+ const vel=new Float64Array(2*n),g=vel.slice(),gain=vel.slice().fill(1)
+ const eta=Math.max(10,n/12)
+ for(let t=0;t<450;t++){
+  let z=0
+  for(let i=0;i<n;i++)for(let j=0;j<i;j++){
+   const dx=y[2*i]-y[2*j],dy=y[2*i+1]-y[2*j+1]
+   const w=1/(1+dx*dx+dy*dy)
+   z+=2*w;q[i*n+j]=w
+  }
+  g.fill(0)
+  const factor=t<90?4:1
+  for(let i=0;i<n;i++)for(let j=0;j<i;j++){
+   const w=q[i*n+j],f=4*(factor*p[i*n+j]-w/z)*w
+   const a=f*(y[2*i]-y[2*j]),b=f*(y[2*i+1]-y[2*j+1])
+   g[2*i]+=a;g[2*j]-=a;g[2*i+1]+=b;g[2*j+1]-=b
+  }
+  const center=[0,0]
+  for(let k=0;k<y.length;k++){
+   gain[k]=g[k]*vel[k]<0?gain[k]+.2:Math.max(.01,gain[k]*.8)
+   vel[k]=(t<90?.5:.8)*vel[k]-eta*gain[k]*g[k]
+   y[k]+=vel[k];center[k%2]+=y[k]/n
+  }
+  for(let k=0;k<y.length;k++)y[k]-=center[k%2]
+  if(t%15===0)notify(t/450)
+ }
+ return X.map((_,i)=>[y[2*i],y[2*i+1]])
+}
+
+export function analyze({method,X,y,groups,seed,neighbors,minDist},notify=()=>{}){
+ const rng=random(seed)
+ const ids=Array.from({length:X.length},(_,i)=>i)
+ const limit=limits[method]
+ if(ids.length>limit){
+  for(let i=0;i<limit;i++){
+   const k=i+Math.floor(rng()*(ids.length-i))
+   ;[ids[i],ids[k]]=[ids[k],ids[i]]
+  }
+  ids.length=limit
+  ids.sort((a,b)=>a-b)
+ }
+ const rows=ids.map(i=>X[i]),m=rows.length
+ if(m<(method==='rf'?20:method==='pca'?3:6))throw Error('有効な行が不足しています。選択した列の欠測を確認してください。')
+ if(method==='rf'){
+  const res=forest(rows,ids.map(i=>y[i]),ids.map(i=>groups[i]),rng,notify)
+  if(!res.pred.every(Number.isFinite)||!Number.isFinite(res.rmse))throw Error('予測値が数値範囲外です。単位を調整してください。')
+  return {...res,ids:res.test.map(i=>ids[i]),xy:res.test.map((i,k)=>[y[ids[i]],res.pred[k]])}
+ }
+ const z=standardize(rows)
+ if(method==='pca')return {...pca(z),ids}
+ const k=Math.min(neighbors,method==='umap'?m-1:Math.max(2,Math.floor((m-1)/3)))
+ const xy=method==='tsne'?tsne(z,k,rng,notify):new UMAP({nComponents:2,nNeighbors:k,minDist,nEpochs:250,random:rng}).fit(z,i=>{if(i%10===0)notify(i/250)})
+ if(!xy.every(r=>r.every(Number.isFinite)))throw Error('座標を計算できませんでした。近傍数や列を変更してください。')
+ return {xy,ids,k}
+}
