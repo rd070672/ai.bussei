@@ -13,11 +13,11 @@ hero:
       text: データを探す
       link: "#catalog"
     - theme: alt
-      text: 解析と比較
-      link: "#research"
+      text: 物質を探す
+      link: "#discovery"
     - theme: alt
-      text: 解析例を見る
-      link: "#examples"
+      text: データを解析する
+      link: "#research"
     - theme: alt
       text: ベンチマーク
       link: "#benchmarks"

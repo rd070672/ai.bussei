@@ -1,6 +1,6 @@
 <script setup>
 import {computed,ref,onMounted,onUnmounted} from 'vue'
-import {sections,examples,filterDirectory,projects,benchmarks} from './directory.mjs'
+import {sections,examples,filterDirectory,analyses,analysisLink,discovery,benchmarks} from './directory.mjs'
 const term=ref(''),field=ref('')
 const shown=computed(()=>filterDirectory(field.value,term.value))
 const count=computed(()=>shown.value.reduce((n,[,rows])=>n+rows.length,0))
@@ -12,17 +12,27 @@ onUnmounted(()=>window.removeEventListener('hashchange',legacy))
 </script>
 <template>
  <div class="bussei-frame explorer directory">
-  <section id="research">
-   <header class="heading"><h2>解析と比較</h2><a href="#catalog">データベースへ ↓</a></header>
-   <nav class="lab-list" aria-label="解析と比較">
-    <a v-for="[key,title,detail] in projects" :key="key" :href="'/'+key"><strong>{{title}}</strong><span>{{detail}}</span></a>
-    <a href="/ml"><strong>データの機械学習</strong><span>収録データやCSVで回帰・SHAP・次元削減を実行</span></a>
+  <p class="how">初めての方は、目的から選んでください。数値や出典を調べるときは<a class="link" href="#catalog">データベース</a>、手順を試すときは<a class="link" href="#examples">解析例</a>から始められます。</p>
+  <section id="discovery">
+   <header class="heading"><h2>物質探索</h2></header>
+   <p class="how">目標物性を決め、候補を絞り込みます。組成や相安定性を比較し、元データで条件を確認してください。</p>
+   <nav class="lab-list" aria-label="物質探索">
+    <a v-for="[key,title,detail] in discovery" :key="key" :href="'/'+key"><strong>{{title}}</strong><span>{{detail}}</span></a>
    </nav>
+  </section>
+  <section id="research">
+   <header class="heading"><h2>データの解析</h2><a href="#examples">解析例へ ↓</a></header>
+   <section v-for="[kind,items] in analyses" :key="kind" class="catalog-section">
+    <h3>{{kind}}</h3>
+    <nav class="lab-list" :aria-label="kind">
+     <a v-for="[key,title,detail] in items" :key="key" :href="'/'+key"><strong>{{title}}</strong><span>{{detail}}</span></a>
+    </nav>
+   </section>
   </section>
   <section id="catalog">
    <header class="heading"><h2>データベース</h2><a href="/local">手元のCSVを使う →</a></header>
    <p class="lab-note"><a class="link" href="/about#datasets">データ別の収録範囲・原論文・利用条件</a>　<a class="link" href="/properties">10物性の相関・機械学習・候補探索 →</a></p>
-   <p class="how">グラフや表でデータを絞り込み、そのまま機械学習に使ったり、CSVで保存したりできます。</p>
+   <p class="how">タイトルを選ぶと収録値と出典を確認できます。下の解析リンクでは、各データに適した手法を選択した状態で開きます。</p>
    <div class="find">
     <input type="search" aria-label="データベースを検索" placeholder="検索　例　鉄損、XAFS、鋼" v-model="term">
     <span role="status">{{count}} 件</span>
@@ -34,9 +44,10 @@ onUnmounted(()=>window.removeEventListener('hashchange',legacy))
    <section v-for="[name,rows] in shown" :key="name" class="catalog-section">
     <h3>{{name}}</h3>
     <nav class="lab-list" :aria-label="name">
-     <a v-for="[key,title,detail] in rows" :key="key" :href="key==='xafs'?'/ml?data=xafs':'/'+key">
-      <strong>{{title}}</strong><span>{{detail}}</span>
-     </a>
+     <div class="data-entry" v-for="[key,title,detail] in rows" :key="key">
+      <a :href="key==='xafs'?'/ml?data=xafs':'/'+key"><strong>{{title}}</strong><span>{{detail}}</span></a>
+      <a class="next-method" :href="analysisLink(key)[0]">{{analysisLink(key)[1]}} →</a>
+     </div>
     </nav>
    </section>
   </section>
@@ -56,7 +67,13 @@ onUnmounted(()=>window.removeEventListener('hashchange',legacy))
  </div>
 </template>
 <style scoped>
-#research{margin-bottom:46px}
+#research,#discovery,#catalog{scroll-margin-top:145px;margin:40px 0}
+.directory .data-entry a:after{content:none}
+.directory .data-entry :is(strong,span){display:block}
+.data-entry{min-width:0;border-bottom:1px solid var(--line);padding:15px 0}
+.directory .data-entry a{display:block;padding:0;border:0}
+.directory .data-entry .next-method{font-size:13px;margin-top:8px;color:var(--vp-c-brand-1);font-weight:600}
+.directory .data-entry a:hover{text-decoration:underline}
 .directory :is(#examples,#benchmarks){scroll-margin-top:145px;margin:58px 0;padding-top:30px;border-top:2px solid var(--line)}
 .how{margin-top:10px;color:var(--muted)}
 .find{display:flex;gap:16px;align-items:center;margin:22px 0 14px}

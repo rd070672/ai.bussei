@@ -25,8 +25,7 @@
 .series-entrance .VPHome .VPHero.VPHomeHero .actions .alt:hover {background:#203452}
 @media(max-width:767px){
  .series-entrance .VPHome .VPHero.VPHomeHero {
-   background-position:center,center,right center;
-   background-image:linear-gradient(180deg,#020c2499,transparent),linear-gradient(90deg,#041029bb,#04102930),var(--cover);
+   background-image:linear-gradient(180deg,#020c2499,transparent),linear-gradient(90deg,#041029d9,#041029a6 67%,#04102914 94%),var(--cover);
  }
 }
 @media(max-width:500px){
@@ -139,4 +138,22 @@
 }
 @media(max-width:369px){
  .series-entrance .VPHome .VPHero.VPHomeHero .actions .VPButton{font-size:12px;padding:0 7px}
+}
+
+@media(max-width:767px){
+  .series-entrance .VPHome .VPHero.VPHomeHero {
+    --cover:url("/images/home-mobile.webp");
+    background-position:center,center,89% center;
+  }
+}
+
+@media(min-width:768px) and (max-width:960px){
+ .VPNav .VPNavBarMenu :is(.VPNavBarMenuLink,.VPFlyout > .button){padding-inline:5px;font-size:14px}
+}
+
+@media(max-width:520px){
+  .series-entrance .VPHome .VPHero.VPHomeHero .actions {
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:320px;
+  }
+  .series-entrance .VPHome .VPHero.VPHomeHero .actions .VPButton {width:100%;padding-inline:4px}
 }

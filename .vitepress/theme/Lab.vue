@@ -1,7 +1,7 @@
 <script setup>
 import References from './References.vue'
 import StudyTrail from './StudyTrail.vue'
-import {examples} from './directory.mjs'
+import {examples,parentPage} from './directory.mjs'
 import ResetButton from './ResetButton.vue'
 import {shallowRef,ref,onMounted} from 'vue'
 import {useData} from 'vitepress'
@@ -42,9 +42,9 @@ onMounted(load)
 </script>
 <template>
  <main class="bussei-frame explorer lab" :class="'lab-'+name">
-  <StudyTrail :name="name" :title="page.title"/>
+  <StudyTrail :name="name"/>
   <header class="heading"><div><h1>{{page.title}}</h1><p>{{page.description}}</p></div>
-   <ResetButton v-if="data" @reset="restore"
+   <ResetButton v-if="data&&['ml','local','properties','magnetostriction','core','transport','glass','glassmd','composites','xanes'].includes(name)" @reset="restore"
      :confirm-reset="hasFile ? '読み込んだCSVを画面から外します。元のファイルは変更されません。初期状態に戻しますか？' : ''" />
   </header>
   <References v-if="source && name!=='supercon'" :entries="[name]" details/>
@@ -56,7 +56,7 @@ onMounted(load)
   <p v-else class="empty" role="status">データを読み込んでいます…</p>
   <footer class="references">
    <nav>
-    <a href="/#catalog">← データベースに戻る</a>
+    <a :href="'/#'+parentPage(name)[0]">← {{parentPage(name)[1]}}に戻る</a>
     <template v-if="name==='ml'">
      <a href="/pilot">機械学習の解析例を見る →</a>
      <a href="/benchmark">データ別の精度を確認する →</a>

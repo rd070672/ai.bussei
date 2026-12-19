@@ -186,8 +186,11 @@ onMounted(()=>{
    <XafsPlot v-if="table.spectra" :table="table" @filter="filterScans"/>
    <p class="lab-note" v-if="table.note">{{table.note}}</p>
   <h2 class="step"><span>2</span>解析方法を選ぶ<a v-if="answer" class="link jump" href="#analysis-results">結果へ ↓</a></h2>
-  <div class="ml-tabs" aria-label="解析方法">
-    <button v-for="(text,k) in methods" :key="k" :aria-pressed="method===k" @click="method=k;if(predictive&&target<0)defaults();execute()">{{text}}</button>
+  <div v-for="[kind,prediction] in [['物性を予測する・要因を調べる（回帰）',true],['似た試料を探す・分布を見る（次元削減）',false]]" :key="kind">
+   <h3 class="method-kind">{{kind}}</h3>
+   <div class="ml-tabs" role="group" :aria-label="kind">
+    <button v-for="k in Object.keys(methods).filter(k=>supervised(k)===prediction)" :key="k" :aria-pressed="method===k" @click="method=k;if(predictive&&target<0)defaults();execute()">{{methods[k]}}</button>
+   </div>
    </div>
    <p class="method-hint">{{hints[method]}}</p>
    <div class="controls ml-config">
@@ -255,7 +258,7 @@ onMounted(()=>{
 .step span{display:grid;place-items:center;border-radius:50%;width:26px;height:26px;background:var(--vp-c-brand-soft);color:var(--accent-ink);font-size:14px}
 .method-hint,.handoff{font-size:14px;margin-top:12px;color:var(--muted)}
 .ml-panel .ml-source{border-top:0;padding:0}
-.ml-panel .ml-tabs{margin-top:0}
+.method-kind{font-size:14px;margin:16px 0 0;font-weight:650}.ml-panel .ml-tabs{margin-top:0}
 .ml-panel .ml-tabs button{font-size:15px}
 @media(max-width:630px){.ml-panel .ml-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px}.ml-panel .ml-tabs button{font-size:14px;line-height:1.5}.ml-panel .ml-source{gap:7px 10px}.ml-panel .ml-source .secondary{padding:6px 10px}.ml-panel .ml-source .small{font-size:12px}.ml-source a{font-size:14px}.ml-panel .ml-config .push{width:100%}}
 .ml-compare{display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px;margin-bottom:14px;color:var(--muted)}

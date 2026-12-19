@@ -3,7 +3,6 @@ import References from './References.vue'
 import StudyTrail from './StudyTrail.vue'
 import MlLink from './MlLink.vue'
 import {parseCsv} from './local-csv.mjs'
-import ResetButton from './ResetButton.vue'
 import { ref, shallowRef, computed, onMounted, nextTick, watch } from 'vue'
 import Scatter from './Scatter.vue'
 import { fields, matches, csv, system, number, neighbors } from './materials.mjs'
@@ -39,15 +38,6 @@ async function load(){
   }catch {failed.value=true}
 }
 onMounted(load)
-const version=ref(0)
-function restore() {
-  reset()
-  selectedId.value='mp-13'
-  sortKey.value='material_id'
-  ascending.value=true
-  page.value=0
-  version.value++
-}
 function reset() {
   term.value=''; crystal.value=''; group.value=''
 }
@@ -80,7 +70,7 @@ function analyze(send){
 
 <template>
   <main class="bussei-frame explorer" id="database">
-    <StudyTrail name="elastic" title="無機結晶の弾性特性"/>
+    <StudyTrail name="elastic"/>
     <header class="heading">
       <div>
         <h1 class="elastic-title">無機結晶の弾性特性</h1>
@@ -88,7 +78,6 @@ function analyze(send){
           <a href="/about#rights">出典と利用条件</a></p>
       </div>
       <div class="row">
-      <ResetButton v-if="db" @reset="restore" />
       <button type="button" class="export" :disabled="!results.length" @click="download">
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
           <path d="M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5"/>
@@ -131,7 +120,7 @@ function analyze(send){
               <h3 id="graph">物性値の比較</h3>
               <a href="/about#fields">物理量と単位</a>
             </div>
-            <Scatter :key="version" :rows="filtered" :selected="picked" @choose="row=>select(row,'plot')" />
+            <Scatter :rows="filtered" :selected="picked" @choose="row=>select(row,'plot')" />
             <div class="legend">
               <span>クラスタ</span>
               <button v-for="c in groups" :class="'group-'+c" :key="c" @click="group=group===c?'':c"

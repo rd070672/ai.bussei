@@ -102,7 +102,7 @@ function download(){
     <label>シード値<input type="number" min="0" v-model.number="seed" @change="run"></label>
     <button @click="seed=(seed+1)>>>0;run()">初期点を変える</button>
    </div>
-   <button @click="reset">初期表示に戻す</button>
+   <button @click="reset">探索条件を戻す</button>
   </template>
   <p role="alert" v-if="error">{{error}}</p>
   <p v-else-if="!answer">候補を読み込んでいます…</p>

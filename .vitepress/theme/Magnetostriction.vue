@@ -1,6 +1,7 @@
 <script setup>
 import {computed,nextTick,onMounted,ref,shallowRef,reactive,watch} from 'vue'
-import {records,sources} from './magnetostriction-data.mjs'
+import ProtocolFields from './ProtocolFields.vue'
+import {matchesProtocol,measurement,sampleForm,records,sources} from './magnetostriction-data.mjs'
 import {convertedErrors,finite,grouped,describe,predict,validate,lambda} from './magnetostriction.mjs'
 import {save} from './research.mjs'
 import MagnetostrictionLibrary from './MagnetostrictionLibrary.vue'
@@ -18,7 +19,7 @@ async function load(){
   table.value=t
  }catch{failed.value=true}
 }
-onMounted(load)
+onMounted(()=>{library.value=new URLSearchParams(location.search).get('view')!=='predict';load()})
 const families=[...new Set(records.map(r=>r.family))]
 const types=[...new Set(records.map(r=>r.type))]
 const library=ref(true),kernelChoice=ref('auto')
@@ -40,10 +41,10 @@ import DosMagnetism from './DosMagnetism.vue'
 import {temperatureOK,composition,publicationCV} from './magnetostriction.mjs'
 import {combinedFeatures} from './alloy-features.mjs'
 const temperature=ref('normal'),exact=ref(false),extended=ref(true),form=ref(''),source=ref(''),includeSpontaneous=ref(false)
-const sampleClass=r=>r.specimen?.startsWith('薄膜')?'薄膜':r.specimen?.startsWith('単結晶')?'単結晶':r.specimen||'未確認'
+const protocol=ref('')
 const displayTemp=r=>r.type!=='実験'?'—':r.temp===0?'約 0 K':finite(r.temp)?r.temp+' K':r.temp??'未確認'
 const rows=computed(()=>records.filter(r=>[r.l100,r.l111,r.b1,r.b2].some(finite)&&(!type.value||type.value===r.type)&&(!family.value||r.family===family.value)
- &&temperatureOK(r,temperature.value)&&(!exact.value||!r.approx)&&(!form.value||sampleClass(r)===form.value)
+ &&temperatureOK(r,temperature.value)&&(!exact.value||!r.approx)&&matchesProtocol(r,form.value,protocol.value)
  &&(!source.value||r.ref===source.value)&&(includeSpontaneous.value||!r.spontaneous)))
 const visible=computed(()=>rows.value.filter(r=>[r.formula,r.family,r.condition,r.type,r.method,r.field,r.specimen,r.growth,displayTemp(r),sources[r.ref-1][0]].join(' ').toLowerCase().includes(search.value.trim().toLowerCase())))
 const groups=computed(()=>table.value?grouped(rows.value,key.value,table.value,extended.value):[])
@@ -56,13 +57,13 @@ const targetName=computed(()=>({l100:'lambda100_ppm',l111:'lambda111_ppm',b1:'B1
 const header=computed(()=>['formula',targetName.value,...features.value.header])
 const matrix=computed(()=>groups.value.map((g,i)=>[g.formula,g.y,...features.value.rows[i]]))
 function transfer(send){
- send('magnetostriction',header.value,matrix.value,label.value+'（'+unit.value+'）・'+(type.value||'実験・計算を統合')+'・'+(family.value||'全材料系')+'。選択範囲の組成別中央値。Magpie 132 指標と追加 14 指標のうち変動のある列を解析します。','selected')
+ send('magnetostriction',header.value,matrix.value,label.value+'（'+unit.value+'）・'+(type.value||'実験・計算を統合')+'・'+(family.value||'全材料系')+'・'+(form.value||'全形態')+'・'+(protocol.value||'全手法')+'。選択範囲の組成別中央値。Magpie 132 指標と追加 14 指標のうち変動のある列を解析します。','selected')
 }
 function exportFeatures(){
  save('magnetostriction-features',[...header.value,'reference_urls'],matrix.value.map((row,i)=>[...row,[...new Set(rows.value.filter(r=>groups.value[i].formulas.has(r.formula)&&finite(r[key.value])).map(r=>sources[r.ref-1][1]))].join(' ')]))
 }
 function allRows(){
- type.value='';family.value='';search.value='';form.value='';source.value='';temperature.value='all';exact.value=false;includeSpontaneous.value=true
+ type.value='';family.value='';search.value='';form.value=protocol.value='';source.value='';temperature.value='all';exact.value=false;includeSpontaneous.value=true
 }
 function reset(){
  allRows();kernelChoice.value='auto';type.value='実験';includeSpontaneous.value=false;temperature.value='normal'
@@ -82,7 +83,7 @@ const known=computed(()=>groups.value.find(r=>r.key===q.value?.key))
 const model=computed(()=>!indirect.value||method.value==='model')
 const inputB=computed(()=>model.value?estimate.value?.value:state.value.b)
 const result=computed(()=>indirect.value?lambda(axis.value,inputB.value,state.value.s):estimate.value?.value)
-const samples=computed(()=>records.filter(r=>finite(r[is100.value?'b1':'b2'])&&finite(r[is100.value?'diff':'c44'])))
+const samples=computed(()=>records.filter(r=>matchesProtocol(r,form.value,protocol.value)&&finite(r[is100.value?'b1':'b2'])&&finite(r[is100.value?'diff':'c44'])))
 const sample=ref('')
 function applySample(){
  const r=samples.value[Number(sample.value)]
@@ -92,7 +93,7 @@ function applySample(){
  state.value.s=r[is100.value?'diff':'c44']
  type.value=r.type;family.value=''
 }
-watch([axis,method,indirect],()=>{
+watch([axis,method,indirect,form,protocol],()=>{
  sample.value=''
  if(indirect.value&&method.value==='model'){
   const matching=samples.value.filter(a=>a.formula===formula.value.trim()&&a.type===type.value)
@@ -106,12 +107,15 @@ watch([axis,method,indirect],()=>{
 })
 async function fromLibrary(r){
  library.value=false
+ const selected=[form.value,protocol.value]
  reset()
+ form.value=selected[0];protocol.value=selected[1]
  type.value=r.type
  temperature.value='all'
- includeSpontaneous=!!r.spontaneous
+ includeSpontaneous.value=!!r.spontaneous
  indirect.value=!finite(r.l100)&&!finite(r.l111)&&(finite(r.b1)||finite(r.b2))
- axis.value=finite(r.l111)&&!finite(r.l100)||finite(r.b2)&&!finite(r.b1)&&indirect.value?111:100
+ const use111=indirect.value?!finite(r.b1):!finite(r.l100)
+ axis.value=use111?111:100
  method.value='model'
  await nextTick()
  example(r)
@@ -130,8 +134,8 @@ function example(r){
 const fmt=(x,n=2)=>finite(x)?Number(x.toFixed(n)).toLocaleString('ja-JP',{maximumFractionDigits:n}):'—'
 const number=computed(()=>table.value?new Set(records.map(r=>composition(r.formula,table.value).key)).size:0)
 function download(){
- save('magnetostriction',['formula','family','type','condition','method','specimen','temperature','field','growth','figure_estimate','approx_composition','original_3lambda_over_2_ppm','conversion','location','lambda100_ppm','lambda111_ppm','B1_MPa','B2_MPa','C11_GPa','C12_GPa','C44_GPa','C11_minus_C12_GPa','citation','url'],
-  visible.value.map(r=>[r.formula,r.family,r.type,r.condition,r.method,r.specimen,displayTemp(r),r.field,r.growth,+r.approx,+r.compositionApprox,r.raw,r.conversion,r.locator,r.l100,r.l111,r.b1,r.b2,r.c11,r.c12,r.c44,r.diff,...sources[r.ref-1]]))
+ save('magnetostriction',['formula','family','type','condition','method','specimen','sample_form','magnetostriction_method','temperature','field','growth','figure_estimate','approx_composition','original_3lambda_over_2_ppm','conversion','location','lambda100_ppm','lambda111_ppm','B1_MPa','B2_MPa','C11_GPa','C12_GPa','C44_GPa','C11_minus_C12_GPa','citation','url'],
+  visible.value.map(r=>[r.formula,r.family,r.type,r.condition,r.method,r.specimen,sampleForm(r),measurement(r),displayTemp(r),r.field,r.growth,+r.approx,+r.compositionApprox,r.raw,r.conversion,r.locator,r.l100,r.l111,r.b1,r.b2,r.c11,r.c12,r.c44,r.diff,...sources[r.ref-1]]))
 }
 function cvCsv(){
  save('magnetostriction-cv',['formula','family','target','unit','reference','out_of_fold','data_type','width','kernel','references'],
@@ -149,7 +153,7 @@ function cvCsv(){
  <p v-if="failed" role="alert">元素データを取得できませんでした。<button class="link" @click="load">再試行</button></p>
  <p v-else-if="!table" role="status">元素データを読み込んでいます…</p>
  <template v-else>
-  <MagnetostrictionLibrary v-if="library" :table="table" :number="number" @select="fromLibrary"/>
+  <MagnetostrictionLibrary v-if="library" v-model:form="form" v-model:protocol="protocol" :table="table" :number="number" @select="fromLibrary"/>
   <template v-else>
   <div id="ms-input" class="ms-line">
    <div class="ms-switch" role="group" aria-label="結晶方位">
@@ -167,13 +171,13 @@ function cvCsv(){
    <span>立方晶・微小ひずみ・応力ゼロ。式では B と C の単位をそろえます。<a href="#ms-ref-2">[2]</a> <a href="#ms-ref-3">[3]</a></span>
   </div>
   <details class="ms-filter">
-   <summary>文献と学習の条件　{{rows.length}} 件中 {{label}} は {{rows.filter(r=>finite(r[key])).length}} 件・{{groups.length}} 組成</summary>
+   <summary>文献と学習の条件　{{form||"全形態"}}・{{protocol||"全手法"}}　{{rows.length}} 件中 {{label}} は {{rows.filter(r=>finite(r[key])).length}} 件・{{groups.length}} 組成</summary>
    <div class="ms-line">
     <label>カーネル<select v-model="kernelChoice"><option value="auto">標準（λ₁₀₀ は有理二次）</option><option value="gaussian">ガウス</option><option value="rational">有理二次</option></select></label>
     <label>測定温度<select v-model="temperature">
      <option value="normal">250 K 以上・室温・温度不明</option><option value="rt">室温明記・280〜320 K</option><option value="low">250 K 未満</option><option value="all">全温度</option>
     </select></label>
-    <label>試料<select v-model="form"><option value="">すべて</option><option v-for="s in new Set(records.map(sampleClass))" :key="s">{{s}}</option></select></label>
+    <ProtocolFields v-model:form="form" v-model:protocol="protocol"/>
     <label class="ms-source">出典<select v-model="source"><option value="">すべて</option><option v-for="([title],i) in sources" :key="i" :value="i+1">[{{i+1}}] {{title}}</option></select></label>
    </div>
    <div class="ms-line">
@@ -181,7 +185,7 @@ function cvCsv(){
     <label class="toggle"><input type="checkbox" v-model="includeSpontaneous">自発格子ひずみからの換算を含む</label>
     <button class="link" @click="reset">初期条件に戻す</button>
    </div>
-   <p>温度の指定は実験値だけに適用します。出典を変えても種別・材料系の条件を保ちます。方向別の文献を確認するには、下の表で「方向別の全件を表示」を選んでください。</p>
+   <p>形態・測定法は学習データの絞り込みに使用し、説明変数には含めません。温度の指定は実験値だけに適用します。出典を変えても種別・材料系の条件を保ちます。方向別の文献を確認するには、下の表で「方向別の全件を表示」を選んでください。</p>
   </details>
   <p v-if="model" class="lab-note">{{type||'実験・計算の混合'}}　{{type&&type!=='実験'?'':({normal:'250 K 未満を除外（温度不明を含む）',rt:'室温明記・280〜320 K',low:'250 K 未満',all:'全温度'})[temperature]}}　{{exact?'本文・表のみ':'図の概算を含む'}}。同じ組成の複数条件は中央値を使います。</p>
   <p v-if="includeSpontaneous&&rows.some(r=>r.spontaneous)" class="ms-warn">自発格子ひずみからの換算値を含めています。定義の違いに注意してください。</p>

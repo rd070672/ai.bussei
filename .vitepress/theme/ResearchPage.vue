@@ -2,20 +2,17 @@
 import {useData} from 'vitepress'
 import {computed,ref} from 'vue'
 import ResetButton from './ResetButton.vue'
-import {projects,benchmarks,category} from './directory.mjs'
+import StudyTrail from './StudyTrail.vue'
+import {parentPage} from './directory.mjs'
 const {page}=useData()
 const version=ref(0)
-const section=computed(()=>{
- const key=page.value.relativePath.replace(/\.md$/,'')
- if(benchmarks.some(([k])=>k===key))return ['benchmarks','ベンチマーク',benchmarks]
- if(category(key)&&!projects.some(([k])=>k===key))return ['catalog','データベース',[]]
- return ['research','解析と比較',projects]
-})
+const name=computed(()=>page.value.relativePath.replace(/\.md$/,''))
+const section=computed(()=>parentPage(name.value))
 </script>
 <template>
  <main class="bussei-frame explorer lab research">
-  <nav class="crumb"><a href="/">AI</a>　/　<a :href="'/#'+section[0]">{{section[1]}}</a>　/　{{page.title}}</nav>
-  <header class="heading"><h1>{{page.title}}</h1><ResetButton confirm-reset="表示と入力を初期状態に戻しますか？" @reset="version++"/></header>
+  <StudyTrail :name="name"/>
+  <header class="heading"><h1>{{page.title}}</h1><ResetButton v-if="section[0]==='discovery'||section[0]==='research'" confirm-reset="表示と入力を初期状態に戻しますか？" @reset="version++"/></header>
   <p class="intro">{{page.description}}</p>
   <div class="source-line"><slot name="source"/></div>
   <div :key="version"><slot/></div>

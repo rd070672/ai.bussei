@@ -1,13 +1,3 @@
-export const projects=[
- ['magnetostriction','磁歪定数の予測','組成からの予測と磁気弾性・電子状態に基づく推定'],
- ['properties','物性別の相関と候補探索','10物性の特徴量・機械学習・パレート比較'],
- ['papers?view=outlook','研究テーマの将来性分析','論文の構成比と次期の試算を過去の予測誤差と比較'],
- ['papers?view=graph','材料と物性の知識グラフ','材料と物性・現象を結ぶ論文を調べる'],
- ['papers?view=gaps','未開拓領域の探索','共起の少ないテーマを抽出し、関連する論文の組を探す'],
- ['descriptors','材料記述子の生成','組成式から原子半径差、電気陰性度差、VECなどを計算'],
- ['micrographs','材料組織・磁区画像の解析','粒径分布、面積率、磁区幅、反転領域を画像から測る'],
- ['inverse','多目的最適化と逆設計','複数の目標物性から合金組成の候補を探す'],
-]
 export const benchmarks=[
  ['benchmark','材料データの機械学習評価','回帰の予測誤差と次元削減による近傍の保存率'],
  ['mlip','機械学習ポテンシャルの比較','Matbench Discovery の結晶安定性とエネルギー誤差'],
@@ -65,4 +55,41 @@ export function filterDirectory(field,search){
 }
 export function category(key){
  return sections.find(([,rows])=>rows.some(([name])=>name===key))?.[0]
+}
+
+const catalogEntry=key=>sections.flatMap(([,rows])=>rows).find(r=>r[0]===key)
+export const discovery=[
+ catalogEntry('magnets'),
+ ['properties','物性別の相関と候補探索','10物性の特徴量・機械学習・パレート比較'],
+ ['inverse','多目的最適化と逆設計','複数の目標物性から合金組成の候補を探す']
+]
+export const analyses=[
+ ['組成・物性',[
+  ['descriptors','材料記述子の生成','組成式を原子半径差・電気陰性度差・VECなどの数値に変換'],
+  ['magnetostriction?view=predict','磁歪定数の予測','試料形態・測定法を指定し、組成から方向別の磁歪を推定'],
+  ['ml','回帰と次元削減','収録データから物性を予測し、似た試料を地図で比較'],
+  ['local','手元のCSVを解析','表を読み込み、説明変数と目的変数を選んで解析']
+ ]],
+ ['画像・スペクトル',[
+  ['micrographs','材料組織・磁区画像の解析','粒径分布、面積率、磁区幅、反転領域を画像から測定'],
+  catalogEntry('xanes'),['ml?data=xafs&method=pca','XAFSの主成分分析','吸収端を選んでスペクトル形状の近い試料を比較']
+ ]],
+ ['論文・研究動向',[
+  ['papers?view=outlook','研究テーマの将来性分析','論文の構成比と次期の試算を過去の予測誤差と比較'],
+  ['papers?view=graph','材料と物性の知識グラフ','材料と物性・現象を結ぶ論文を調べる'],
+  ['papers?view=gaps','未開拓領域の探索','共起の少ないテーマを抽出し、関連する論文の組を探す']
+ ]]
+]
+export const projects=analyses.flatMap(([,items])=>items)
+export function parentPage(key){
+ if(discovery.some(([k])=>k===key))return ['discovery','物質探索',discovery]
+ if(benchmarks.some(([k])=>k===key))return ['benchmarks','ベンチマーク',benchmarks]
+ if(category(key))return ['catalog','データベース',[]]
+ return ['research','解析',projects]
+}
+export function analysisLink(key){
+ if(key==='layered')return ['/layered','剥離エネルギー・物性で絞り込む']
+ if(key==='magnetostriction')return ['/magnetostriction?view=predict','測定条件を選んで磁歪を予測']
+ const predict=['steel','process','core','composites','supercon','magnets','heusler','elastic','dielectric','thermoelectric','ribbons','transport'].includes(key)
+ return ['/ml?data='+key+'&method='+(predict?'rf':'pca'),predict?'物性の予測と要因分析（回帰・SHAP）':'似たデータを探す（主成分分析）']
 }

@@ -93,7 +93,7 @@ function download(){
   <p>元素別の組成と作製法を入力し、同じ合金系をまとめて分割しました。均衡正解率は判定閾値0.5での感度と特異度の平均です。</p>
  </div>
  <Bayes v-if="tab>=2" :key="tab" :multi="tab===3" :comparison="comparison" :benchmarks="data.bayes"/>
- <footer v-if="tab<2"><button @click="download">{{tab===0?'全14件の結果':'表示データ'}}をCSVで保存</button><button @click="reset(tab)">初期表示に戻す</button>
+ <footer v-if="tab<2"><button @click="download">{{tab===0?'全14件の結果':'表示データ'}}をCSVで保存</button>
   <nav v-if="web"><a :href="'/'+origin">元のデータベースを見る →</a><a :href="'/ml?data='+origin">同じデータで解析する →</a><a href="/benchmark">検証結果 →</a></nav>
  </footer>
  <References v-if="tab===0" :entries="comparison.map(c=>c.key)"/>

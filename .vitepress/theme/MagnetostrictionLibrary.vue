@@ -1,12 +1,14 @@
 <script setup>
 import {computed,ref} from 'vue'
-import {records,sources,firstFullText,properties,literatureTable} from './magnetostriction-data.mjs'
+import ProtocolFields from './ProtocolFields.vue'
+import {protocolSummary,matchesProtocol,measurement,sampleForm,records,sources,firstFullText,properties,literatureTable} from './magnetostriction-data.mjs'
 import {grouped,finite,validate,publicationCV} from './magnetostriction.mjs'
 import {combinedFeatures} from './alloy-features.mjs'
 import {save} from './research.mjs'
 import MlLink from './MlLink.vue'
 const props=defineProps({table:Object,number:Number})
 defineEmits(['select'])
+const form=defineModel('form'),protocol=defineModel('protocol')
 const query=ref(''),target=ref(''),type=ref(''),family=ref(''),verified=ref(false)
 const options=Object.keys(properties)
 const title=k=>properties[k].join(' / ')
@@ -18,13 +20,15 @@ const tensor=r=>r.tensor?Object.entries(r.tensor).map(([key,values])=>
 const matched=computed(()=>{
  const words=query.value.trim().normalize('NFKC').toLowerCase().split(/\s+/)
  return records.filter(r=>{
+  if(!matchesProtocol(r,form.value,protocol.value))return false
   if(verified.value&&r.ref<firstFullText||type.value&&r.type!==type.value||family.value&&r.family!==family.value)return false
   if(target.value==='tensor'?!r.tensor:target.value&&!finite(r[target.value]))return false
   const elements=r.formula.replace(/[0-9.]/g,'')
-  const s=[r.formula,elements,r.family,r.condition,r.specimen,r.method,r.doi,r.ref,r.locator,r.temp,...sources[r.ref-1]].join(' ').normalize('NFKC').toLowerCase()
+  const s=[r.formula,elements,r.family,r.condition,sampleForm(r),measurement(r),r.specimen,r.method,r.doi,r.ref,r.locator,r.temp,...sources[r.ref-1]].join(' ').normalize('NFKC').toLowerCase()
   return words.every(w=>s.includes(w))
  })
 })
+const summary=computed(()=>protocolSummary(matched.value,target.value))
 const visible=computed(()=>[...matched.value].sort((a,b)=>target.value&&target.value!=='tensor'?b[target.value]-a[target.value]:b.ref-a.ref))
 const values=r=>options.filter(k=>k!==target.value&&finite(r[k])).map(k=>properties[k][0]+' '+r[k]+' '+properties[k][1]).join('　')
 const eligible=computed(()=>matched.value.filter(r=>!r.matrixOnly&&!r.spontaneous))
@@ -35,13 +39,13 @@ const bySource=computed(()=>canTrain.value?publicationCV(eligible.value,target.v
 function transfer(send){
  const g=groups.value,features=combinedFeatures(g,props.table)
  send('magnetostriction',['formula',title(target.value),...features.header],g.map((r,i)=>[r.formula,r.y,...features.rows[i]]),
-  title(target.value)+'・'+type.value+'。選択した文献値の組成別中央値。試料条件の差を含みます。','selected')
+  title(target.value)+'・'+type.value+'・'+(form.value||'全形態')+'・'+(protocol.value||'全手法')+'。選択した文献値の組成別中央値。試料条件の差を含みます。','selected')
 }
 function download(){
  const {header,values}=literatureTable(visible.value)
  save('magnetostriction-library',header,values)
 }
-function clear(){target.value=query.value=type.value=family.value='';verified.value=false}
+function clear(){form.value=protocol.value=target.value=query.value=type.value=family.value='';verified.value=false}
 </script>
 <template>
  <section class="library">
@@ -50,8 +54,10 @@ function clear(){target.value=query.value=type.value=family.value='';verified.va
    <label>組成・著者・DOI<input v-model="query" type="search" placeholder="例　FeGa、Co2Fe、Nabiałek"></label>
    <label>物性<select v-model="target"><option value="">すべて</option><option v-for="k in options" :key="k" :value="k">{{title(k)}}</option><option value="tensor">非立方晶の λ・b 成分</option></select></label>
    <label>種別<select v-model="type"><option value="">すべて</option><option v-for="s in types" :key="s">{{s}}</option></select></label>
+   <ProtocolFields v-model:form="form" v-model:protocol="protocol"/>
    <label>材料系<select v-model="family"><option value="">すべて</option><option v-for="s in families" :key="s">{{s}}</option></select></label>
   </div>
+  <p class="lab-note">焼結体はバルクに含めます。形態・測定法は予測の学習対象にも適用します。磁化の測定法は各行の方法欄で確認してください。組成、温度や方位も異なるため、測定法だけで値の差は説明できません。</p>
   <div class="ms-line">
    <label class="toggle"><input type="checkbox" v-model="verified">今回本文を確認した追加資料のみ</label>
    <button class="link" @click="clear">条件を解除</button>
@@ -60,6 +66,17 @@ function clear(){target.value=query.value=type.value=family.value='';verified.va
    <a class="link" href="/data/magnetostriction.csv" download>全件 CSV ↓</a>
   </div>
   <p class="lab-note">物性と種別を選ぶと組成ごとの比較ができます。「予測」で組成と材料系を方向別予測に渡せます。<a href="#sources">出典一覧</a></p>
+  <details v-if="summary.length">
+   <summary>試料形態・測定法別の実験値　{{title(target)}}（{{summary.length}} 区分）</summary>
+   <div class="scrolltable" tabindex="0" aria-label="実験条件ごとの分布">
+    <table>
+     <thead><tr><th>試料形態・磁歪測定法</th><th>資料数</th><th>件数</th><th>最小値</th><th>中央値</th><th>最大値</th></tr></thead>
+     <tbody><tr v-for="g in summary" :key="g.label"><th>{{g.label}}</th><td>{{g.refs}}</td><td>{{g.n}}</td>
+      <td v-for="k in ['min','median','max']" :key="k">{{Number(g[k].toPrecision(6))}}</td></tr></tbody>
+    </table>
+   </div>
+   <p class="lab-note">検索結果の実験値を行ごとに集計します。同じ組成の複数条件、図からの概算、母合金のみ判明した試料を含む場合があります。磁化や弾性定数を選択した場合も、区分は磁歪・磁気弾性の測定法です。</p>
+  </details>
   <div v-if="target&&target!=='tensor'" class="ms-result">
    <b>{{title(target)}}　解析対象 {{groups.length}} 組成</b>
    <template v-if="validation">
@@ -80,8 +97,8 @@ function clear(){target.value=query.value=type.value=family.value='';verified.va
      <td v-if="target&&target!=='tensor'">{{r.approx?'≈ ':''}}{{r[target]}}</td>
      <td><a :href="link(r)" :title="sources[r.ref-1][0]">[{{r.ref}}] {{r.locator}}</a><br><a v-if="r.doi" :href="'https://doi.org/'+r.doi">{{r.doi}}</a></td>
      <td>{{r.approx?'図の概算　':''}}{{values(r)}}{{tensor(r)}}</td>
-     <td>{{[r.condition,r.specimen,finite(r.temp)?r.temp+' K':r.temp,r.field,r.growth?'成膜 '+r.growth:''].filter(Boolean).join('・')}}</td>
-     <td>{{[r.method,r.conversion].filter(Boolean).join('・')||'—'}}</td>
+     <td>{{[r.condition,r.specimen||sampleForm(r),finite(r.temp)?r.temp+' K':r.temp,r.field,r.growth?'成膜 '+r.growth:''].filter(Boolean).join('・')}}</td>
+     <td>{{[r.method||measurement(r),r.conversion].filter(Boolean).join('・')||'—'}}</td>
     </tr></tbody>
    </table>
   </div>
