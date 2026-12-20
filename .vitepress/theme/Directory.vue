@@ -17,6 +17,7 @@ onUnmounted(()=>window.removeEventListener('hashchange',legacy))
   <section id="catalog">
    <header class="heading"><h2>データベース</h2><a href="/local">手元のCSVを使う →</a></header>
    <p class="how">材料や物性を選んで、実験値と計算値を調べられます。<a class="link" href="/about#datasets">収録範囲・出典・利用条件 →</a></p>
+   <p class="how"><a class="link" href="/ml">物性の予測と要因分析（回帰・SHAP）</a>でデータセットを選んで解析できます。</p>
    <div class="find">
     <input type="search" aria-label="データベースを検索" placeholder="検索　例　鉄損、XAFS、鋼" v-model="term">
     <span role="status">{{count}} 件</span>
@@ -30,7 +31,7 @@ onUnmounted(()=>window.removeEventListener('hashchange',legacy))
     <nav class="lab-list" :aria-label="name">
      <div class="data-entry" v-for="[key,title,detail] in rows" :key="key">
       <a :href="key==='xafs'?'/ml?data=xafs':'/'+key"><strong>{{title}}</strong><span>{{detail}}</span></a>
-      <a class="next-method" :href="analysisLink(key)[0]">{{analysisLink(key)[1]}} →</a>
+      <a v-if="!analysisLink(key)[0].includes('&method=rf')" class="next-method" :href="analysisLink(key)[0]">{{analysisLink(key)[1]}} →</a>
      </div>
     </nav>
    </section>

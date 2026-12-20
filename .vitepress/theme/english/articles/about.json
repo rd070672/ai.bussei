@@ -1,0 +1,8 @@
+{
+  "Bussei Data &amp; AI は、論文の書誌情報と材料の実験・計算データを可視化し、研究動向や組成と物性の関係を調べるサイトです。": "Bussei Data & AI combines publication records with experimental and computational data. Explore research trends and investigate how composition affects material properties.",
+  "[データベース]では、収録値を比較し、選択したデータを CSV で保存できます。": "Compare values in the [datasets] and download selected rows as a CSV file.",
+  "[機械学習]では、収録データや手元の CSV を使って物性予測や次元削減を試せます。": "Use [machine learning] to predict properties or reduce the dimensionality of a dataset or your own CSV file.",
+  "[論文マップ]では、arXiv の凝縮系物理学分野をカテゴリやキーワードで比較できます。": "Explore condensed matter papers on arXiv by category or keyword in the [paper map].",
+  "[磁歪・磁気弾性]では、文献値を物性と組成で検索し、立方晶の方向別磁歪を予測できます。[出典付きの全件 CSV] には非立方晶の独立成分も収録しています。[原表と理論の出典]を参照してください。": "Search [magnetostriction and magnetoelasticity] by property and composition, or predict directional magnetostriction in cubic crystals. The [complete CSV with sources] includes independent components for noncubic crystals. See the [original tables and theoretical references].",
+  "図やデータを引用する際は、各画面に示した原論文・データセットの著者、版、DOI、利用条件を確認してください。機械学習による推定値は実測値と区別し、抽出条件やモデルの設定を記録してください。": "Before citing a figure or dataset, check the original authors, version, DOI and terms of use. Distinguish model predictions from measurements and record the selection criteria and model settings."
+}

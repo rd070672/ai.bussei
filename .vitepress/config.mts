@@ -7,6 +7,7 @@ const description = 'arXivの研究動向と材料の物性を可視化。二元
 const cover = '/images/home-b.webp'
 export default defineConfig(withEnglish({
   title:'Data & AI | Bussei.jp',lang:'ja-JP',description,srcDir:'src',cleanUrls:true,
+  lastUpdated: true,
   sitemap:{hostname:origin},
   head:[
     ['script', {}, analyticsScript(origin)],
@@ -50,8 +51,5 @@ export default defineConfig(withEnglish({
     nav:[{text:'ホーム',link:'/'},{text:'データベース',link:'/#catalog'},{text:'前処理',items:preprocessing.map(([key,text])=>({text,link:'/'+key}))},{text:'機械学習',items:learning.map(([key,text])=>({text,link:'/'+key}))},{text:'ベンチマーク',items:benchmarks.map(([key,text])=>({text,link:'/'+key}))},{text:'その他',items:[{text:'このサイトについて',link:'/about'},{text:'プライバシーポリシー',link:'/privacy'},{text:'お問い合わせ',link:'https://bussei.jp/contact'}]}],
     outline:{label:'目次'},returnToTopLabel:'ページ上部へ',
     busseiLinks:[{icon:'x',link:'https://x.com/antimeron'},{icon:'github',link:'https://github.com/rd070672/ai.bussei'}],
-    footer:{
-      copyright:'© 2026– Bussei.jp. All rights reserved.'
-    }
   }
 }))
