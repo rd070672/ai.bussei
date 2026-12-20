@@ -12,10 +12,9 @@ onUnmounted(()=>window.removeEventListener('hashchange',legacy))
 </script>
 <template>
  <div class="bussei-frame explorer directory">
-  <p class="how">初めての方は、目的から選んでください。数値や出典を調べるときは<a class="link" href="#catalog">データベース</a>、手順を試すときは<a class="link" href="#examples">解析例</a>から始められます。</p>
   <section id="discovery">
    <header class="heading"><h2>物質探索</h2></header>
-   <p class="how">目標物性を決め、候補を絞り込みます。組成や相安定性を比較し、元データで条件を確認してください。</p>
+   <p class="how">目標物性から候補を絞り込み、組成や相安定性を比較します。数値や出典は<a class="link" href="#catalog">データベース</a>で、解析の手順は<a class="link" href="#examples">解析例</a>で確認できます。</p>
    <nav class="lab-list" aria-label="物質探索">
     <a v-for="[key,title,detail] in discovery" :key="key" :href="'/'+key"><strong>{{title}}</strong><span>{{detail}}</span></a>
    </nav>
@@ -67,14 +66,17 @@ onUnmounted(()=>window.removeEventListener('hashchange',legacy))
  </div>
 </template>
 <style scoped>
-#research,#discovery,#catalog{scroll-margin-top:145px;margin:40px 0}
+.explorer.directory{padding-top:40px}
+.directory > section{scroll-margin-top:145px}
+.directory > section + section{margin-top:32px}
+.directory .heading{padding-bottom:10px;border-bottom:2px solid var(--vp-c-brand-1)}
+.directory .heading h2{font-size:1.25rem;line-height:1.6;font-weight:600}
 .directory .data-entry a:after{content:none}
 .directory .data-entry :is(strong,span){display:block}
 .data-entry{min-width:0;border-bottom:1px solid var(--line);padding:15px 0}
 .directory .data-entry a{display:block;padding:0;border:0}
 .directory .data-entry .next-method{font-size:13px;margin-top:8px;color:var(--vp-c-brand-1);font-weight:600}
 .directory .data-entry a:hover{text-decoration:underline}
-.directory :is(#examples,#benchmarks){scroll-margin-top:145px;margin:58px 0;padding-top:30px;border-top:2px solid var(--line)}
 .how{margin-top:10px;color:var(--muted)}
 .find{display:flex;gap:16px;align-items:center;margin:22px 0 14px}
 .find input{flex:1;min-width:0;border:1px solid var(--vp-c-divider);background:var(--wash);border-radius:8px;padding:12px 16px;font-size:16px}

@@ -10,17 +10,31 @@
   .VPNavBarSearch .DocSearch-Button {width:40px;padding:0;justify-content:center}
   .VPNavBarSearch .DocSearch-Search-Icon {margin-right:0}
 }
+/* Review の画像と同じ高さ。ボタンより下の余白を元の 70% にする。 */
 .series-entrance .VPHome .VPHero.VPHomeHero {
-  padding-top:calc(var(--vp-nav-height) + var(--vp-layout-top-height) + clamp(62px,7vw,100px));
-  padding-bottom:calc(clamp(80px,8vw,114px) + clamp(54px,5vw,76px));
+  --base-height:clamp(740px,100svh,848px);
+  --top-gap:clamp(44px,6vw,80px);
+  --buttons-end:calc(348px + var(--top-gap));
+  min-height:calc(var(--buttons-end) + (var(--base-height) - var(--buttons-end)) * .7);
+  padding-top:calc(var(--vp-nav-height) + var(--vp-layout-top-height, 0px) + var(--top-gap));
+  padding-bottom:clamp(32px,4vw,52px);
+}
+@media(max-width:959px){
+  .series-entrance .VPHome .VPHero.VPHomeHero {
+    --base-height:clamp(520px,72svh,740px);
+    --buttons-end:calc(324px + var(--top-gap));
+  }
+}
+@media(max-width:767px){
+  .series-entrance .VPHome .VPHero.VPHomeHero {--buttons-end:316px}
+}
+.series-entrance .VPHome .VPHero.VPHomeHero .actions {justify-content:flex-start}
+.series-entrance .VPHome .VPHero.VPHomeHero {
   background:linear-gradient(180deg,#020c24b5,transparent 45%),
     linear-gradient(90deg,#041029d9 0%, #04102965 38%, transparent 80%),
     #0a1633 var(--cover) center center/cover no-repeat;
 }
-.series-entrance .VPHome .VPHero.VPHomeHero .heading .text {margin:0}
-.series-entrance .VPHero .tagline {line-height:1.6;font-weight:500}
 .series-entrance .VPHome .VPHero.VPHomeHero .tagline {margin-bottom:0}
-.series-entrance .VPHome .VPHero.VPHomeHero .actions {padding-top:30px;justify-content:flex-start}
 .series-entrance .VPHome .VPHero.VPHomeHero .actions .alt {background:#0c1b32ca;border-color:#ffffff91;color:white}
 .series-entrance .VPHome .VPHero.VPHomeHero .actions .alt:hover {background:#203452}
 @media(max-width:767px){
@@ -134,7 +148,6 @@
   .explorer .search input::placeholder {font-size:12px}
   .explorer .sort select {font-size:16px}
   .explorer .pager {padding-right:20px;gap:10px}
-  .series-entrance .VPHome .VPHero.VPHomeHero {padding-block:155px 68px}
 }
 @media(max-width:369px){
  .series-entrance .VPHome .VPHero.VPHomeHero .actions .VPButton{font-size:12px;padding:0 7px}
@@ -151,7 +164,10 @@
  .VPNav .VPNavBarMenu :is(.VPNavBarMenuLink,.VPFlyout > .button){padding-inline:5px;font-size:14px}
 }
 
-@media(max-width:520px){
+@media(min-width:640px) and (max-width:767px){
+  .series-entrance .VPHero .actions .VPButton {padding-inline:12px}
+}
+@media(max-width:639px){
   .series-entrance .VPHome .VPHero.VPHomeHero .actions {
     display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:320px;
   }
