@@ -16,6 +16,7 @@ function makeEnglish(dict,missing=()=>{},found=()=>{}){
    if(m=key.match(/^第(\d+)主成分までの累積寄与率は ([\d.]+)% です。$/))return 'The first '+m[1]+' components explain '+m[2]+'% of the variance.'
    if(m=key.match(/^出典 (.+)$/))return 'Source: '+translate(m[1])
    if(m=key.match(/^(.+) ほか$/))return m[1].replaceAll('、',', ')+', …'
+   if(m=key.match(/^座標（(.+)）$/))return 'Coordinates ('+m[1]+')'
    if(m=key.match(/^(.+?) 座標（(.+)）$/))return m[1]+' · Coordinates ('+m[2]+')'
    if((m=key.match(/^(.+?) \((eV|GPa|K|Pa|T|A\/m)\)$/))&&japanese.test(m[1]))return translate(m[1])+' ('+m[2]+')'
    if(m=key.match(/^([A-Za-z0-9-]+) (\d+)件$/))return m[1]+' ('+m[2]+')'
