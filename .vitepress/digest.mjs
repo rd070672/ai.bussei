@@ -11,8 +11,12 @@ const dir = 'src/public/data/'
 mkdirSync(dir,{recursive:true})
 const literature=literatureTable()
 writeFileSync(dir+'magnetostriction.csv',encode(literature.header,literature.values,'magnetostriction-library'))
+// Retain the reference datasets for reproducible benchmarks. Merge only for exploration.
+const additions=JSON.parse(gunzipSync(readFileSync('data/property-additions.json.gz')))
 for(const file of readdirSync('data/lab').filter(f=>f.endsWith('.json.gz'))){
-  writeFileSync(dir+file.slice(0,-3),gunzipSync(readFileSync('data/lab/'+file)))
+  const bytes=gunzipSync(readFileSync('data/lab/'+file))
+  const more=additions[file.match(/^prop-(gap|moment)\.json\.gz$/)?.[1]]
+  writeFileSync(dir+file.slice(0,-3),more?JSON.stringify(JSON.parse(bytes).concat(more)):bytes)
 }
 copyFileSync('data/history.json',dir+'history.json')
 writeFileSync(dir+'elastic.json',JSON.stringify(database)+'\n')

@@ -28,25 +28,31 @@ def fetch(url, filename, checksum):
     return raw
 
 
-def mxenes(raw):
-    # D. Ontiveros et al. MXgap, DOI 10.5281/zenodo.14858916. Only the main DFT sheet.
+def mxenes(raw, sheet='database_full'):
+    # D. Ontiveros et al. MXgap, DOI 10.5281/zenodo.14858916. The La evaluation sheet has unreliable gap columns.
     book = load_workbook(io.BytesIO(raw), data_only=True, read_only=True)
-    values = book['database_full'].values
+    values = book[sheet].values
     keys = next(values)
     rows = []
     for i, values_row in enumerate(values, 2):
         d = dict(zip(keys, values_row))
         m, x, t, n = d['M_label'], d['X_label'], d['T_label'], d['n']
+        if sheet == 'database_La' and t == 'O' and d['name'].endswith('O2H2'):
+            # Preserve the formula's H without inferring OH adsorption from a conflicting label.
+            t = 'O2H2'
         term = '(' + t + ')' if t in ('OH', 'NH') else t
-        suffix = t[0] + '2H2' if t in ('OH', 'NH') else t + '2'
+        suffix = t[0] + '2H2' if t in ('OH', 'NH') else (t if t == 'O2H2' else t + '2')
         assert d['name'] == f'{m}{n+1}{x}{n}{suffix}'
-        formula = f'{m}{n+1}{x}' + (str(n) if n > 1 else '') + term + '2'
-        rows.append(dict(formula=formula, original=d['name'], jid=f'database_full!{i}',
+        formula = f'{m}{n+1}{x}' + (str(n) if n > 1 else '') + (term if t == 'O2H2' else term + '2')
+        rows.append(dict(formula=formula, original=d['name'], jid=f'{sheet}!{i}',
                          M=m, X=x, T=t, kind=d['stack_label'], hollow=d['hollow_label'], n=n,
                          a=d['a'], width=d['d'], pbe=d['Eg_PBE'], pbe0=d['Eg_PBE0'],
                          mt=(d['dMT1']+d['dMT2'])/2, mx=(d['dMX1']+d['dMX2'])/2))
+        if sheet == 'database_La':
+            rows[-1].pop('pbe')
+            rows[-1].pop('pbe0')
     book.close()
-    assert len(rows) == len({(r['formula'], r['kind'], r['hollow']) for r in rows}) == 4356
+    assert len(rows) == len({(r['formula'], r['kind'], r['hollow']) for r in rows}) == (4356 if sheet == 'database_full' else 396)
     return rows
 
 
@@ -165,9 +171,17 @@ def save(name, rows):
         if v == 'na':
             return None
         return round(float(v), 6) if isinstance(v, (float, np.floating)) else v
-    lines = [json.dumps({k: clean(v) for k, v in r.items()}, allow_nan=False,
-                        separators=(',', ':')) for r in rows]
-    (OUTPUT / (name + '.json')).write_text('[\n' + ',\n'.join(lines) + '\n]\n', encoding='utf8', newline='\n')
+    # Store column names once for the 4,356 MXgap rows. Retain the source row IDs.
+    def encode(v):
+        return json.dumps(v, allow_nan=False, separators=(',', ':'))
+    if name in ('mxene', 'mxene-la'):
+        columns = list(rows[0])
+        lines = [encode([clean(r[k]) for k in columns]) for r in rows]
+        body = '{"columns":' + encode(columns) + ',"rows":[\n' + ',\n'.join(lines) + '\n]}'
+    else:
+        lines = [encode({k: clean(v) for k, v in r.items()}) for r in rows]
+        body = '[\n' + ',\n'.join(lines) + '\n]'
+    (OUTPUT / (name + '.json')).write_text(body + '\n', encoding='utf8', newline='\n')
 
 
 if __name__ == '__main__':
@@ -176,8 +190,9 @@ if __name__ == '__main__':
     two = fetch(D2_URL, 'd2-12-12-2022.json.zip', 'd0ef2601c2d0459e2f2190a53e672c15')
     with zipfile.ZipFile(io.BytesIO(two)) as archive:
         mono, _ = extract(json.loads(archive.read('d2-12-12-2022.json')), True)
-    mx = mxenes(fetch(MX_URL, 'mxgap_database.xlsx', 'd2e21af3c5bf8dac40ededa9d1f3ed6c'))
-    save('mxene', mx)
+    mx = fetch(MX_URL, 'mxgap_database.xlsx', 'd2e21af3c5bf8dac40ededa9d1f3ed6c')
+    save('mxene', mxenes(mx))
+    save('mxene-la', mxenes(mx, 'database_La'))
     save('tmd', mono)
     save('tmd-bulk', three)
     save('ruddlesden-popper', oxides)

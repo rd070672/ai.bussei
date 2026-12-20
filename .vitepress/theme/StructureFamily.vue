@@ -1,11 +1,11 @@
 <script setup>
 import {computed,ref,onMounted,watch} from 'vue'
 import {exportCsv} from './supercon.mjs'
-import {families,tmdBulk,initial,selectRows,series,recordURL,exportRows,cellValue} from './structure-families.mjs'
+import {families,tmdBulk,mxeneLa,initial,selectRows,series,recordURL,exportRows,cellValue} from './structure-families.mjs'
 
-const props=defineProps({name:String,data:Array,bulk:Boolean,query:{type:String,default:''}})
+const props=defineProps({name:String,data:Array,bulk:Boolean,la:Boolean,query:{type:String,default:''}})
 const emit=defineEmits(['query'])
-const family=props.bulk?tmdBulk:families[props.name]
+const family=props.la?mxeneLa:props.bulk?tmdBulk:families[props.name]
 const isMx=props.name==='mxene'
 const hasElastic='bulk' in family.properties
 const kindLabel=family.kindLabel||'積層型'
@@ -58,7 +58,7 @@ const X=computed(()=>scale('x',83,551)),Y=computed(()=>scale('y',286,22))
   </div>
   <div class="row">
    <strong role="status">{{compositions}} 組成・{{rows.length}} 件 / 全 {{data.length}} 件</strong>
-   <button class="export" :disabled="!rows.length" @click="exportCsv(bulk?'tmd-bulk':name,exportRows(rows,columns,family))">絞り込み結果をCSVで保存</button>
+   <button class="export" :disabled="!rows.length" @click="exportCsv(la?'mxene-la':bulk?'tmd-bulk':name,exportRows(rows,columns,family))">絞り込み結果をCSVで保存</button>
   </div>
   <div class="grid-two">
    <section>
@@ -102,6 +102,9 @@ const X=computed(()=>scale('x',83,551)),Y=computed(()=>scale('y',286,22))
     <h2>{{current.formula}}　{{current.kind}}</h2>
     <p v-if="isMx">吸着位置 {{current.hollow}}　<a class="link" :href="'https://doi.org/'+family.doi" target="_blank" rel="noopener">{{current.jid}} ↗</a></p>
     <p v-else><a class="link" :href="recordURL(current.jid)" target="_blank" rel="noopener">{{current.jid}} ↗</a>　{{sgNames[current.sg]}} ({{current.sg}})</p>
+    <nav v-if="!isMx&&(name!=='tmd'||bulk)" class="tools" aria-label="選択した構造をToolsで開く">
+     <a v-for="[path,title] in [['crystal/','結晶構造'],['xrd','粉末XRD'],['tem','電子回折・TEM']]" :key="path" class="link" :href="'https://tools.bussei.jp/tools/'+path+'?jid='+current.jid" target="_blank" rel="noopener">{{title}} ↗</a>
+    </nav>
     <p class="small">散布図の点か表の化学式を選ぶと、ここに計算値が表示されます。</p>
     <dl>
      <template v-for="(label,k) in properties" :key="k">
@@ -142,6 +145,7 @@ const X=computed(()=>scale('x',83,551)),Y=computed(()=>scale('y',286,22))
 .family .ranges input{font-size:14px}
 .family svg text{font-size:17px}
 circle{cursor:pointer}
+.tools{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px}
 .means{font-size:14px;width:100%;text-align:right}
 .means :is(th,td){padding:5px 0;border-bottom:1px solid var(--line)}
 .means :is(th,td):first-child{text-align:left}

@@ -2,18 +2,21 @@
 import {computed,ref} from 'vue'
 import jarvis from './layered.json'
 import mc2d from './mc2d.json'
+import ExtractedLayers from './ExtractedLayers.vue'
+const extracted=ref(false)
 const mc=ref(false)
 const data=computed(()=>mc.value?mc2d:jarvis)
 function switchSource(next){
+ extracted.value=false
  if(mc.value===next)return
  const {q,elements}=f.value
  mc.value=next
  f.value={...init(),q,elements,y:next?4:6}
 }
-const init=()=>({q:'',elements:'',formation:'',exfoliation:'',min:'',max:'',sort:5,asc:true,x:5,y:6,select:'',limit:40})
+const init=()=>({q:'',elements:'',formation:'',exfoliation:'',min:'',max:'',gap:6,sort:5,asc:true,x:5,y:6,select:'',limit:40})
 const f=ref(init())
-const fields=computed(()=>mc.value?['MC2D UUID','化学式','空間群番号','空間群','結合エネルギー rVV10 (meV/Å²)','結合エネルギー DF2-C09 (meV/Å²)','バンドギャップ (eV)','元素数','原子数']:['JARVIS ID','化学式','空間群番号','空間群','形成エネルギー (eV/atom)','剥離エネルギー (meV/atom)','バンドギャップ (eV)','磁気モーメント (μB/cell)','原子数'])
-const axes=[4,5,6,7,8]
+const fields=computed(()=>mc.value?['MC2D UUID','化学式','空間群番号','空間群','結合エネルギー rVV10 (meV/Å²)','結合エネルギー DF2-C09 (meV/Å²)','バンドギャップ (eV)','元素数','原子数']:['JARVIS ID','化学式','空間群番号','空間群','形成エネルギー (eV/atom)','剥離エネルギー (meV/atom)','ギャップ optB88-vdW (eV)','磁気モーメント (μB/cell)','原子数','ギャップ mBJ (eV)','ギャップ HSE (eV)'])
+const axes=computed(()=>mc.value?[4,5,6,7,8]:[4,5,6,7,8,9,10])
 const display=(v,empty='—')=>v==null?empty:typeof v==='number'?Number(v.toPrecision(6)):v
 const ok=(v,k,s)=>s===''||v!=null&&(v-s)*k>=0
 const rows=computed(()=>{
@@ -21,7 +24,7 @@ const rows=computed(()=>{
  const terms=elements.trim().split(/[,、\s]+/).filter(Boolean)
  return data.value.filter(d=>d.slice(0,4).join(' ').toLowerCase().includes(q.trim().toLowerCase())&&
   terms.every(el=>d[1].match(/[A-Z][a-z]?/g)?.includes(el))&&
-  ok(d[4],-1,formation)&&ok(d[5],-1,exfoliation)&&ok(d[6],1,min)&&ok(d[6],-1,max))
+  ok(d[4],-1,formation)&&ok(d[5],-1,exfoliation)&&ok(d[f.value.gap],1,min)&&ok(d[f.value.gap],-1,max))
  .sort((a,b)=>a[sort]==null?+(b[sort]!=null):b[sort]==null?-1:(asc?1:-1)*(sort>=4||sort===2?a[sort]-b[sort]:String(a[sort]).localeCompare(String(b[sort]),'en',{numeric:true})))
 })
 const plotted=computed(()=>rows.value.filter(r=>r[f.value.x]!=null&&r[f.value.y]!=null))
@@ -35,7 +38,7 @@ function order(i){
  f.value.asc=f.value.sort!==i||!f.value.asc;f.value.sort=i
 }
 function save(){
- const headers=mc.value?['optimized_2D_structure_uuid','formula','space_group_number','space_group','binding_rVV10_meV_A2','binding_DF2_C09_meV_A2','PBE_gap_eV','species','atoms','source','license','processing']:['jid','formula','space_group_number','space_group','formation_eV_atom','exfoliation_meV_atom','gap_eV','magmom_uB_cell','atoms','source','license','processing']
+ const headers=mc.value?['optimized_2D_structure_uuid','formula','space_group_number','space_group','binding_rVV10_meV_A2','binding_DF2_C09_meV_A2','PBE_gap_eV','species','atoms','source','license','processing']:['jid','formula','space_group_number','space_group','formation_eV_atom','exfoliation_meV_atom','gap_eV','magmom_uB_cell','atoms','mBJ_gap_eV','HSE_gap_eV','source','license','processing']
  const text=[headers,...rows.value.map(r=>[...r,mc.value?'D. Campi et al. / MC2D 10.24435/materialscloud:36-nd':'K. Choudhary / JARVIS-DFT 10.6084/m9.figshare.6815705.v8','https://creativecommons.org/licenses/by/4.0/',mc.value?'Bussei.jp optimized structures, eV/A2 to meV/A2, filtered':'Bussei.jp column selection and filtering'])]
  const a=document.createElement('a')
  a.href=URL.createObjectURL(new Blob(['\ufeff'+text.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n')],{type:'text/csv'}));a.download=mc.value?'mc2d-layered.csv':'jarvis-layered.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
@@ -44,9 +47,12 @@ function save(){
 <template>
   <div>
    <div class="pick" aria-label="データの出典">
-    <button :aria-pressed="!mc" @click="switchSource(false)">JARVIS-DFT　1,103 件</button>
-    <button :aria-pressed="mc" @click="switchSource(true)">Materials Cloud（MC2D）　2,742 件</button>
+    <button :aria-pressed="!extracted&&!mc" @click="switchSource(false)">JARVIS-DFT　1,103 件</button>
+    <button :aria-pressed="!extracted&&mc" @click="switchSource(true)">Materials Cloud（MC2D）　2,742 件</button>
+    <button :aria-pressed="extracted" @click="extracted=true">MC2D 追加記録　336 件</button>
    </div>
+   <ExtractedLayers v-if="extracted"/>
+   <template v-else>
    <p class="scope">{{mc?'MC2D の単層構造について、面積当たりの結合エネルギー（DF2-C09、rVV10）と PBE バンドギャップを比較できます。形成エネルギーと磁気モーメントはこの配布ファイルに含まれません。これらの物性は JARVIS-DFT で検索できます。':'JARVIS-DFT の二次元材料。形成エネルギー、剥離エネルギー、バンドギャップ、磁気モーメントを確認できます。'}} 出典を切り替えると、検索語と元素だけを引き継ぎます。異なる出典の数値は合算しません。</p>
    <div class="grid-two">
     <section class="editor">
@@ -56,13 +62,14 @@ function save(){
       <label>含む元素（すべて）<input type="search" v-model="f.elements" placeholder="例　Mo S"></label>
       <label>{{mc?'結合エネルギー rVV10 上限 (meV/Å²)':'形成エネルギー上限 (eV/atom)'}}<input type="number" v-model.number="f.formation" step=".05" placeholder="指定なし"></label>
       <label>{{mc?'結合エネルギー DF2-C09 上限 (meV/Å²)':'剥離エネルギー上限 (meV/atom)'}}<input type="number" v-model.number="f.exfoliation" placeholder="指定なし"></label>
+      <label v-if="!mc">絞り込むギャップ<select v-model="f.gap" @change="f.y=f.gap"><option :value="6">optB88-vdW</option><option :value="9">mBJ</option><option :value="10">HSE</option></select></label>
       <label>バンドギャップ下限 (eV)<input type="number" step=".1" min="0" v-model.number="f.min"></label>
       <label>バンドギャップ上限 (eV)<input type="number" step=".1" min="0" v-model.number="f.max"></label>
      </div>
      <div class="bar"><strong>{{rows.length}} 件</strong><button class="export" :disabled="!rows.length" @click="save">該当する材料をCSVで保存</button></div>
      <p v-if="!current" role="alert">条件に一致する材料がありません。上限を緩めるか、元素記号の大文字・小文字を確認してください。</p>
      <div v-else><h2>{{current[1]}}</h2><p class="identifier">{{current[0]}}</p>
-      <p v-for="i in [3,4,5,6,7,8]" :key="i">{{fields[i]}}　<b>{{display(current[i],'未収録')}}</b></p>
+      <p v-for="i in [3,...axes]" :key="i">{{fields[i]}}　<b>{{display(current[i],'未収録')}}</b></p>
      </div>
     </section>
     <section class="answers">
@@ -79,6 +86,7 @@ function save(){
     <tbody><tr v-for="r in rows.slice(0,f.limit)" :key="r[0]" :class="{chosen:r===current}"><td v-for="(v,j) in r" :key="j"><button class="link" v-if="j===1" @click="f.select=r[0]">{{v}}</button><template v-else>{{display(v)}}</template></td></tr></tbody>
    </table></div>
    <button v-if="rows.length>f.limit" class="export" @click="f.limit+=100">さらに表示</button>
+   </template>
   </div>
 </template>
 <style scoped>

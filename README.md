@@ -214,3 +214,11 @@ npm run docs:build
 - 「磁気弾性から間接予測」にある DOS は、[NIMS DXMag](https://www.nims.go.jp/group/spintheory/database/electronic_dos/) の PDOS_json_full_cubic_241229 を使用。T. Tadano, [HeuslerDB_elecDOS](https://doi.org/10.48505/nims.5794)、[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。各計算の UUID は CSV に保存されます。加工した値の定義は画面に記載しています。
 - 加工済みファイルを通常のビルドで展開します。再生成時だけ Python 3.11 以上と NumPy 2 以上を用い、取得した元データをリポジトリ外に置いて `python scripts/magnetostriction_dos.py ../fullDOS.tar.xz data/lab/magnetostriction-dos.json.gz` を実行します。異なる版を使うときはハッシュ、列、構造型とテストの再確認が必要です。磁歪との照合は立方晶フルホイスラー内で原子比が一致し、候補が一意のものに限定しています。無ひずみの DOS を Bruno 残差の教師値には使いません。
 - `/descriptors` では基本7指標のみ、または追加14列と Magpie の重複しない130列を含む統合版を選べます。CSV に目的物性を含めて選択すると、別の測定結果を説明変数に混ぜずに `/ml` へ移動できます。定義は `src/descriptors.md` と `.vitepress/theme/alloy-features.mjs` にあります。
+
+### 既存資料の横断利用
+
+`python scripts/extend_properties.py CACHE --tools ../tools-bussei` は、層状物質の JSON の生成後に実行します。CACHE に d2-12-12-2022.json.zip と jdft_3d-9-24-2025.json.zip を用意してください。--tools を省略すると AI の追加分だけ更新できます。
+
+- data/property-additions.json.gz は単層・MXgap・MC2D の値と JARVIS-DFT 3D v11 の追加分です。K. Choudhary、D. Campi ほか、D. Ontiveros ほかの CC BY 4.0 の各資料を利用します。追加分は .vitepress/digest.mjs で画面用の gap / moment にのみ統合し、回帰ベンチマークの固定入力は保持します。
+- Tools には層状物質4群に対応した423個の計算セルの格子と全原子の分率座標を出力します。各ページと構造ファイルに出典を表示します。
+- La 系の構造量と MC2D の追加記録はそれぞれ scripts/layered_families.py と scripts/mc2d.py の生成物です。単層のギャップ列は scripts/layered.py で再生成します。

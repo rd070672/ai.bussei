@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {analysisLink,parentPage} from '../.vitepress/theme/directory.mjs'
-import {families,tmdBulk,initial,selectRows,series,exportRows,source,cellValue} from '../.vitepress/theme/structure-families.mjs'
+import {families,tmdBulk,expandMXene,initial,selectRows,series,exportRows,source,cellValue} from '../.vitepress/theme/structure-families.mjs'
 
 const read=name=>JSON.parse(readFileSync(new URL('../.vitepress/theme/'+name+'.json',import.meta.url)))
 const oxides=read('delafossite'),max=read('max-phase')
@@ -73,7 +73,7 @@ test('軸・範囲・相関・CSVで欠測とゼロを区別する',()=>{
 })
 
 test('MXgap 全726組成の積層と吸着位置を原表の行に対応付ける',()=>{
- const data=read('mxene'),family=families.mxene
+ const data=expandMXene(read('mxene')),family=families.mxene
  const configs=new Map()
  for(const [i,d] of data.entries()){
   assert.equal(d.jid,'database_full!'+(i+2))
@@ -104,7 +104,8 @@ test('TMD 単層とバルクを区別し MoS2 のギャップと出典を確認�
   assert.equal(rows.filter(r=>Number.isFinite(r.exfoliation)).length,exfol)
   assert.ok(rows.every(r=>family.types.includes(r.kind)&&['S','Se','Te'].includes(r.X)))
   const subset=selectRows(rows,{...initial(family),q:'MoS2',kind:key==='tmd'?'1H':'2H'})
-  assert.deepEqual(subset.map(r=>r.gap).sort(),key==='tmd'?[1.658]:[0.92,0.922,0.955,0.958])
+  assert.deepEqual(subset.map(r=>r.gap).sort(),key==='tmd'?[1.658]:[0.92,0.922,0.958])
+  if(key==='tmd-bulk')assert.equal(rows.find(r=>r.jid==='JVASP-51').kind,'3R')
   if(key==='tmd')assert.ok(rows.every(r=>!('spacing' in r)))
   else assert.ok(rows.every(r=>r.separation>0&&Math.abs(r.spacing-r.width-r.separation)<2e-6))
   assert.ok(exportRows(subset,{jid:'ID'},family)[1][2].includes(key==='tmd'?'6815705.v8':'6815699.v11'))

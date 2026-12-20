@@ -40,7 +40,7 @@ onUnmounted(()=>window.removeEventListener('hashchange',legacy))
     <button v-for="name in ['',...sections.map(s=>s[0])]" :key="name" :aria-pressed="field===name" @click="field=name">{{name||'すべて'}}</button>
    </div>
    <p v-if="!count" class="empty">該当するデータがありません。<button class="link" @click="term='';field=''">絞り込みを解除</button></p>
-   <section v-for="[name,rows] in shown" :key="name" class="catalog-section">
+   <section v-for="[name,rows] in shown" :key="name" :id="name==='層状物質'?'layered-materials':undefined" class="catalog-section">
     <h3>{{name}}</h3>
     <nav class="lab-list" :aria-label="name">
      <div class="data-entry" v-for="[key,title,detail] in rows" :key="key">

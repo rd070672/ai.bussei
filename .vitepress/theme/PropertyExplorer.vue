@@ -1,19 +1,24 @@
 <script setup>
 import {ref,shallowRef,computed,watch,onMounted,onBeforeUnmount,nextTick} from 'vue'
-import {catalog,db,url,kind,family,elements,frontier,searches,rare} from './property-meta.mjs'
+import {pairedIds,credit,catalog,db,url,kind,family,elements,frontier,searches,rare} from './property-meta.mjs'
 import {columns,labels,corr} from './property-math.mjs'
 import {fmt,save,encode} from './research.mjs'
 import PropertyChart from './PropertyChart.vue'
 import ML from './ML.vue'
-const key=ref('moment'),mode=ref('view'),source=ref(''),group=ref(''),element=ref(''),structure=ref(''),type=ref(''),query=ref(''),field=ref('')
+const key=ref('moment'),mode=ref('view'),source=ref([]),multi=ref(false),group=ref(''),element=ref(''),structure=ref(''),type=ref(''),query=ref(''),field=ref('')
 const strict=ref(true),session=ref(0)
 const spinGroup={L21:'SG 225',Xa:'SG 216',C1b:'SG 216',D022:'SG 139'}
 const data=shallowRef([]),table=shallowRef(null),spin=shallowRef([]),busy=ref(true),failure=ref('')
 const direction=ref('abs'),metric=ref(0),k=ref(45),log=ref(false),term=ref(''),offset=ref(0),paint=ref(false)
 const scores=shallowRef([]),progress=ref(0),training=shallowRef(null),preparing=ref(''),chosen=ref([])
 const spec=computed(()=>catalog[key.value]),sources=computed(()=>spec.value[2].split(' '))
+const sourceCounts=computed(()=>{
+ const counts=new Map()
+ for(const r of data.value)counts.set(r[2],(counts.get(r[2])||0)+1)
+ return counts
+})
 const featureNames=computed(()=>table.value?labels(table.value):[])
-const unit=computed(()=>(key.value==='tc'&&source.value!=='ck'?'磁気秩序温度（Curie / Néel）':spec.value[0])+'（'+spec.value[1]+'）')
+const unit=computed(()=>(key.value==='tc'&&source.value[0]!=='ck'?'磁気秩序温度（Curie / Néel）':spec.value[0])+'（'+spec.value[1]+'）')
 const a=ref(''),b=ref(''),theme=ref('magnet'),onlyFront=ref(false),bound=ref(50)
 let controller,ticket=0,worker
 const ordered=(rows,fn)=>[...new Set(rows.map(fn))].filter(Boolean).sort((a,b)=>a.localeCompare(b,'ja',{numeric:true}))
@@ -22,7 +27,7 @@ const space=computed(()=>ordered(data.value,r=>r[4]))
 const fields=computed(()=>key.value==='mce'?[...new Set(data.value.map(r=>r[7][1]))].sort((a,b)=>a-b):[])
 const eligible=computed(()=>{
  const tokens=element.value.trim().split(/[ ,、]+/).filter(Boolean)
- return data.value.filter(r=>(!source.value||source.value===r[2])&&(!type.value||kind(r[2])===type.value)&&(!group.value||r[8]===group.value)&&(!structure.value||r[4]===structure.value)&&(!field.value||r[7][1]===field.value)&&(!query.value||r[0].includes(query.value.trim())||r[3]===query.value.trim())&&(!tokens.length||tokens.every(t=>elements(r[6]).includes(t))))
+ return data.value.filter(r=>(!source.value.length||source.value.includes(r[2]))&&(!type.value||kind(r[2])===type.value)&&(!group.value||r[8]===group.value)&&(!structure.value||r[4]===structure.value)&&(!field.value||r[7][1]===field.value)&&(!query.value||r[0].includes(query.value.trim())||r[3]===query.value.trim())&&(!tokens.length||tokens.every(t=>elements(r[6]).includes(t))))
 })
 const keys=computed(()=>eligible.value.map(r=>r[6]))
 const count=computed(()=>new Set(keys.value).size)
@@ -36,9 +41,17 @@ const explain=j=>j<132?meanings[Math.floor(j/6)]+'の'+['最小値','最大値',
 const abbr=s=>s?.replace('MagpieData ','').replace('fraction_','原子分率 ')
 const val=n=>n==null?'—':Number(n.toPrecision(5)).toString()
 const link=k=>db[k][0]+' · '+kind(k)
+function chooseSource(id){
+ type.value=''
+ if(!id){source.value=[];return}
+ if(!multi.value){source.value=[id];return}
+ source.value=source.value.includes(id)?source.value.filter(s=>s!==id):[...source.value,id]
+}
 function reset(){
- group.value=element.value=type.value=source.value=structure.value=query.value=field.value=''
- if(key.value==='tc'&&mode.value==='view')source.value='ck'
+ source.value=[]
+ multi.value=false
+ group.value=element.value=type.value=structure.value=query.value=field.value=''
+ if(key.value==='tc'&&mode.value==='view')source.value=['ck']
  strict.value=true;chosen.value=[];term.value='';paint.value=false;log.value=key.value==='ion'
 }
 async function load(id,view='view'){
@@ -85,7 +98,7 @@ function compare(){
  }
  return result
 }
-const matches=computed(()=>['jg mb','dA dF','nd nk'].some(pair=>pair.includes(a.value)&&pair.includes(b.value)))
+const matches=computed(()=>pairedIds(a.value,b.value))
 const study=computed(()=>searches[theme.value])
 function explore(){
  const result=[],pool=new Map()
@@ -109,14 +122,14 @@ const vx=computed(()=>visible.value.map(r=>r[0])),vy=computed(()=>visible.value.
 const vgroups=computed(()=>visible.value.map(p=>p[3][8]))
 const axis=computed(()=>mode.value==='pareto'?study.value.slice(2,4):[db[a.value][0],db[b.value][0]].map(s=>s+'（'+spec.value[1]+'）'))
 function pairCsv(){
- const desc=rs=>rs.map(r=>[r[0],r[4],r[5],r[1],r[3],url(r[2])].join(' / ')).join(' | ')
+ const desc=rs=>rs.map(r=>[r[0],r[4],r[5],r[1],r[3],url(r[2]),credit(r[2])].filter(v=>v!=='').join(' / ')).join(' | ')
  save('comparison',['formula',...axis.value,'hull_meV_atom','front','records_1','records_2','note'],points.value.flatMap(([x,y,z,r,l,t],i)=>onlyFront.value&&!front.value.has(i)?[]:[[r[0],x,y,theme.value==='magnet'&&mode.value==='pareto'?z:'',mode.value==='pareto'?front.value.has(i):'',desc(l||[r]),desc(t||[]),mode.value==='pareto'?study.value[4]:matches.value&&strict.value?'同一ID':'組成別中央値']]))
 }
 function switchMode(m){
  if(busy.value)return
  const id=m==='pareto'?study.value[1]:key.value
  if(m==='pareto'||mode.value==='pareto')load(id,m)
- else{source.value=key.value==='tc'&&m==='view'?'ck':'';type.value='';mode.value=m;onlyFront.value=false}
+ else{multi.value=false;source.value=key.value==='tc'&&m==='view'?['ck']:[];type.value='';mode.value=m;onlyFront.value=false}
 }
 function rank(){
  worker?.terminate();scores.value=[];progress.value=0;offset.value=0
@@ -137,7 +150,13 @@ watch([eligible,metric,mode,log],()=>{
  timer=setTimeout(rank,180)
 })
 onBeforeUnmount(()=>{ticket++;controller?.abort();worker?.terminate();clearTimeout(timer)})
-onMounted(()=>load('moment'))
+onMounted(async()=>{
+ const params=new URLSearchParams(location.search)
+ const id=params.get('property'),src=params.get('source')
+ if(!['gap','moment'].includes(id))return load('moment')
+ await load(id)
+ if(key.value===id&&sources.value.includes(src))source.value=[src]
+})
 const defaults=computed(()=>featureNames.value.map((_,i)=>i).filter(i=>i<132&&i%6===3))
 const use=computed(()=>chosen.value.length?chosen.value:defaults.value)
 const csvMode=ref('selected')
@@ -148,14 +167,14 @@ async function exportRows(train=false){
  const names=ids.map(j=>featureNames.value[j])
  const info=['formula','original_formula','family','property_value','unit','source_name','source_id','structure','conditions','source_url','additional_fields','additional_values']
  const packed=[],parts=[]
- const header=[...info,...names]
+ const header=[...info,...names,...(train?[]:['source_credit_license_processing'])]
  preparing.value='準備中'
  try{
   for(let start=0;start<list.length;start+=4000){
    if(list!==eligible.value)return
    const batch=list.slice(start,start+4000)
    const cols=columns(batch.map(r=>r[6]),ids,table.value)
-   const values=batch.map((r,i)=>[r[6],r[0],r[8],r[1],spec.value[1],db[r[2]][0],r[3],r[4],r[5],url(r[2]),db[r[2]][3]||'',r[7]?JSON.stringify(r[7]):'',...cols.map(c=>c[i])])
+   const values=batch.map((r,i)=>[r[6],r[0],r[8],r[1],spec.value[1],db[r[2]][0],r[3],r[4],r[5],url(r[2]),db[r[2]][3]||'',r[7]?JSON.stringify(r[7]):'',...cols.map(c=>c[i]),...(train?[]:[credit(r[2])])])
    if(train)packed.push(...values)
    else{
     const s=encode(header,values,'properties')
@@ -177,7 +196,7 @@ async function exportRows(train=false){
  }finally{preparing.value=''}
 }
 function rankCsv(){
- save('property-correlations',['property','descriptor','metric','coefficient','n','sources','family','elements','structure','formula_filter','field_T','scale'],sorted.value.map(([j,c])=>[unit.value,featureNames.value[j],metric.value?'Spearman':'Pearson',c,y.value.length,sources.value.filter(s=>(!source.value||s===source.value)&&(!type.value||kind(s)===type.value)).map(url).join(' | '),group.value,element.value,structure.value,query.value,field.value,log.value?'log10':'linear']))
+ save('property-correlations',['property','descriptor','metric','coefficient','n','sources','family','elements','structure','formula_filter','field_T','scale'],sorted.value.map(([j,c])=>[unit.value,featureNames.value[j],metric.value?'Spearman':'Pearson',c,y.value.length,sources.value.filter(s=>(!source.value.length||source.value.includes(s))&&(!type.value||kind(s)===type.value)).map(url).join(' | '),group.value,element.value,structure.value,query.value,field.value,log.value?'log10':'linear']))
 }
 watch(chosen,()=>training.value=null)
 </script>
@@ -196,10 +215,13 @@ watch(chosen,()=>training.value=null)
  <p v-else-if="failure" role="alert">{{failure}} <button class="link" @click="load(key,mode)">再試行</button></p>
  <template v-else>
  <h2>{{mode==='pareto'?study[0]:unit}}</h2>
- <p class="lab-note">{{mode==='pareto'?study[4]:key==='tc'&&source!=='ck'?'DXMag の計算値はキュリー温度とネール温度を含みます。文献のキュリー温度とは別に表示します。':spec[3]}}</p>
+ <p class="lab-note">{{mode==='pareto'?study[4]:key==='tc'&&source[0]!=='ck'?'DXMag の計算値はキュリー温度とネール温度を含みます。文献のキュリー温度とは別に表示します。':spec[3]}}</p>
+ <p class="lab-note" v-if="mode!=='pareto'&&['moment','gap'].includes(key)">統合版では各構造・手法の値を別々の行に保持します。3D 追加分は JARVIS 2025年版から2022年版との重複を除いた計算です。<a href="/about#property-data">収録条件</a></p>
  <div v-if="mode==='view'" class="chips">
-  <button v-if="key!=='tc'&&sources.length>1" :aria-pressed="!source" @click="source='';type=''">統合版　{{fmt(data.length)}}</button>
-  <button v-for="s in sources" :key="s" :aria-pressed="source===s" @click="source=s;type=''">{{link(s)}}</button>
+  <label v-if="key!=='tc'&&sources.length>1"><input type="checkbox" v-model="multi" @change="source=source.slice(0,1)"> 出典を複数選択</label>
+  <button v-if="key!=='tc'&&sources.length>1" :aria-pressed="!source.length" @click="chooseSource('')">全出典の統合版　{{fmt(data.length)}}</button>
+  <button v-for="s in sources" :key="s" :aria-pressed="source.includes(s)" @click="chooseSource(s)">{{link(s)}}　{{fmt(sourceCounts.get(s)||0)}}</button>
+  <p v-if="multi" class="lab-note" role="status">{{source.length?source.length+' 出典を選択中':'出典の指定がないため全件を表示しています。'}}</p>
  </div>
  <p v-if="mode==='compare'&&sources.length<2">現在この物性は1出典です。磁気モーメントやバンドギャップなど、複数のデータがある物性を選んでください。</p>
  <template v-else>
@@ -208,7 +230,7 @@ watch(chosen,()=>training.value=null)
    <label>横軸<select v-model="a" @change="a===b&&(b=sources.find(s=>s!==a))"><option v-for="s in sources.filter(s=>s!=='ck')" :value="s" :key="s">{{link(s)}}</option></select></label>
    <label>縦軸<select v-model="b"><option v-for="s in sources.filter(s=>s!=='ck')" :disabled="s===a" :value="s" :key="s">{{link(s)}}</option></select></label>
   </template>
-  <label v-if="mode==='view'&&!source&&new Set(sources.map(kind)).size>1">データ種別<select v-model="type"><option value="">すべて</option><option v-for="s in new Set(sources.map(kind))" :key="s">{{s}}</option></select></label>
+  <label v-if="mode==='view'&&!source.length&&new Set(sources.map(kind)).size>1">データ種別<select v-model="type"><option value="">すべて</option><option v-for="s in new Set(sources.map(kind))" :key="s">{{s}}</option></select></label>
   <label v-if="mode==='pareto'&&theme==='spin'"><span><input type="checkbox" v-model="strict"/> 空間群が一致する組だけ</span></label>
   <label v-if="mode==='compare'&&matches"><span><input type="checkbox" v-model="strict"/> 同一材料IDだけ</span></label>
   <label>材料系<select v-model="group"><option value="">すべての系</option><option v-for="s in families" :key="s">{{s}}</option></select></label>
@@ -303,7 +325,7 @@ watch(chosen,()=>training.value=null)
 .tabs button,.chips button{border-radius:8px;background:var(--vp-c-bg-soft);padding:10px 8px;line-height:1.5;font-weight:600}
 .tabs button[aria-pressed=true],.chips button[aria-pressed=true]{background:var(--vp-c-brand-soft);color:var(--accent-ink);box-shadow:inset 0 0 0 1px var(--vp-c-brand-1)}
 .switch,.chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.chips{margin:10px 0}.chips button{font-size:14px;padding:6px 10px}
+.chips{margin:10px 0}.chips label{display:flex;align-items:center;gap:5px;font-size:14px}.chips .lab-note{width:100%;margin:0}.chips button{font-size:14px;padding:6px 10px}
 .switch{gap:22px;border-bottom:1px solid var(--line)}
 .switch button{padding:9px 0;font-weight:600;border-bottom:3px solid transparent}
 .switch button[aria-pressed=true]{border-color:var(--vp-c-brand-1);color:var(--accent-ink)}

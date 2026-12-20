@@ -52,6 +52,15 @@ export const families={
  }
 }
 
+const {width,a,mt,mx}=families.mxene.properties
+export const mxeneLa={
+ ...families.mxene,example:'La2CBr2',properties:{width,a,mt,mx},axes:['width','a'],
+ processing:'database_La から構造量を抽出、上下表面の距離を平均、原表 T_label が O で組成に H を含む終端は O2H2 と表示'
+}
+export function expandMXene({columns,rows}){
+ return rows.map(row=>Object.fromEntries(columns.map((key,i)=>[key,row[i]])))
+}
+
 export function initial(family){
  return {q:'',sites:{},kind:'',x:family.axes[0],y:family.axes[1],xMin:'',xMax:'',yMin:'',yMax:'',
          sort:'formula',asc:true,selected:''}

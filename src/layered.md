@@ -22,6 +22,10 @@ import ResearchPage from '../.vitepress/theme/ResearchPage.vue'
 
 ## 出典を選ぶ
 
+JARVIS の「絞り込むギャップ」で optB88-vdW（1,103件）、mBJ（246件）、HSE（54件）を選べます。両軸に異なる手法を指定すると同じ構造の計算値を比べられます。[他のデータセットも含めて解析する](/properties?property=gap&source=jg2d)
+
+MC2D 追加記録には、最適化後の UUID がない336件の切り出し構造を収録しました。単層の化学式がない328件は母結晶の化学式で代用せず、物性別の組成解析から除いています。
+
 JARVIS-DFT と MC2D には同じ化学式でも結晶構造や計算条件が異なる結果があります。表、散布図、CSVは選んだ出典だけを対象とします。出典内でも組成で平均せず、構造ごとに行を分けています。
 
 MC2D を選び、化学式に MoS2 を入力すると、結晶構造の異なる単層を比較できます。初期表示の横軸 DF2-C09 と縦軸 rVV10 を見比べると、同じ単層に対する結合エネルギーの計算手法による違いを調べられます。汎関数間で最も有利な母結晶が異なる場合があります。
@@ -45,9 +49,9 @@ MC2D を選び、化学式に MoS2 を入力すると、結晶構造の異なる
 
 D. Campi et al., [The Materials Cloud 2D database](https://doi.org/10.24435/materialscloud:36-nd)（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）。構造最適化後の UUID がある2,742件を抽出し、結合エネルギーを eV/Å² から meV/Å² に換算しました。DF2-C09 は2,529件、rVV10 は1,583件、ギャップの数値は2,261件です。[ACS Nano 17, 11268–11278 (2023)](https://doi.org/10.1021/acsnano.2c11510)
 
-Kamal Choudhary, [JARVIS-DFT, Figshare v8](https://doi.org/10.6084/m9.figshare.6815705.v8)（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）の二次元材料データ d2-12-12-2022 から9列を抽出し、表示名と欠測値を整理しました。[データベースの解説論文](https://doi.org/10.1038/s41524-020-00440-1)
+Kamal Choudhary, [JARVIS-DFT, Figshare v8](https://doi.org/10.6084/m9.figshare.6815705.v8)（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）の二次元材料データ d2-12-12-2022 から11列を抽出し、表示名と欠測値を整理しました。[データベースの解説論文](https://doi.org/10.1038/s41524-020-00440-1)
 
-全1,103件のうち剥離エネルギーは748件に収録されています。欠測値は表で「—」、CSVで空欄にし、該当の軸や条件で比較する際に除外します。バンドギャップは optB88-vdW による計算値です。
+全1,103件のうち剥離エネルギーは748件に収録されています。欠測値は表で「—」、CSVで空欄にし、該当の軸や条件で比較する際に除外します。ギャップの初期表示は optB88-vdW です。
 
 </template>
 </ResearchPage>

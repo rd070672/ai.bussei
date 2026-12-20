@@ -11,9 +11,16 @@ def binding(r,key):
     val=(r.get('binding_energy_per_substructure_per_unit_area_'+key) or {}).get('value')
     return None if val is None else round(val*1000,10)
 rows=[]
-for r in json.loads(raw):
+extracted=[]
+for index,r in enumerate(json.loads(raw),1):
     uid=r.get('optimized_2D_structure_uuid')
-    if not uid or not r.get('formula'):continue
+    if not uid:
+        extracted.append([index,r['as_extracted_2D_structure_uuid'],r.get('formula'),
+                          r.get('initial_3D_formula') or r.get('initial_3D_bulk_formula'),
+                          r.get('initial_3D_source_db'),r.get('initial_3D_db_id'),
+                          r.get('initial_3D_spg'),binding(r,'df2'),binding(r,'rvv10')])
+        continue
+    assert r.get('formula')
     m=re.fullmatch(r'(.+?)\s*\((\d+)\)',r['space_group'])
     symbol,num=(m[1],int(m[2])) if m else (r['space_group'],None)
     rows.append([uid,r['formula'],num,symbol,binding(r,'rvv10'),binding(r,'df2'),
@@ -24,3 +31,6 @@ for col in [4,5,6]:
     print(col,len(vals),min(vals),max(vals))
 out=Path(__file__).resolve().parents[1]/'.vitepress/theme/mc2d.json'
 out.write_text(json.dumps(rows,separators=(',',':'))+'\n',encoding='utf8',newline='\n')
+
+assert len(extracted)==len({r[1] for r in extracted})==336
+out.with_name('mc2d-extracted.json').write_text(json.dumps(extracted,separators=(',',':'))+'\n',encoding='utf8',newline='\n')

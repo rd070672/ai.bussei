@@ -24,7 +24,7 @@ export const sections=[
   ['layered','二次元材料の探索','単層の結合・形成・剥離エネルギーと電子・磁気特性','MC2D Materials Cloud JARVIS 2D 二次元材料 バンドギャップ 磁気モーメント'],
   ['delafossite','デラフォサイト型酸化物の探索','3R・2H型の金属–酸素間距離とバンドギャップ','delafossite デラフォサイト構造 ABO2 CuAlO2 PdCoO2 JARVIS 形成エネルギー 積層 格子定数 磁気モーメント'],
   ['max-phase','MAX相の探索','211・312・413型の炭化物・窒化物の格子定数と弾性率','MAX phases Ti2AlC Ti3SiC2 Ti3AlC2 Ti4AlN3 JARVIS 形成エネルギー 密度 磁気モーメント'],
-  ['mxene','MXeneの探索','表面終端と積層・吸着位置による膜厚とバンドギャップの違い','マキシン MXgap Ti3C2Tx Ti3C2O2 炭化物 窒化物 PBE PBE0'],
+  ['mxene','MXeneの探索','表面終端・積層とシート厚・バンドギャップ','マキシン MXgap Ti3C2Tx Ti3C2O2 炭化物 窒化物 PBE PBE0'],
   ['tmd','遷移金属ダイカルコゲナイドの探索','単層・バルクの配位とバンドギャップ・剥離エネルギー','TMD TMDC dichalcogenide ジカルコゲナイド MoS2 WS2 MoSe2 WSe2 1H 1T 2H 3R JARVIS'],
   ['ruddlesden-popper','Ruddlesden–Popper相の探索','層状ペロブスカイトの層数と酸素八面体のひずみ','Ruddlesden-Popper RP相 ラドルスデン ポッパー Sr2TiO4 Sr2RuO4 Sr3Ti2O7 La2CuO4 JARVIS バンドギャップ']
  ]],

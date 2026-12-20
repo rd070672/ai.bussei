@@ -1,6 +1,6 @@
 export const catalog={
- moment:['磁気モーメント','μB/原子','hh nm jm dx','ホイスラー合金の式単位と JARVIS・DXMag の計算セルを原子数で割りました。セル全体の正味の値は、反強磁性体の局所モーメントを表しません。'],
- gap:['バンドギャップ','eV','mp jg mb eg dp','計算法ごとの系統差があります。0 eV を含みます。計算による空間群（MP）は許容差 0.01 Å の再判定です。'],
+ moment:['磁気モーメント','μB/原子','hh nm jm jm25 jm2d dx','ホイスラー合金の式単位と JARVIS・DXMag の計算セルを原子数で割りました。セル全体の正味の値は、反強磁性体の局所モーメントを表しません。'],
+ gap:['バンドギャップ','eV','mp jg mb eg dp jg25 mb25 hs25 jg2d mb2d hs2d mc2 mxpbe mxpbe0','計算法ごとの系統差があります。0 eV を含みます。計算による空間群（MP）は許容差 0.01 Å の再判定です。'],
  ps:['自発分極','μC/cm²','sm','非極性相から極性相への分極変化の大きさ。滑らかな計算経路が得られた候補で、スイッチングの実証は別途必要です。'],
  mae:['磁気異方性','MJ/m³','nk nd','正なら c 軸（a−c）または a 軸（d−a）のエネルギーが低くなります。比較時は軸の組をそろえてください。'],
  tc:['キュリー温度','K','ck dF dA','論文からの自動抽出候補。Curie の明記、組成、単位、数値を確認できる行を抽出。強誘電転移や抽出誤りを含み得ます。各 DOI で確認してください。'],
@@ -14,18 +14,33 @@ const mm='https://hackingmaterials.lbl.gov/matminer/dataset_summary.html#'
 const jar='https://doi.org/10.6084/m9.figshare.6815699'
 const dx='https://www.nims.go.jp/group/spintheory/database/'
 const nm='10.5281/zenodo.17399362'
+const newBulk='10.6084/m9.figshare.6815699.v11'
+const sheet='10.6084/m9.figshare.6815705.v8'
+const mxgap='10.5281/zenodo.14858916'
+const jarEntry=(label,doi)=>[label,doi,'K. Choudhary','structure_hash']
 export const db={
+ jm25:jarEntry('JARVIS 3D 追加分',newBulk),
+ jm2d:jarEntry('JARVIS 単層',sheet),
+ jg25:jarEntry('3D optB88 追加分',newBulk),
+ mb25:jarEntry('3D mBJ 追加分',newBulk),
+ hs25:jarEntry('3D HSE',newBulk),
+ jg2d:jarEntry('単層 optB88',sheet),
+ mb2d:jarEntry('単層 mBJ',sheet),
+ hs2d:jarEntry('単層 HSE',sheet),
+ mc2:['MC2D PBE','10.24435/materialscloud:36-nd','D. Campi et al.'],
+ mxpbe:['MXene PBE',mxgap,'D. Ontiveros et al.','termination,n'],
+ mxpbe0:['MXene PBE0',mxgap,'D. Ontiveros et al.','termination,n'],
  dx:['DXMag',dx,'E. Xiao & T. Tadano · NIMS 2026-09-16','configuration_hash,hull_eV_atom'],
  dA:['DXMag ASA',dx,'E. Xiao & T. Tadano · NIMS 2026-09-16','configuration_hash'],
  dF:['DXMag FULL',dx,'E. Xiao & T. Tadano · NIMS 2026-09-16','configuration_hash'],
  hh:['ホイスラー合金','10.6084/m9.figshare.7250429.v1','Hacking Materials / Citrine','spin_polarization_pct,Ms_emu_cm3,Eform_eV_atom'],
  nm:['NovoMag',nm,'W. Xia et al.'],
- jm:['JARVIS',jar,'K. Choudhary et al.','structure_hash'],
+ jm:['JARVIS 3D 2022',jar,'K. Choudhary et al.','structure_hash'],
  nk:['NovoMag a−c',nm,'W. Xia et al.','J_T,hull_meV_atom,K_da'],
  nd:['NovoMag d−a',nm,'W. Xia et al.','J_T,hull_meV_atom,K_ac'],
  mp:['Matbench PBE','10.1038/s41524-020-00406-3','A. Dunn et al. · matbench_mp_gap','structure_hash'],
- jg:['JARVIS optB88',jar,'K. Choudhary et al.','structure_hash'],
- mb:['JARVIS mBJ',jar,'K. Choudhary et al.','structure_hash'],
+ jg:['3D optB88 2022',jar,'K. Choudhary et al.','structure_hash'],
+ mb:['3D mBJ 2022',jar,'K. Choudhary et al.','structure_hash'],
  eg:['実験値',mm+'expt-gap','matminer · expt_gap'],
  dp:['二重ペロブスカイト',mm+'double-perovskites-gap','matminer · double_perovskites_gap'],
  sm:['強誘電体候補','10.1038/s41597-020-0407-9','T. Smidt et al. · smooth paths','gap_eV,energy_difference'],
@@ -37,6 +52,15 @@ export const db={
  th:['Citrine',mm+'citrine-thermal-conductivity','Citrine · thermal conductivity'],
  uc:['UCSB','10.6084/m9.figshare.14746212.v1','UCSB · thermoelectrics'],
  ob:['OBELiX','10.1039/D5DD00441A','OBELiX · solid-state electrolytes']
+}
+export function pairedIds(a,b){
+ return [['jg','mb','jg25','mb25','hs25'],['jg2d','mb2d','hs2d'],['mxpbe','mxpbe0'],['dA','dF'],['nd','nk']]
+  .some(group=>group.includes(a)&&group.includes(b))
+}
+export function credit(k){
+ if(![newBulk,sheet,mxgap,'10.24435/materialscloud:36-nd'].includes(db[k][1]))return ''
+ const action=k.startsWith('jm')?'absolute cell moment divided by atom count':'gap selection and formula normalization'
+ return db[k][2]+' · https://creativecommons.org/licenses/by/4.0/ · Bussei AI: '+action
 }
 export const url=k=>db[k][1].startsWith('10.')?'https://doi.org/'+db[k][1]:db[k][1]
 export const kind=k=>k==='ck'?'文献抽出':['la','ob','th','uc','eg'].includes(k)?'実験':'計算'
