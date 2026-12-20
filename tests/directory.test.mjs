@@ -7,7 +7,7 @@ import {catalog} from '../.vitepress/theme/ml-data.mjs'
 test('データベースの各項目に詳細ページまたは専用の解析画面がある',()=>{
  const keys=sections.flatMap(([,rows])=>rows.map(([key])=>key))
  // The ML workspace also has an independent multi-edge spectroscopy collection.
- assert.deepEqual([...keys.filter(k=>!['layered','delafossite','max-phase'].includes(k)),'mn'].sort(),Object.keys(catalog).sort())
+ assert.deepEqual([...keys.filter(k=>!['layered','delafossite','max-phase','mxene','tmd','ruddlesden-popper'].includes(k)),'mn'].sort(),Object.keys(catalog).sort())
  for(const key of keys){
   assert.ok(category(key))
   assert.ok(existsSync(new URL('../src/'+(key==='xafs'?'ml':key)+'.md',import.meta.url)))
@@ -22,11 +22,14 @@ test('分野とキーワードを組み合わせて検索する',()=>{
  assert.deepEqual(keys('状態図','機械特性'),[])
  assert.deepEqual(keys('鉄鋼','機械特性'),['steel','process'])
  assert.deepEqual(keys('超伝導 matminer'),['supercon'])
- assert.equal(keys('').length,24)
- assert.deepEqual(keys('','結晶構造別の物質探索'),['layered','delafossite','max-phase'])
+ assert.equal(keys('').length,27)
+ assert.deepEqual(keys('','層状物質'),['layered','delafossite','max-phase','mxene','tmd','ruddlesden-popper'])
  assert.deepEqual(keys('二次元材料'),['layered'])
  assert.deepEqual(keys('デラフォサイト構造'),['delafossite'])
  assert.deepEqual(keys('ＭＡＸ相'),['max-phase'])
+ assert.deepEqual(keys('MXene'),['mxene'])
+ assert.deepEqual(keys('TMDC'),['tmd'])
+ assert.deepEqual(keys('RP相'),['ruddlesden-popper'])
  assert.deepEqual(keys('MC2D'),['layered'])
  assert.deepEqual(keys('磁歪 FeCo'),['magnetostriction'])
 })

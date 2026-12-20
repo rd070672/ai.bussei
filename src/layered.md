@@ -2,7 +2,7 @@
 layout: page
 sidebar: false
 aside: false
-title: 層状物質の探索
+title: 二次元材料の探索
 description: 二次元材料の形成エネルギー、剥離エネルギー、バンドギャップ、磁気モーメントを検索・比較し、候補をCSVで保存します。
 markdownStyles: false
 ---

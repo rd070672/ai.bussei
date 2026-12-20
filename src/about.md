@@ -65,10 +65,12 @@ SHAP値は学習時に各枝を通った標本数の比を用いる木経路依�
 
 ## データ別の収録範囲と出典 {#datasets}
 
-[層状物質の探索](/layered) では MC2D の単層構造 2,742 件と JARVIS-DFT の二次元材料 1,103 件を出典別に検索できます。各データの定義、原論文、利用条件は[出典と加工内容](/layered#出典と加工内容)に記載しています。
+[二次元材料の探索](/layered) では MC2D の単層構造 2,742 件と JARVIS-DFT の二次元材料 1,103 件を出典別に検索できます。各データの定義、原論文、利用条件は[出典と加工内容](/layered#出典と加工内容)に記載しています。
 
 
 [デラフォサイト型酸化物](/delafossite)と[MAX相](/max-phase)は、K. Choudhary の [JARVIS-DFT 3D v11](https://doi.org/10.6084/m9.figshare.6815699.v11)（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）から組成・空間群・局所配位で選んだバルク結晶の計算データです。各ページで構造の判定条件と計算ごとの JARVIS ID を確認できます。
+
+[MXene](/mxene) では D. Ontiveros らの [MXgap](https://doi.org/10.5281/zenodo.14858916) から取得した表面終端のある4,356構造を検索できます。[遷移金属ダイカルコゲナイド](/tmd) は [JARVIS-DFT 2D v8](https://doi.org/10.6084/m9.figshare.6815705.v8) の単層と上記の 3D v11 のバルクを切り替えて解析します。[Ruddlesden–Popper相](/ruddlesden-popper) は 3D v11 の正方晶酸化物を対象とします。いずれも [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) の計算データを加工しています。
 
 ### [超伝導体の転移温度](/supercon) {#supercon}
 

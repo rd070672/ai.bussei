@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {analysisLink,parentPage} from '../.vitepress/theme/directory.mjs'
-import {families,initial,selectRows,series,exportRows,source,cellValue} from '../.vitepress/theme/structure-families.mjs'
+import {families,tmdBulk,initial,selectRows,series,exportRows,source,cellValue} from '../.vitepress/theme/structure-families.mjs'
 
 const read=name=>JSON.parse(readFileSync(new URL('../.vitepress/theme/'+name+'.json',import.meta.url)))
 const oxides=read('delafossite'),max=read('max-phase')
@@ -70,4 +70,56 @@ test('軸・範囲・相関・CSVで欠測とゼロを区別する',()=>{
  assert.equal(exported.at(-1)[1],null)
  assert.ok(exported[1][2].includes(rows[0].jid))
  assert.ok(exported[1][3].includes(source))
+})
+
+test('MXgap 全726組成の積層と吸着位置を原表の行に対応付ける',()=>{
+ const data=read('mxene'),family=families.mxene
+ const configs=new Map()
+ for(const [i,d] of data.entries()){
+  assert.equal(d.jid,'database_full!'+(i+2))
+  if(!configs.has(d.formula))configs.set(d.formula,new Set())
+  configs.get(d.formula).add(d.kind+'-'+d.hollow)
+  for(const key in family.properties)assert.ok(Number.isFinite(d[key]))
+ }
+ assert.equal(data.length,4356)
+ assert.equal(configs.size,726)
+ for(const set of configs.values())assert.equal(set.size,6)
+ const subset=selectRows(data,{...initial(family),q:'Ti₃C₂O₂'})
+ assert.equal(subset.length,6)
+ assert.ok(subset.every(r=>r.T==='O'&&r.pbe===0))
+ assert.equal(Math.max(...subset.map(r=>r.pbe0)),1.083)
+ const filtered=selectRows(data,{...initial(family),sites:{M:'Ti',X:'C',n:2,T:'OH',hollow:'H'}})
+ assert.equal(filtered.length,1)
+ assert.equal(filtered[0].formula,'Ti3C2(OH)2')
+ const csv=exportRows(subset,{formula:'組成',jid:'行'},family)
+ assert.equal(csv.length,7)
+ assert.equal(csv[1][2],'https://doi.org/10.5281/zenodo.14858916')
+ assert.ok(!csv.flat().join(' ').includes('JARVIS'))
+})
+test('TMD 単層とバルクを区別し MoS2 のギャップと出典を確認する',()=>{
+ for(const [key,family,n,unique,exfol] of [['tmd',families.tmd,67,42,43],['tmd-bulk',tmdBulk,118,44,36]]){
+  const rows=read(key)
+  assert.equal(rows.length,n)
+  assert.equal(new Set(rows.map(r=>r.formula)).size,unique)
+  assert.equal(rows.filter(r=>Number.isFinite(r.exfoliation)).length,exfol)
+  assert.ok(rows.every(r=>family.types.includes(r.kind)&&['S','Se','Te'].includes(r.X)))
+  const subset=selectRows(rows,{...initial(family),q:'MoS2',kind:key==='tmd'?'1H':'2H'})
+  assert.deepEqual(subset.map(r=>r.gap).sort(),key==='tmd'?[1.658]:[0.92,0.922,0.955,0.958])
+  if(key==='tmd')assert.ok(rows.every(r=>!('spacing' in r)))
+  else assert.ok(rows.every(r=>r.separation>0&&Math.abs(r.spacing-r.width-r.separation)<2e-6))
+  assert.ok(exportRows(subset,{jid:'ID'},family)[1][2].includes(key==='tmd'?'6815705.v8':'6815699.v11'))
+ }
+})
+test('RP 酸化物の積層・酸素八面体と Sr Ti 系の格子定数',()=>{
+ const rows=read('ruddlesden-popper'),family=families['ruddlesden-popper']
+ assert.deepEqual(family.types.map(k=>rows.filter(r=>r.kind===k).length),[64,9,2])
+ assert.equal(new Set(rows.map(r=>r.formula)).size,55)
+ for(const r of rows){
+  assert.equal(r.sg,139)
+  assert.equal(r.nat,5*Number(r.kind.at(-1))+2)
+  assert.ok(Math.abs(r.apex/r.equator-r.distortion)<2e-6)
+ }
+ const sr=selectRows(rows,{...initial(family),sites:{A:'Sr',B:'Ti'},sort:'c'})
+ assert.deepEqual(sr.map(r=>r.formula),['Sr2TiO4','Sr3Ti2O7','Sr4Ti3O10'])
+ assert.deepEqual(sr.map(r=>r.c.toFixed(2)),['12.65','20.45','28.30'])
 })

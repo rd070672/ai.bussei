@@ -50,7 +50,7 @@ import data from '../.vitepress/theme/delafossite.json'
 
 K. Choudhary, [JARVIS-DFT 3D dataset, Figshare v11](https://doi.org/10.6084/m9.figshare.6815699.v11)（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）。[2025年9月24日版 ZIP](https://ndownloader.figshare.com/files/64391379) の93,902件から、原子数と座標数が一致するバルク結晶を上記の条件で抽出しました。化学式をサイト順に並べ、構造量を算出しました。JARVIS ID から個別の計算記録を参照できます。[データベースの解説論文](https://doi.org/10.1038/s41524-020-00440-1)
 
-関連ページ　[層状物質の探索](/layered) ・ [MAX相の探索](/max-phase)
+関連ページ　[二次元材料の探索](/layered) ・ [MAX相の探索](/max-phase)
 
 </template>
 </ResearchPage>
