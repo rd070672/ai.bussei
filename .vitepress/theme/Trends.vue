@@ -4,6 +4,7 @@ import {ref,computed,watch} from 'vue'
 import {line,num,unique} from './atlas.mjs'
 import {save} from './research.mjs'
 import Figure from './Figure.vue'
+import TrendTerms from './TrendTerms.vue'
 const {data}=defineProps({data:Array})
 const mode=ref('history'),keyword=ref('skyrmion'),term=ref(''),history=ref([]),err=ref(false),category=ref(''),relative=ref(true)
 fetch('/data/history.json').then(r=>r.json()).then(a=>history.value=a).catch(()=>err.value=true)
@@ -58,7 +59,7 @@ function download(){
 <template>
  <div class="controls">
   <label>集計方法<select v-model="mode"><option value="history">10年間の投稿動向</option><option value="rise">最近増えた特徴語</option><option value="net">分野間のつながり</option></select></label>
-  <template v-if="mode==='history'"><label>タイトルの検索語<select v-model="keyword"><option v-for="t in topics" :key="t">{{t}}</option></select></label>
+  <template v-if="mode==='history'"><TrendTerms v-model="keyword" :topics="topics" />
    <label>縦軸<select v-model="relative"><option :value="true">物性分野に占める割合</option><option :value="false">投稿数</option></select></label>
    <button class="export push" :disabled="!past.length" @click="yearly">年別集計をCSVで保存</button>
   </template>

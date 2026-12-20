@@ -8,9 +8,11 @@ from xml.etree import ElementTree as ET
 
 cache=Path(sys.argv[1])/'history'
 cache.mkdir(exist_ok=True)
+terms=Path(__file__).resolve().parents[1]/'.vitepress/theme/trend-terms.json'
+topics=['all',*(term for term,label in json.loads(terms.read_text(encoding='utf8')))]
 rows=[]
 for year in range(2025,2015,-1):
-    for topic in ['all','skyrmion','altermagnetism','amorphous','machine learning','spintronics','metallic glass']:
+    for topic in topics:
         q='cat:cond-mat.* AND submittedDate:[%d01010000 TO %d12312359]'%(year,year)
         if topic!='all':q+=' AND ti:"'+topic+'"'
         path=cache/(str(year)+'-'+topic+'.json')
@@ -27,7 +29,21 @@ for year in range(2025,2015,-1):
                     break
                 except Exception as e:print(year,topic,str(e)[:100],flush=True)
         if path.exists():
-            rows.append(json.loads(path.read_text()))
+            row=json.loads(path.read_text())
+            if row[:2]!=[year,topic] or not isinstance(row[2],int) or row[2]<0:
+                raise ValueError(f'invalid cached count: {path}')
+            date.fromisoformat(row[3])
+            if topic=='all':
+                total=row[2]
+                if total<5000:raise ValueError('unexpected total')
+            elif row[2]>total:
+                raise ValueError(f'count exceeds annual total: {path}')
+            rows.append(row)
+        elif topic=='all':
+            raise ValueError(f'missing denominator for {year}')
     print(year,len(rows),rows[-1] if rows else '-',flush=True)
-if len(rows)!=70:raise ValueError('incomplete counts')
-Path('data/history.json').write_text(json.dumps(rows)+'\n')
+if len(rows)!=10*len(topics):raise ValueError('incomplete counts')
+output=Path('data/history.json')
+snapshot=output.with_suffix('.json.tmp')
+snapshot.write_text(json.dumps(rows)+'\n')
+snapshot.replace(output)

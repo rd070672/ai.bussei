@@ -117,11 +117,16 @@ test('Ellipsoid central sections and Onsager frequency',()=>{
 
 test('arXiv annual counts have complete independent denominators',()=>{
  const history=JSON.parse(file('history.json'))
- assert.equal(history.length,70)
+ const terms=JSON.parse(readFileSync(new URL('../.vitepress/theme/trend-terms.json',import.meta.url)))
+ assert.equal(terms.length,20)
+ for(const i of [0,1])assert.equal(new Set(terms.map(t=>t[i])).size,20)
+ const topics=['all',...terms.map(([term])=>term)]
+ assert.equal(history.length,10*topics.length)
  for(let y=2016;y<=2025;y++){
   const rows=history.filter(r=>r[0]===y)
   const total=rows.find(r=>r[1]==='all')[2]
-  assert.equal(new Set(rows.map(r=>r[1])).size,7)
+  assert.deepEqual(rows.map(r=>r[1]),topics)
+  assert.ok(rows.every(r=>Number.isFinite(Date.parse(r[3]))))
   assert.ok(total>5000&&rows.every(r=>Number.isInteger(r[2])&&r[2]>=0&&r[2]<=total))
  }
 })
