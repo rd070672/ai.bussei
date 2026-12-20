@@ -23,7 +23,7 @@ test('分野とキーワードを組み合わせて検索する',()=>{
  assert.deepEqual(keys('鉄鋼','構造材料・合金'),['steel','process'])
  assert.deepEqual(keys('超伝導 matminer'),['supercon'])
  assert.equal(keys('').length,27)
- assert.deepEqual(keys('','層状物質'),['layered','delafossite','max-phase','mxene','tmd','ruddlesden-popper'])
+ assert.deepEqual(keys('','層状材料'),['layered','delafossite','max-phase','mxene','tmd','ruddlesden-popper'])
  assert.deepEqual(keys('二次元材料'),['layered'])
  assert.deepEqual(keys('デラフォサイト構造'),['delafossite'])
  assert.deepEqual(keys('ＭＡＸ相'),['max-phase'])
