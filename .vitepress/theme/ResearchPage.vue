@@ -12,7 +12,7 @@ const section=computed(()=>parentPage(name.value))
 <template>
  <main class="bussei-frame explorer lab research">
   <StudyTrail :name="name"/>
-  <header class="heading"><h1>{{page.title}}</h1><ResetButton v-if="section[0]==='discovery'||section[0]==='research'" confirm-reset="表示と入力を初期状態に戻しますか？" @reset="version++"/></header>
+  <header class="heading"><h1>{{page.title}}</h1><ResetButton v-if="section[0]==='preprocessing'||section[0]==='research'||['equilibrium','stability'].includes(name)" confirm-reset="表示と入力を初期状態に戻しますか？" @reset="version++"/></header>
   <p class="intro">{{page.description}}</p>
   <div class="source-line"><slot name="source"/></div>
   <div :key="version"><slot/></div>
@@ -45,6 +45,7 @@ const section=computed(()=>parentPage(name.value))
 .research h3{margin:20px 0 10px}
 .research svg{display:block;width:100%;max-width:700px;margin:auto}
 .research svg text{fill:currentColor;font-size:14px}
+.research .vp-doc div[class*="language-"]{margin-inline:0;max-width:100%}
 .research .vp-doc{max-width:840px;margin:40px 0 0}
 .research [role=alert]{color:var(--vp-c-danger-1);margin-block:14px}
 @media(max-width:760px){.research .grid-two{grid-template-columns:100%;gap:10px}.research .controls label{min-width:0}.research .tabular{font-size:13px}.research .panel{padding:12px}}

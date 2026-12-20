@@ -1,7 +1,11 @@
 <script setup>
 import MlLink from './MlLink.vue'
-import {ref,computed,shallowRef} from 'vue'
+import {ref,computed,shallowRef,onMounted} from 'vue'
 import {save,fmt} from './research.mjs'
+import {useRouter} from 'vitepress'
+import {stage} from './ml-share.mjs'
+import {preset,catalog,numberValue} from './ml-data.mjs'
+import {bounds,arithmetic} from './preprocess.mjs'
 import {parseCsv} from './local-csv.mjs'
 defineProps({data:Array})
 const table=shallowRef([]),cols=ref([]),term=ref(''),column=ref(-1),error=ref('')
@@ -9,39 +13,125 @@ const headers=computed(()=>table.value[0]||[])
 const indices=computed(()=>headers.value.map((_,i)=>i))
 const chosen=computed(()=>indices.value.filter(i=>cols.value.includes(i)))
 const subset=r=>chosen.value.map(i=>r[i])
-const matches=computed(()=>{
+const filtered=computed(()=>{
  const q=term.value.toLowerCase()
- return table.value.slice(1).filter(r=>!q||(column.value===-1?r:[r[column.value]]).some(v=>v.toLowerCase().includes(q)))
+ return table.value.slice(1).filter(r=>!q||(column.value===-1?r:[r[column.value]]).some(v=>String(v??'').toLowerCase().includes(q)))
 })
+const source=ref(''),pending=ref(false),note=ref(''),file=ref()
+const numeric=computed(()=>{
+ const rows=table.value.slice(1)
+ return indices.value.filter(i=>rows.some(r=>Number.isFinite(numberValue(r[i]))))
+})
+const check=ref(-1),drop=ref(false),trim=ref(false)
+const limits=computed(()=>bounds(filtered.value,check.value))
+const outlier=r=>{
+ const v=numberValue(r[check.value])
+ return limits.value&&Number.isFinite(v)&&(v<limits.value[0]||v>limits.value[1])
+}
+const missing=r=>chosen.value.some(i=>/^(?:NA|NaN|null|N\/A|—)?$/i.test(String(r[i]??'').trim()))
+const matches=computed(()=>filtered.value.filter(r=>!(drop.value&&missing(r))&&!(trim.value&&outlier(r))))
+const left=ref(0),right=ref(0),op=ref('÷'),label=ref('')
+function add(){
+ const h=label.value.trim()||[headers.value[left.value],op.value,headers.value[right.value]].join(' ')
+ if(headers.value.includes(h)||headers.value.length>=300){error.value='列名の重複と列数の上限（300列）を確認してください。';return}
+ table.value=table.value.map((r,i)=>[...r,i?arithmetic(r[left.value],op.value,r[right.value]):h])
+ cols.value.push(headers.value.length-1);label.value='';error.value=''
+}
+const router=useRouter()
+const formula=computed(()=>chosen.value.find(i=>/^(formula|組成式|組成)$/i.test(headers.value[i])))
+function describe(){
+ const ids=chosen.value.filter(i=>i===formula.value||numeric.value.includes(i))
+ stage(source.value||'local',ids.map(i=>i===formula.value?headers.value[i]:'input_'+headers.value[i]),matches.value.map(r=>ids.map(i=>r[i])),note.value)
+ router.go('/descriptors')
+}
 let task=0
+function clear(){
+ table.value=[];term.value='';column.value=check.value=-1;drop.value=trim.value=false
+ pending.value=false;note.value=error.value=label.value=''
+}
+function init(rows){
+ table.value=rows;cols.value=indices.value.slice()
+ left.value=numeric.value[0];right.value=numeric.value[1]??left.value
+}
+async function load(){
+ const id=++task
+ clear();file.value.value=''
+ if(!source.value)return
+ pending.value=true
+ try{
+  const t=await preset(source.value,async key=>{
+   const res=await fetch('/data/'+key+'.json')
+   if(!res.ok)throw Error()
+   return res.json()
+  })
+  if(id!==task)return
+  note.value=t.note
+  init([t.header,...t.rows])
+ }catch{if(id===task)error.value='データを読み込めませんでした。'}
+ finally{if(id===task)pending.value=false}
+}
+onMounted(()=>{
+ const id=new URLSearchParams(location.search).get('data')
+ if(Object.hasOwn(catalog,id)){source.value=id;load()}
+})
 async function open(event){
  const current=++task
  const file=event.target.files[0]
- error.value='';table.value=[];term.value='';column.value=-1
+ clear();source.value=''
  if(!file)return
  try{
   if(file.size>10*1024*1024)throw Error('10 MB までのCSVを選択してください。')
   const bytes=await file.arrayBuffer()
   if(current!==task)return
   const text=new TextDecoder('utf-8',{fatal:true}).decode(bytes)
-  table.value=parseCsv(text);cols.value=indices.value.slice()
+  init(parseCsv(text))
  }catch(e){error.value=e instanceof TypeError?'UTF-8で保存されたCSVを選択してください。':e.message}
 }
 </script>
 <template>
- <div class="controls"><label>CSVファイル（UTF-8・10 MB まで）<input type="file" accept=".csv,text/csv" @change="open"></label>
- <label>検索対象<select v-model="column"><option :value="-1">全列</option><option v-for="i in indices" :value="i" :key="i">{{i+1}}　{{headers[i]}}</option></select></label>
- <label>行の絞り込み<input type="search" v-model="term" placeholder="含まれる文字列"></label>
- <button class="export push" @click="save('local',subset(headers),matches.map(subset))" :disabled="!matches.length||!chosen.length">選択した行と列を保存</button>
- <MlLink :output="send=>send('local',subset(headers),matches.map(subset))" :disabled="!matches.length||!chosen.length"/></div>
+ <div class="controls">
+ <label>収録データ<select v-model="source" @change="load"><option value="">選択してください</option><option v-for="(v,k) in catalog" :key="k" :value="k">{{v}}</option></select></label>
+ <label>または CSVファイル（UTF-8・10 MB まで）<input type="file" ref="file" accept=".csv,text/csv" @change="open"></label>
+ </div>
+ <p v-if="pending" role="status">読み込んでいます…</p>
+ <p v-if="note" class="lab-note">{{note}}</p>
  <p v-if="error" role="alert">{{error}}</p>
  <section v-if="table.length">
-  <div class="row">
-   <span>ファイルを開いたまま、全行・全列を選び直せます。</span>
-   <button class="link" type="button" @click="term='';column=-1;cols=indices.slice()">検索と列選択だけを戻す</button>
-  </div>
+ <div class="controls">
+ <label>検索対象<select v-model="column"><option :value="-1">全列</option><option v-for="i in indices" :value="i" :key="i">{{i+1}}　{{headers[i]}}</option></select></label>
+ <label>行の絞り込み<input type="search" v-model="term" placeholder="含まれる文字列"></label>
+ </div>
+ <details>
+ <summary>欠損値・外れ値を確認</summary>
+ <div class="controls">
+  <label><span><input type="checkbox" v-model="drop"> 選択列に欠損がある行を除く（{{filtered.filter(missing).length}} 行）</span></label>
+  <label>外れ値を調べる列<select v-model="check" @change="trim=false"><option :value="-1">選択してください</option><option v-for="i in numeric" :key="i" :value="i">{{headers[i]}}</option></select></label>
+  <label v-if="limits"><span><input type="checkbox" v-model="trim"> 外れ値を除く（{{filtered.filter(outlier).length}} 行）</span></label>
+ </div>
+ <p class="lab-note">欠損は空欄・NA・N/A・NaN・null・—。外れ値は検索結果の数値4件以上から四分位範囲の1.5倍を使って判定します。<span v-if="limits">判定範囲 {{limits.map(v=>+v.toPrecision(5)).join(' 〜 ')}}。</span> 測定条件による差もあるため、自動では除きません。</p>
+ </details>
+ <details v-if="numeric.length">
+ <summary>列の計算で特徴量を作る</summary>
+ <div class="controls">
+  <label>左の列<select v-model="left"><option v-for="i in numeric" :key="i" :value="i">{{headers[i]}}</option></select></label>
+  <label>演算<select v-model="op"><option v-for="v in ['＋','−','×','÷']" :key="v" :value="v==='＋'?'+':v">{{v}}</option></select></label>
+  <label>右の列<select v-model="right"><option v-for="i in numeric" :key="i" :value="i">{{headers[i]}}</option></select></label>
+  <label>列名<input v-model="label" placeholder="省略時は式を使用"></label>
+  <button class="link" @click="add">列を追加</button>
+ </div>
+ <p class="lab-note">欠損やゼロ除算は空欄になります。目的変数を使って作った列は予測に使わないでください。</p>
+ </details>
+ <details>
+ <summary>出力する列を選ぶ（{{chosen.length}} / {{headers.length}}）</summary>
   <div class="row"><h3>出力する列</h3><div><button class="link" @click="cols=indices.slice()">全選択</button>　<button class="link" @click="cols=[]">選択解除</button></div></div>
   <div class="checks"><label v-for="i in indices" :key="i"><input type="checkbox" v-model="cols" :value="i">{{i+1}}　{{headers[i]}}</label></div>
+ </details>
+ <div class="controls">
+  <button class="link" @click="save(source||'local',subset(headers),matches.map(subset),'前処理で抽出・加工')" :disabled="!matches.length||!chosen.length">CSVを保存</button>
+  <button class="link" v-if="formula!=null" @click="describe" :disabled="!matches.length||matches.length>10000">組成式と数値列から記述子を生成 →</button>
+  <span class="small" v-if="formula!=null&&matches.length>10000">記述子の生成は1万行以内です。</span>
+  <MlLink :output="send=>send(source==='mn'?'xanes':source||'local',subset(headers),matches.map(subset),note)" :disabled="!matches.length||!chosen.length"/>
+ </div>
   <p class="readout" role="status">{{fmt(matches.length)}} 行 × {{chosen.length}} 列
    <template v-if="!chosen.length">　保存する列を選んでください。</template>
    <template v-else-if="!matches.length">　検索語を短くするか、検索対象を「全列」に変更してください。</template>
@@ -53,3 +143,9 @@ async function open(event){
  <p class="lab-note">先頭行を見出しとするカンマ区切りのファイルを読み込みます。上限は10万行、300列です。表計算ソフトで数式として実行される可能性がある文字列には、先頭にアポストロフィを付けて保存します。</p>
  <p class="lab-note">外部データベースは提供元の利用条件とご自身の権限を確認し、処理が認められたファイルだけをお使いください。ここでの加工によって再配布の権利は追加されません。</p>
 </template>
+
+<style scoped>
+details{border-top:1px solid var(--line);padding:12px 0}
+summary{cursor:pointer;font-weight:600}
+.controls>*{max-width:100%}
+</style>

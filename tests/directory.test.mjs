@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {existsSync} from 'node:fs'
-import {sections,examples,category,filterDirectory} from '../.vitepress/theme/directory.mjs'
+import {sections,papers,examples,category,filterDirectory} from '../.vitepress/theme/directory.mjs'
 import {catalog} from '../.vitepress/theme/ml-data.mjs'
 
 test('データベースの各項目に詳細ページまたは専用の解析画面がある',()=>{
  const keys=sections.flatMap(([,rows])=>rows.map(([key])=>key))
  // The ML workspace also has an independent multi-edge spectroscopy collection.
- assert.deepEqual([...keys.filter(k=>!['layered','delafossite','max-phase','mxene','tmd','ruddlesden-popper'].includes(k)),'mn'].sort(),Object.keys(catalog).sort())
+ assert.deepEqual([...keys.filter(k=>!['equilibrium','stability','layered','delafossite','max-phase','mxene','tmd','ruddlesden-popper'].includes(k)),'mn',...papers.map(r=>r[0])].sort(),Object.keys(catalog).sort())
  for(const key of keys){
   assert.ok(category(key))
   assert.ok(existsSync(new URL('../src/'+(key==='xafs'?'ml':key)+'.md',import.meta.url)))
@@ -19,8 +19,8 @@ test('分野とキーワードを組み合わせて検索する',()=>{
  const keys=(q,f='')=>filterDirectory(f,q).flatMap(([,rows])=>rows.map(([k])=>k))
  assert.deepEqual(keys(' Ｘａｆｓ '),['xafs','xanes'])
  assert.deepEqual(keys('アモルファス 三元'),['glass'])
- assert.deepEqual(keys('状態図','機械特性'),[])
- assert.deepEqual(keys('鉄鋼','機械特性'),['steel','process'])
+ assert.deepEqual(keys('状態図','構造材料・合金'),[])
+ assert.deepEqual(keys('鉄鋼','構造材料・合金'),['steel','process'])
  assert.deepEqual(keys('超伝導 matminer'),['supercon'])
  assert.equal(keys('').length,27)
  assert.deepEqual(keys('','層状物質'),['layered','delafossite','max-phase','mxene','tmd','ruddlesden-popper'])

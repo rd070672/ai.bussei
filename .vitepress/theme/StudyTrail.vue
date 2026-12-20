@@ -4,7 +4,7 @@ defineProps({name:String})
 </script>
 <template>
  <nav class="trail" aria-label="ページの位置">
-  <a href="/">AI ホーム</a><span>/</span><a :href="'/#'+parentPage(name)[0]">{{parentPage(name)[1]}}</a>
+  <a href="/">Data &amp; AI ホーム</a><span>/</span><a :href="'/#'+parentPage(name)[0]">{{parentPage(name)[1]}}</a>
  </nav>
 </template>
 <style scoped>

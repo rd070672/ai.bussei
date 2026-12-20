@@ -3,6 +3,7 @@ import {regressors,supervised} from './regression.mjs'
 import References from './References.vue'
 import {computed,ref,shallowRef,onBeforeUnmount,onMounted,watch} from 'vue'
 import {catalog,preset,describe,prepare} from './ml-data.mjs'
+import {correlations} from './preprocess.mjs'
 import {parseCsv} from './local-csv.mjs'
 import {consume} from './ml-share.mjs'
 import {variants,withComparison} from './ml-variants.mjs'
@@ -32,6 +33,7 @@ const columns=computed(()=>table.value?.header||[])
 const title=i=>{const h=columns.value[i];return (names[h]?names[h]+' ・ ':'')+h}
 const eligible=computed(()=>meta.value?.numeric.filter(c=>!c.skip&&target.value!==c.i)||[])
 const active=computed(()=>features.value.filter(i=>i!==target.value).sort((a,b)=>a-b))
+const ranking=computed(()=>!table.value||tooLarge.value||target.value<0?[]:correlations(table.value.rows,target.value,active.value))
 const tooLarge=computed(()=>table.value?.rows.length*active.value.length>5000000)
 const valid=computed(()=>table.value&&active.value.length&&!tooLarge.value?prepare(table.value,active.value,target.value,predictive.value?group.value:-2):null)
 const rowCount=computed(()=>valid.value?.X.length||0)
@@ -176,7 +178,7 @@ onMounted(()=>{
    <button class="secondary" @click="file.click()">CSVを開く</button>
    <span class="small">{{filename||'UTF-8・25 MBまで'}}　端末内で処理</span>
    <a class="link" href="/properties">10物性から選ぶ →</a>
-   <a class="link" href="/local">CSVの行・列を先に選ぶ →</a>
+   <a class="link" href="/local">前処理から始める →</a>
   </div>
   <p v-if="loading" role="status">{{loading}}…</p>
   <template v-if="table&&meta">
@@ -185,6 +187,13 @@ onMounted(()=>{
    <a class="link" v-if="table.key==='magnetostriction'" href="/magnetostriction#sources">磁歪データの原文献・単位と収録条件 →</a>
    <XafsPlot v-if="table.spectra" :table="table" @filter="filterScans"/>
    <p class="lab-note" v-if="table.note">{{table.note}}</p>
+  <details v-if="target>=0&&!tooLarge">
+   <summary style="cursor:pointer">説明変数と {{columns[target]}} の相関を確認</summary>
+   <p class="lab-note">各組で欠損を除いた全行のPearson相関を絶対値順に表示します。探索用の集計です。予測精度の評価前に全行の相関で特徴量を絞ると、評価が過大になる場合があります。</p>
+   <div class="scrolltable" style="max-height:280px"><table><thead><tr><th>特徴量</th><th>相関係数 r</th><th>有効件数</th></tr></thead>
+   <tbody><tr v-for="p in ranking" :key="p.i"><td>{{columns[p.i]}}</td><td>{{p.r.toFixed(3)}}</td><td>{{p.n}}</td></tr></tbody></table></div>
+   <p v-if="!ranking.length">変動のある数値の組が3件以上必要です。</p>
+  </details>
   <h2 class="step"><span>2</span>解析方法を選ぶ<a v-if="answer" class="link jump" href="#analysis-results">結果へ ↓</a></h2>
   <div v-for="[kind,prediction] in [['物性を予測する・要因を調べる（回帰）',true],['似た試料を探す・分布を見る（次元削減）',false]]" :key="kind">
    <h3 class="method-kind">{{kind}}</h3>
@@ -255,7 +264,7 @@ onMounted(()=>{
 .ml-panel{overflow-wrap:anywhere}
 .ml-panel .step{display:flex;gap:10px;align-items:center;margin:25px 0 10px;font-size:19px}
 .step .jump{margin-left:auto;font-size:14px;font-weight:500}
-.step span{display:grid;place-items:center;border-radius:50%;width:26px;height:26px;background:var(--vp-c-brand-soft);color:var(--accent-ink);font-size:14px}
+.step span{display:grid;place-items:center;border-radius:50%;width:26px;height:26px;border:1px solid var(--vp-c-divider);color:var(--accent-ink);font-size:14px}
 .method-hint,.handoff{font-size:14px;margin-top:12px;color:var(--muted)}
 .ml-panel .ml-source{border-top:0;padding:0}
 .method-kind{font-size:14px;margin:16px 0 0;font-weight:650}.ml-panel .ml-tabs{margin-top:0}

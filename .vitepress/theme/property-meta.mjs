@@ -60,7 +60,7 @@ export function pairedIds(a,b){
 export function credit(k){
  if(![newBulk,sheet,mxgap,'10.24435/materialscloud:36-nd'].includes(db[k][1]))return ''
  const action=k.startsWith('jm')?'absolute cell moment divided by atom count':'gap selection and formula normalization'
- return db[k][2]+' · https://creativecommons.org/licenses/by/4.0/ · Bussei AI: '+action
+ return db[k][2]+' · https://creativecommons.org/licenses/by/4.0/ · Bussei Data & AI: '+action
 }
 export const url=k=>db[k][1].startsWith('10.')?'https://doi.org/'+db[k][1]:db[k][1]
 export const kind=k=>k==='ck'?'文献抽出':['la','ob','th','uc','eg'].includes(k)?'実験':'計算'

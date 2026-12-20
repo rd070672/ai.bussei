@@ -1,6 +1,18 @@
-# AI | Bussei.jp
+# Data & AI | Bussei.jp
 
 公開先 https://ai.bussei.jp/　GitHub は rd070672/ai.bussei、作業フォルダは ai-bussei です。
+
+## 相平衡データの更新
+
+- /phase は ORCHID の二元系ごとの熱力学評価を重ね、横軸を選択順に統一します。実測CSVを重ねても元の評価には混ぜません。
+- /stability は JARVIS-DFT 3D v11（Figshare file 64391379）の ZIP を `python scripts/hull_data.py jdft_3d-9-24-2025.json.zip` で抽出します。Materials Project 2018年版（Figshare file 13309253）は同じスクリプトに mp_nostruct の圧縮JSONを指定します。
+- /equilibrium は pycalphad 0.11.2 付属の tests/databases を入力として使用します。下記は ai-bussei で実行します。TDB は同梱せず、各計算ファイルにデータベース名、SHA-256、評価の書誌情報と条件を含めます。
+
+```powershell
+python src/public/equilibrium_grid.py alzn_mey.tdb Al Zn 300 1000 25 src/public/thermo/eq-Al-Zn.json --source "S. an Mey (1993), Z. Metallkd. 84, 451-455"
+python src/public/equilibrium_grid.py Al-Mg_Zhong.tdb Al Mg 300 1000 25 src/public/thermo/eq-Al-Mg.json --source "Y. Zhong, M. Yang, Z.-K. Liu (2005), CALPHAD 29, 303-311"
+python src/public/equilibrium_grid.py cumg.tdb Cu Mg 300 1400 25 src/public/thermo/eq-Cu-Mg.json --source "P. Liang et al. (1998), CALPHAD 22, 527-544"
+```
 
 ## 層状物質の探索
 
@@ -12,8 +24,7 @@
 
 ## 解析とモデル比較の管理
 
-- [材料記述子](https://ai.bussei.jp/descriptors) は formula 列に原子数比の組成式を入れます。出力した7列を既存の機械学習画面に渡せます。半径・電気陰性度は matminer の Magpie 表を使い、利用条件は `src/public/magpie-license.txt` に収録しています。
-- [材料組織・磁区画像](https://ai.bussei.jp/micrographs) は既知の長さで画像を校正してから領域を分けます。画像をサーバーへ送信しません。結果の検証には既知の粒子数と面積を持つ試験画像を使います。
+- [材料記述子](https://ai.bussei.jp/descriptors) は formula 列に原子数比の組成式を入れます。基本7列または統合151列から選んだ特徴量を既存の機械学習画面に渡せます。半径・電気陰性度は matminer の Magpie 表を使い、利用条件は `src/public/magpie-license.txt` に収録しています。
 - [逆設計](https://ai.bussei.jp/inverse) は `data/steel.json` の実測値と組成補間による推定値を区別します。自分のCSVでは試料名と2物性を指定し、パレート最適な候補を調べます。
 - [機械学習ポテンシャル](https://ai.bussei.jp/mlip) と [結晶構造生成AI](https://ai.bussei.jp/generation) は公開ベンチマークの再集計です。再取得するときだけルートで `python scripts/compare-models.py` を実行します。Matbench Discovery の固定コミットと LeMat-GenBench 公開表（All、詳細、件数表示）から `.vitepress/theme/comparisons.json` を作ります。出典の版を変える場合は評価母集団、単位、欠損値、抽出条件、本文中の例も照合してください。
 

@@ -202,7 +202,7 @@ function exportSource(){
    <p id="ref-uci">[1] K. Hamidieh, <a href="https://doi.org/10.24432/C53P47">Superconductivty Data</a>, UCI Machine Learning Repository (2018). unique_m.csv の元素量と転移温度を使用。</p>
    <p id="ref-lee">[2] S. Lee and O. A. von Lilienfeld, <a href="https://doi.org/10.5281/zenodo.14052692">High-Tc superconductor candidates proposed by machine learning</a>, Zenodo (2024). 整理済みの SuperCon の組成・温度・圧力区分を使用。予測値は含みません。</p>
    <p id="ref-nims">[3] L. Foppiano, <a href="https://doi.org/10.48505/nims.3735">Supercon 2 Dataset</a>, NIMS Materials Data Repository (2022), v22.12.03. <a href="https://doi.org/10.1080/27660400.2022.2153633">文献からの抽出方法</a>。</p>
-   <p>資料 [1–3] は <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>。Bussei AI で抽出、表記の統一、重複整理、特徴量と相関の計算を行いました。</p>
+   <p>資料 [1–3] は <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>。Bussei Data & AI で抽出、表記の統一、重複整理、特徴量と相関の計算を行いました。</p>
    <p>[4] L. Ward et al., <a href="https://doi.org/10.1016/j.commatsci.2018.05.018">Matminer: An open source toolkit for materials data mining</a>, Comput. Mater. Sci. 152, 60–69 (2018). <a href="https://hackingmaterials.lbl.gov/matminer/matminer.featurizers.composition.html">組成特徴量の定義</a>。</p>
    <p>[5] L. Ward et al., <a href="https://doi.org/10.1038/npjcompumats.2016.28">A general-purpose machine learning framework for predicting properties of inorganic materials</a>, npj Comput. Mater. 2, 16028 (2016).</p>
   </section>

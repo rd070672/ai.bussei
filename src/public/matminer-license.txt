@@ -1,5 +1,7 @@
 Figshare data editions (not software) distributed under the MIT License.
 Authors and rights notices as supplied with the respective datasets:
+https://doi.org/10.6084/m9.figshare.7227749.v1
+Anubhav Jain, Shyue Ping Ong, Geoffroy Hautier, Wei Chen, William Davidson Richards, Stephen Dacek, Shreyas Cholia, Dan Gunter, David Skinner, Gerbrand Ceder, Kristin Persson, Hacking Materials (2018)
 https://doi.org/10.6084/m9.figshare.7230788.v1
 Y. Kawazoe, T. Masumoto, K. Suzuki, A. Inoue, A.- P. Tsai, J.-Z. Yu, T. Aihara Jr., T. Nakanomyo, Ward, Logan, Agrawal, Ankit, Choudhary, Alok, Wolverton, Christopher, Hacking Materials (2018)
 https://doi.org/10.6084/m9.figshare.7108787.v2

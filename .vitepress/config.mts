@@ -1,18 +1,18 @@
 import { analyticsScript } from './theme/analytics.mjs'
-import { projects, discovery, benchmarks } from './theme/directory.mjs'
+import { preprocessing, learning, benchmarks } from './theme/directory.mjs'
 import { defineConfig } from 'vitepress'
 const origin = 'https://ai.bussei.jp'
 const description = 'arXivの研究動向と材料の物性を可視化。二元系状態図、非晶質合金、軟磁性材料、結晶の弾性特性を検索し、選んだデータをCSVで取得できます。'
 const cover = '/images/home-b.webp'
 export default defineConfig({
-  title:'AI | Bussei.jp',lang:'ja-JP',description,srcDir:'src',cleanUrls:true,
+  title:'Data & AI | Bussei.jp',lang:'ja-JP',description,srcDir:'src',cleanUrls:true,
   sitemap:{hostname:origin},
   head:[
     ['script', {}, analyticsScript(origin)],
     ['style',{},':root{--cover:url("'+cover+'")}'],
     ['link',{rel:'icon',type:'image/svg+xml',href:'/bussei.svg'}],
     ['meta',{property:'og:type',content:'website'}],
-    ['meta',{property:'og:site_name',content:'AI | Bussei.jp'}],
+    ['meta',{property:'og:site_name',content:'Data & AI | Bussei.jp'}],
     ['meta',{property:'og:image',content:origin+cover}]
   ],
   transformHead({pageData}) {
@@ -21,7 +21,7 @@ export default defineConfig({
     const tags:any[]=[
       ['link',{rel:'canonical',href:url}],
       ['meta',{property:'og:url',content:url}],
-      ['meta',{property:'og:title',content:pageData.title||'AI | Bussei.jp'}],
+      ['meta',{property:'og:title',content:pageData.title||'Data & AI | Bussei.jp'}],
       ['meta',{property:'og:description',content:pageData.description||description}]
     ]
     if(url===origin+'/elastic') tags.push(['script',{type:'application/ld+json'},JSON.stringify({
@@ -34,7 +34,7 @@ export default defineConfig({
     return tags
   },
   themeConfig:{
-    siteTitle:'AI',
+    siteTitle:'Data & AI',
     search:{provider:'local',options:{
       _render(src,env,md){
         const body=md.render(src,env)
@@ -46,7 +46,7 @@ export default defineConfig({
       },
       locales:{root:{translations:{button:{buttonText:'データを検索',buttonAriaLabel:'データを検索'},modal:{noResultsText:'該当するページがありません',resetButtonTitle:'検索語を消去',footer:{selectText:'選択',navigateText:'移動',closeText:'閉じる'}}}}}
     }},
-    nav:[{text:'ホーム',link:'/'},{text:'データベース',link:'/#catalog'},{text:'物質探索',items:discovery.map(([key,text])=>({text,link:'/'+key}))},{text:'解析',items:projects.map(([key,text])=>({text,link:'/'+key}))},{text:'機械学習',link:'/ml'},{text:'解析例',link:'/pilot'},{text:'ベンチマーク',items:benchmarks.map(([key,text])=>({text,link:'/'+key}))},{text:'その他',items:[{text:'このサイトについて',link:'/about'},{text:'プライバシーポリシー',link:'/privacy'},{text:'お問い合わせ',link:'https://bussei.jp/contact'}]}],
+    nav:[{text:'ホーム',link:'/'},{text:'データベース',link:'/#catalog'},{text:'前処理',items:preprocessing.map(([key,text])=>({text,link:'/'+key}))},{text:'機械学習',items:learning.map(([key,text])=>({text,link:'/'+key}))},{text:'ベンチマーク',items:benchmarks.map(([key,text])=>({text,link:'/'+key}))},{text:'その他',items:[{text:'このサイトについて',link:'/about'},{text:'プライバシーポリシー',link:'/privacy'},{text:'お問い合わせ',link:'https://bussei.jp/contact'}]}],
     outline:{label:'目次'},returnToTopLabel:'ページ上部へ',
     busseiLinks:[{icon:'x',link:'https://x.com/antimeron'},{icon:'github',link:'https://github.com/rd070672/ai.bussei'}],
     footer:{

@@ -104,5 +104,5 @@ export function exportRows(rows,columns,family={}){
  const processing=family.processing||'構造抽出、サイト順の組成式、六方晶表示、平均原子間距離、弾性率の整合性確認'
  return [[...Object.values(columns),'原資料 URL','出典','ライセンス','加工'],
   ...rows.map(r=>[...Object.keys(columns).map(k=>cellValue(r,k)),mx?'https://doi.org/'+family.doi:recordURL(r.jid),
-   citation,'https://creativecommons.org/licenses/by/4.0/','Bussei AI '+processing])]
+   citation,'https://creativecommons.org/licenses/by/4.0/','Bussei Data & AI '+processing])]
 }

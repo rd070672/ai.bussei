@@ -1,8 +1,8 @@
 ---
 layout: page
 markdownStyles: false
-title: 二元系状態図
-description: 元素の組み合わせと熱力学評価を選び、計算された相境界と不変反応の温度・組成を読み取れます。
+title: 二元系状態図の比較
+description: 熱力学評価を最大3件選んで、相境界と不変反応の温度・組成を比較できます。
 ---
 <script setup>
 import Lab from '../.vitepress/theme/Lab.vue'

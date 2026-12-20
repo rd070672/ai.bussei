@@ -44,7 +44,7 @@ onMounted(load)
  <main class="bussei-frame explorer lab" :class="'lab-'+name">
   <StudyTrail :name="name"/>
   <header class="heading"><div><h1>{{page.title}}</h1><p>{{page.description}}</p></div>
-   <ResetButton v-if="data&&['ml','local','properties','magnetostriction','core','transport','glass','glassmd','composites','xanes'].includes(name)" @reset="restore"
+   <ResetButton v-if="data&&['phase','ml','local','properties','magnetostriction','core','transport','glass','glassmd','composites','xanes'].includes(name)" @reset="restore"
      :confirm-reset="hasFile ? '読み込んだCSVを画面から外します。元のファイルは変更されません。初期状態に戻しますか？' : ''" />
   </header>
   <References v-if="source && name!=='supercon'" :entries="[name]" details/>
@@ -62,6 +62,7 @@ onMounted(load)
      <a href="/benchmark">データ別の精度を確認する →</a>
     </template>
     <template v-else-if="name!=='magnetostriction'&&name!=='local'&&name!=='properties'">
+     <a :href="'/local?data='+name">前処理で行・列を選ぶ →</a>
      <a :href="'/ml?data='+name">収録データの標準設定で解析 →</a>
      <a v-for="[key,title] in examples.filter(e=>e[3]===name)" :key="key" :href="'/pilot?view='+key">{{title}}の例 →</a>
      <a href="/local">手元のCSVを使う →</a>

@@ -2,25 +2,22 @@
 layout: home
 pageClass: series-entrance
 markdownStyles: false
-title: Bussei AI
+title: Bussei Data & AI
 titleTemplate: false
 description: 物性物理の論文、状態図、合金の磁性や強度、熱電・誘電特性の公開データを検索。機械学習による可視化とCSV出力に対応します。
 hero:
-  text: Bussei AI
-  tagline: "物性物理と材料科学のデータベース<br>組成と物性の関係をグラフで比較"
+  text: Bussei Data & AI
+  tagline: "材料の実験値・計算値を比較<br>組成や構造から物性を予測"
   actions:
     - theme: brand
-      text: データを探す
+      text: データベース
       link: "#catalog"
     - theme: alt
-      text: 物質を探す
-      link: "#discovery"
+      text: 前処理
+      link: "#preprocessing"
     - theme: alt
-      text: データを解析する
+      text: 機械学習
       link: "#research"
-    - theme: alt
-      text: ベンチマーク
-      link: "#benchmarks"
 ---
 <script setup>
 import Directory from '../.vitepress/theme/Directory.vue'

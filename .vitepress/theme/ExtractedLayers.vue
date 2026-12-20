@@ -13,7 +13,7 @@ const rows=computed(()=>records.filter(r=>
 function download(){
  exportCsv('mc2d-extracted',[[...headers,'出典','ライセンス','加工'],...rows.value.map(r=>[...r,
   'D. Campi et al. 10.24435/materialscloud:36-nd','https://creativecommons.org/licenses/by/4.0/',
-  'Bussei AI 最適化後UUIDのない記録を抽出、結合エネルギーを eV/Å² から meV/Å² に換算'])])
+  'Bussei Data & AI 最適化後UUIDのない記録を抽出、結合エネルギーを eV/Å² から meV/Å² に換算'])])
 }
 </script>
 <template>

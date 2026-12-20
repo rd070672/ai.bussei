@@ -19,7 +19,7 @@ test('試料形態と磁歪の測定法は独立に指定できる',()=>{
  assert.equal(sampleForm({type:'実験',specimen:'単結晶'}),'未確認')
 })
 test('物質探索とベンチマークの階層、および収録データの解析リンク',()=>{
- assert.equal(parentPage('magnets')[0],'discovery')
+ assert.equal(parentPage('magnets')[0],'catalog')
  assert.equal(parentPage('layered')[0],'catalog')
  assert.equal(parentPage('generation')[0],'benchmarks')
  for(const [,rows] of sections)for(const [key] of rows){

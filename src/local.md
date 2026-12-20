@@ -1,8 +1,8 @@
 ---
 layout: page
 markdownStyles: false
-title: 手元のCSVを絞り込む
-description: 端末上のCSVから必要な行と列を選び、機械学習に進むか、別のCSVに保存できます。ファイルは外部に送信されません。
+title: データの前処理
+description: 収録データやCSVの行・列を選び、欠損値の確認や特徴量の作成ができます。ファイルは外部に送信されません。
 ---
 <script setup>
 import Lab from '../.vitepress/theme/Lab.vue'
