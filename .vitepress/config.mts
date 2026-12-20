@@ -1,10 +1,11 @@
+import { withEnglish } from './theme/english/build.mjs'
 import { analyticsScript } from './theme/analytics.mjs'
 import { preprocessing, learning, benchmarks } from './theme/directory.mjs'
 import { defineConfig } from 'vitepress'
 const origin = 'https://ai.bussei.jp'
 const description = 'arXivの研究動向と材料の物性を可視化。二元系状態図、非晶質合金、軟磁性材料、結晶の弾性特性を検索し、選んだデータをCSVで取得できます。'
 const cover = '/images/home-b.webp'
-export default defineConfig({
+export default defineConfig(withEnglish({
   title:'Data & AI | Bussei.jp',lang:'ja-JP',description,srcDir:'src',cleanUrls:true,
   sitemap:{hostname:origin},
   head:[
@@ -53,4 +54,4 @@ export default defineConfig({
       copyright:'© 2026– Bussei.jp. All rights reserved.'
     }
   }
-})
+}))

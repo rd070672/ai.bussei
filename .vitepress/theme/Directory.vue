@@ -5,8 +5,8 @@ const term=ref(''),field=ref('')
 const shown=computed(()=>filterDirectory(field.value,term.value))
 const count=computed(()=>shown.value.reduce((n,[,rows])=>n+rows.length,0))
 function legacy(){
- if(location.hash==='#database')location.replace('/elastic')
- if(location.hash==='#discovery')location.replace('/#catalog')
+ if(location.hash==='#database')location.replace(location.pathname.startsWith('/en/')?'/en/elastic':'/elastic')
+ if(location.hash==='#discovery')location.replace(location.pathname.startsWith('/en/')?'/en/#catalog':'/#catalog')
  if(location.hash==='#layered-materials'){field.value='';term.value=''}
 }
 onMounted(()=>{legacy();window.addEventListener('hashchange',legacy)})

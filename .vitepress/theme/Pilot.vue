@@ -11,7 +11,7 @@ const origin=computed(()=>tab.value===0?result.value.key:examples[tab.value][3])
 onMounted(()=>{
  const key=new URLSearchParams(location.search).get('view')
  const i=examples.findIndex(e=>e[0]===key)
- if(key==='isomap'&&props.web)location.replace('/ml?data=xafs&method=isomap')
+ if(key==='isomap'&&props.web)location.replace((location.pathname.startsWith('/en/')?'/en':'')+'/ml?data=xafs&method=isomap')
  if(i>=0)reset(i)
 })
 function openTab(i){

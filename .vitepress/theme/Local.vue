@@ -44,7 +44,7 @@ const formula=computed(()=>chosen.value.find(i=>/^(formula|組成式|組成)$/i.
 function describe(){
  const ids=chosen.value.filter(i=>i===formula.value||numeric.value.includes(i))
  stage(source.value||'local',ids.map(i=>i===formula.value?headers.value[i]:'input_'+headers.value[i]),matches.value.map(r=>ids.map(i=>r[i])),note.value)
- router.go('/descriptors')
+ router.go(location.pathname.startsWith('/en/')?'/en/descriptors':'/descriptors')
 }
 let task=0
 function clear(){

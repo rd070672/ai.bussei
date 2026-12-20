@@ -60,7 +60,9 @@ export function filterDirectory(field,search){
  const normalize=s=>s.normalize('NFKC').toLowerCase()
  const words=normalize(search).trim().split(/\s+/)
  return sections.filter(([name])=>!field||name===field).map(([name,rows])=>[name,rows.filter(row=>{
-  const text=normalize(name+' '+row.join(' '))
+  const en=globalThis.busseiEnglish
+    const labels=en?[name,...row].map(en).join(' '):''
+    const text=normalize(name+' '+row.join(' ')+' '+labels)
   return words.every(w=>text.includes(w))
  })]).filter(([,rows])=>rows.length)
 }
