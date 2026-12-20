@@ -65,6 +65,19 @@ SHAP値は学習時に各枝を通った標本数の比を用いる木経路依�
 
 ## データ別の収録範囲と出典 {#datasets}
 
+2026年12月20日に主要27件の配布版・ファイルを照合しました。配布サイトの更新日と計算・実験の実施年は異なります。古い版の結果を再現できるように、Materials Project の2018年配布版と2026年9月版を分けて掲載しています。
+
+### Materials Project 2026.09.28 {#mp2026}
+
+[Materials Project](https://doi.org/10.1063/1.4812323) の [AWS Open Data](https://registry.opendata.aws/materials-project/) から2026年12月20日に summary と thermo の2026年9月28日版の必要な列を取得しました。[利用条件](https://materialsproject.org/about/terms) ・ [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。非推奨の記録を除外し、組成、構造、計算値を抽出しました。材料IDはこの版の識別子です。各表に同じ材料が含まれるため、件数は単純に合算できません。
+
+- [誘電特性](/dielectric) は静的比誘電率のある7,332件、[圧電特性](/piezo) は圧電応力定数の最大値のある3,320件です。
+- [弾性特性](/elastic) は体積弾性率 K とせん断弾性率 G の VRH 平均がともに正の12,199件です。ヤング率を 9KG/(3K+G)、ポアソン比を (3K−2G)/(6K+2G) として計算しました。
+- [磁気秩序](/magnetic-order) は二元系から磁気秩序が不明な9,155件を除いた11,975件です。磁気モーメントは式単位あたりの計算値です。
+- [0 Kの相安定性](/stability) は熱力学の専用データから二元系3,130系を抽出しました。3種類の計算手法別に凸包を再計算し、延べ51,040件で凸包からの差を提供元の値と照合しています。異なる計算条件や版の行は統合していません。
+
+誘電・弾性の旧版は従来の手法や解析例を再現するために残しています。前処理と機械学習ではデータセット名に出典と版を示します。
+
 [二次元材料の探索](/layered) では MC2D の単層構造 2,742 件と JARVIS-DFT の二次元材料 1,103 件を出典別に検索できます。各データの定義、原論文、利用条件は[出典と加工内容](/layered#出典と加工内容)に記載しています。
 
 
@@ -170,11 +183,11 @@ R. Arróyave, J. Saal, D. Shin, [ORCHID-Diagrams v2026.10.1](https://doi.org/10.
 
 ### [0 Kの相安定性](/stability) {#stability}
 
-[JARVIS-DFT 3D v11](https://doi.org/10.6084/m9.figshare.6815699.v11) と [Materials Project 2018年版](https://doi.org/10.6084/m9.figshare.7227749.v1) の二元系から形成エネルギーを抽出し、組成別の凸包を計算します。各構造に計算IDを添えています。
+[JARVIS-DFT 3D v11](https://doi.org/10.6084/m9.figshare.6815699.v11) 、[Materials Project 2026.09.28](#mp2026) と [Materials Project 2018年版](https://doi.org/10.6084/m9.figshare.7227749.v1) の二元系から形成エネルギーを抽出し、組成別の凸包を計算します。各構造に計算IDを添えています。
 
 ### [有限温度の相平衡](/equilibrium) {#equilibrium}
 
-Al–Zn、Al–Mg、Cu–Mg の平衡相と相分率を pycalphad で計算しました。使用したTDB名と原著を各系に表示します。
+Al–Zn、Al–Mg、Al–Fe、Au–Sn、Cu–Mg、Pb–Sn の平衡相と相分率を pycalphad で計算しました。使用したTDB名と原著を各系に表示します。
 
 ### [三元合金の非晶質形成](/glass) {#glass}
 

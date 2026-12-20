@@ -1,4 +1,6 @@
 <script setup>
+import References from './References.vue'
+import {sources} from './research.mjs'
 import MlLink from './MlLink.vue'
 import {ref,computed,shallowRef,onMounted} from 'vue'
 import {save,fmt} from './research.mjs'
@@ -94,6 +96,7 @@ async function open(event){
  <label>または CSVファイル（UTF-8・10 MB まで）<input type="file" ref="file" accept=".csv,text/csv" @change="open"></label>
  </div>
  <p v-if="pending" role="status">読み込んでいます…</p>
+ <References v-if="sources[source]" :entries="[source]" details/>
  <p v-if="note" class="lab-note">{{note}}</p>
  <p v-if="error" role="alert">{{error}}</p>
  <section v-if="table.length">

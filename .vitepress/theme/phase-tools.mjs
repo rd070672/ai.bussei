@@ -2,6 +2,7 @@ import {parseCsv} from './local-csv.mjs'
 import {numberValue} from './ml-data.mjs'
 
 // The horizontal coordinate always refers to the second selected element.
+export const gridSystems=['Al-Zn','Al-Mg','Al-Fe','Au-Sn','Cu-Mg','Pb-Sn']
 export function orient(d,b){
  if(d.elements[1]===b)return d
  if(d.elements[0]!==b)throw Error('component')

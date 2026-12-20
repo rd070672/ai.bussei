@@ -42,13 +42,28 @@ test('全二元系の凸包と有限温度の相分率・質量収支',()=>{
  const mp=load('binary-mp2018')
  assert.equal(Object.keys(mp).length,2580)
  assert.equal(Object.keys(mp).filter(k=>data[k]).length,2479)
+ const release=new Set()
+ for(const [key,n,entries] of [['mp2026',3049,20623],['mp2026gga',3038,20278],['mp2026r2',2404,10139]]){
+  const db=load('binary-'+key)
+  assert.equal(Object.keys(db).length,n)
+  assert.equal(Object.values(db).flat().length,entries)
+  for(const [system,records] of Object.entries(db)){
+   release.add(system)
+   const expected=new Map(records.map(r=>[r[3],r[5]]))
+   assert.equal(expected.size,records.length)
+   const h=convexHull([[0,0],...records,[1,0]])
+   for(const r of h.rows)if(r.id)assert.ok(Math.abs(r.above-expected.get(r.id))<1e-9,key+' '+r.id)
+  }
+ }
+ assert.equal(release.size,3130)
+ assert.equal(new Set([...release,...Object.keys(data),...Object.keys(mp)]).size,3723)
  for(const records of [...Object.values(data),...Object.values(mp)]){
   const h=convexHull([[0,0],...records,[1,0]])
   assert.ok(h.rows.every(r=>Number.isFinite(r.above)&&r.above>=0))
   assert.equal(h.rows[0].above,0)
   assert.equal(h.rows.at(-1).above,0)
  }
- for(const [id,n] of [['Al-Zn',2871],['Al-Mg',2868],['Cu-Mg',4455]]){
+ for(const [id,n] of [['Al-Zn',2871],['Al-Mg',2868],['Cu-Mg',4455],['Al-Fe',6435],['Au-Sn',4455],['Pb-Sn',7029]]){
   const d=load('eq-'+id)
   assert.equal(d.points.length,n)
   for(const [,x,g,phases] of d.points){

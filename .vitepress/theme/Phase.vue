@@ -5,7 +5,7 @@ import Axes from './Axes.vue'
 import {unique,phaseRows,save,fmt} from './research.mjs'
 const {data}=defineProps({data:Array})
 const symbols=unique(data.flatMap(r=>r.elements)).sort()
-import {orient,experiment} from './phase-tools.mjs'
+import {orient,experiment,gridSystems} from './phase-tools.mjs'
 const query=new URLSearchParams(globalThis.location?.search)
 const request=query.get('system')
 const initial=data.find(d=>[...d.elements].sort().join('-')===request)?.elements||['Fe','Si']
@@ -109,7 +109,7 @@ const exportData=(write=save)=>write('phase',['assessment','component_A','compon
    </Axes>
    <div class="legend"><span v-for="(d,i) in layers" :key="d.tdb" :class="d.color" style="color:var(--point)">{{['━','┅','┄'][i]}} {{d.tdb}}</span>細い点線　不変反応<span v-if="measured.length">○ 実験点</span></div>
    <p class="readout">{{readout||'境界線に触れると、共存する相を表示します。'}}</p>
-   <a v-if="['Al-Zn','Al-Mg','Cu-Mg'].includes([first,second].sort().join('-'))" class="link" :href="'/equilibrium?system='+[first,second].sort().join('-')">有限温度の相分率を確認 →　</a>
+   <a v-if="gridSystems.includes([first,second].sort().join('-'))" class="link" :href="'/equilibrium?system='+[first,second].sort().join('-')">有限温度の相分率を確認 →　</a>
    <a class="link" :href="'/stability?system='+[first,second].sort().join('-')">同じ系の0 Kデータを確認 →</a>
   </section>
   <aside class="detail">

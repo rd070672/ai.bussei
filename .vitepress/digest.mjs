@@ -9,6 +9,7 @@ const source = JSON.parse(readFileSync('data/elastic-2015.json','utf8'))
 const database = analyze(source)
 const dir = 'src/public/data/'
 mkdirSync(dir,{recursive:true})
+for(const [id,file] of [['jarvis2d','layered'],['mc2d','mc2d']])copyFileSync('.vitepress/theme/'+file+'.json',dir+id+'.json')
 const literature=literatureTable()
 writeFileSync(dir+'magnetostriction.csv',encode(literature.header,literature.values,'magnetostriction-library'))
 // Retain the reference datasets for reproducible benchmarks. Merge only for exploration.

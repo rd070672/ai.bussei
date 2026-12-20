@@ -39,7 +39,7 @@ K. Choudhary, [JARVIS-DFT 3D v11](https://doi.org/10.6084/m9.figshare.6815699.v1
 
 バルクの計算結果では、選択した JARVIS ID の結晶構造を Tools の結晶構造ビューア、粉末 XRD、電子回折・TEM に引き継げます。回折計算には JARVIS の計算セルを使います。
 
-関連ページ　[デラフォサイト型酸化物の探索](/delafossite) ・ [層状物質の一覧](/#layered-materials)
+関連ページ　[デラフォサイト型酸化物の探索](/delafossite) ・ [層状材料の一覧](/#layered-materials)
 
 </template>
 </ResearchPage>

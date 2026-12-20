@@ -47,7 +47,7 @@ K. Choudhary, [JARVIS-DFT 2D v8](https://doi.org/10.6084/m9.figshare.6815705.v8)
 
 バルクの計算結果では、選択した JARVIS ID の結晶構造を Tools の結晶構造ビューア、粉末 XRD、電子回折・TEM に引き継げます。回折計算には JARVIS の計算セルを使います。
 
-関連ページ　[二次元材料の探索](/layered) ・ [層状物質の一覧](/#layered-materials)
+関連ページ　[二次元材料の探索](/layered) ・ [層状材料の一覧](/#layered-materials)
 
 </template>
 </ResearchPage>

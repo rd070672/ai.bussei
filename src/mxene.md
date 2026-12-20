@@ -55,7 +55,7 @@ D. Ontiveros, S. Vela, F. Viñes, C. Sousa, [MXgap](https://doi.org/10.5281/zeno
 
 同じ組成でも構造や計算が異なる場合は別の行として扱います。散布図と平均は両軸の数値がある行を対象とし、相関係数は3件以上で両軸にばらつきがある場合に表示します。表は見出しで並べ替えられます。CSV には絞り込み後の全行と出典が入ります。
 
-関連ページ　[物性別の解析で PBE0 を開く](/properties?property=gap&source=mxpbe0) ・ [MAX相の探索](/max-phase) ・ [層状物質の一覧](/#layered-materials)
+関連ページ　[物性別の解析で PBE0 を開く](/properties?property=gap&source=mxpbe0) ・ [MAX相の探索](/max-phase) ・ [層状材料の一覧](/#layered-materials)
 
 </template>
 </ResearchPage>

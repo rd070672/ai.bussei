@@ -53,6 +53,7 @@ function save(){
    </div>
    <ExtractedLayers v-if="extracted"/>
    <template v-else>
+   <a class="link" :href="'/ml?data='+(mc?'mc2d':'jarvis2d')+'&method=rf'">この出典の全データで機械学習 →</a>
    <p class="scope">{{mc?'MC2D の単層構造について、面積当たりの結合エネルギー（DF2-C09、rVV10）と PBE バンドギャップを比較できます。形成エネルギーと磁気モーメントはこの配布ファイルに含まれません。これらの物性は JARVIS-DFT で検索できます。':'JARVIS-DFT の二次元材料。形成エネルギー、剥離エネルギー、バンドギャップ、磁気モーメントを確認できます。'}} 出典を切り替えると、検索語と元素だけを引き継ぎます。異なる出典の数値は合算しません。</p>
    <div class="grid-two">
     <section class="editor">
@@ -82,7 +83,7 @@ function save(){
      <p>{{plotted.length}} 件を表示。両軸に数値のある材料だけを描画します。点または表の化学式を選ぶと詳細を確認できます。</p>
     </section>
    </div>
-   <div class="tabular" tabindex="0" aria-label="層状物質の物性一覧"><table><thead><tr><th v-for="(title,i) in fields" :key="title"><button @click="order(i)">{{title}}{{f.sort===i?(f.asc?' ↑':' ↓'):''}}</button></th></tr></thead>
+   <div class="tabular" tabindex="0" aria-label="層状材料の物性一覧"><table><thead><tr><th v-for="(title,i) in fields" :key="title"><button @click="order(i)">{{title}}{{f.sort===i?(f.asc?' ↑':' ↓'):''}}</button></th></tr></thead>
     <tbody><tr v-for="r in rows.slice(0,f.limit)" :key="r[0]" :class="{chosen:r===current}"><td v-for="(v,j) in r" :key="j"><button class="link" v-if="j===1" @click="f.select=r[0]">{{v}}</button><template v-else>{{display(v)}}</template></td></tr></tbody>
    </table></div>
    <button v-if="rows.length>f.limit" class="export" @click="f.limit+=100">さらに表示</button>

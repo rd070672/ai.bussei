@@ -7,10 +7,12 @@ export const sections=[
  ['電子・熱材料',[
   ['supercon','超伝導体の転移温度','組成から求めた特徴量と転移温度の相関を比較','超伝導 Tc SuperCon2 matminer 相関係数 銅酸化物 Cu系 鉄系 Fe系 水素系 水素化物'],
   ['thermoelectric','熱電材料の性能指数','温度別の zT と出力因子','ゼーベック'],
-  ['dielectric','無機結晶の誘電特性','比誘電率の電子成分とイオン成分','誘電体']
+  ['dielectric','無機結晶の誘電特性','比誘電率の電子成分とイオン成分','誘電体 Materials Project'],
+  ['piezo','無機結晶の圧電特性','圧電応力定数の最大値と結晶構造','圧電体 Materials Project']
  ]],
  ['磁性材料',[
   ['magnetostriction','磁歪・磁気弾性定数','方向別磁歪・磁気弾性・弾性定数と磁化を文献ごとに比較','磁歪定数 磁気ひずみ λ100 λ111 B1 B2 FeCo FeGa Bruno SOC 磁化 テンソル 弾性定数'],
+  ['magnetic-order','二元化合物の磁気秩序','磁気秩序と式単位あたりの磁気モーメント','強磁性 反強磁性 フェリ磁性 Materials Project'],
   ['magnets','永久磁石の候補探索','磁気分極・結晶磁気異方性と相安定性','磁化'],
   ['heusler','ホイスラー合金の磁性','価電子数と磁気モーメントの関係','Heusler'],
   ['core','軟磁性材料の鉄損とB–H曲線','MagNet 15材種の実測値と鉄損予測','磁心 コア 損失'],
@@ -36,8 +38,8 @@ export const sections=[
  ]],
  ['熱力学・相平衡',[
   ['phase','二元系状態図の比較','1,233系の相境界と不変反応を熱力学評価別に重ね描き','CALPHAD 相図 TDB SGTE'],
-  ['stability','0 Kの相安定性','3,608系の形成エネルギーと凸包から安定相を調べる','第一原理計算 DFT JARVIS Materials Project 相図 Convex Hull'],
-  ['equilibrium','有限温度の相平衡','温度と組成から平衡相・相分率・Gibbsエネルギーを確認','相図 CALPHAD TDB pycalphad Al Zn Mg Cu']
+  ['stability','0 Kの相安定性','3,723系の形成エネルギーと凸包から安定相を調べる','第一原理計算 DFT JARVIS Materials Project 相図 Convex Hull'],
+  ['equilibrium','有限温度の相平衡','温度と組成から平衡相・相分率・Gibbsエネルギーを確認','相図 CALPHAD TDB pycalphad Al Zn Mg Cu Fe Au Sn Pb']
  ]],
  ['分光・実験データ',[
   ['xafs','実測XAFSスペクトル','Ti・S・Fe K端の重ね描きと次元削減','XANES X線吸収分光 チタン 硫黄 鉄'],
@@ -84,6 +86,7 @@ export function parentPage(key){
  return ['research','機械学習',learning]
 }
 export function analysisLink(key){
+ if(key==='elastic'||key==='dielectric')return ['/'+key,'出典を選んで比較する']
  if(key==='phase')return ['/phase','相境界を比較する']
  if(key==='stability')return ['/stability','凸包を描く']
  if(key==='equilibrium')return ['/equilibrium','相分率を調べる']
@@ -96,6 +99,6 @@ export function analysisLink(key){
  if(key==='ruddlesden-popper')return ['/ruddlesden-popper','層数・A・Bサイトで比較する']
  if(key==='layered')return ['/layered','剥離エネルギー・物性で絞り込む']
  if(key==='magnetostriction')return ['/magnetostriction?view=predict','測定条件を選んで磁歪を予測']
- const predict=['steel','process','core','composites','supercon','magnets','heusler','elastic','dielectric','thermoelectric','ribbons','transport'].includes(key)
+ const predict=['piezo','magnetic-order','steel','process','core','composites','supercon','magnets','heusler','elastic','dielectric','thermoelectric','ribbons','transport'].includes(key)
  return ['/ml?data='+key+'&method='+(predict?'rf':'pca'),predict?'物性の予測と要因分析（回帰・SHAP）':'似たデータを探す（主成分分析）']
 }

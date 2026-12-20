@@ -5,11 +5,18 @@ import {parseCsv} from './local-csv.mjs'
 import {numberValue} from './ml-data.mjs'
 import Axes from './Axes.vue'
 import {save} from './research.mjs'
+const mp=(key,model)=>({
+ key,label:'MP 2026.09.28 · '+model,
+ citation:'Materials Project · A. Jain et al. · 10.1063/1.4812323 · https://registry.opendata.aws/materials-project/ · CC BY 4.0 · 二元系を抽出・凸包を再計算'
+})
 const providers=[
+ mp('mp2026','GGA/GGA+U/r²SCAN'),
+ mp('mp2026gga','GGA/GGA+U'),
+ mp('mp2026r2','r²SCAN'),
  {key:'jarvis',label:'JARVIS-DFT v11',citation:'K. Choudhary · 10.6084/m9.figshare.6815699.v11 · CC BY 4.0'},
  {key:'mp2018',label:'Materials Project（2018年版）',citation:'A. Jain et al. · 10.6084/m9.figshare.7227749.v1 · MIT'}
 ]
-const preferred=ref('jarvis')
+const preferred=ref('mp2026')
 const sets=shallowRef([]),first=ref('Fe'),second=ref('Si'),error=ref(''),missing=ref('')
 const custom=shallowRef(null),temp=ref(0),focus=ref(null),file=ref()
 const system=computed(()=>[first.value,second.value].sort().join('-'))
@@ -82,10 +89,11 @@ const exportData=()=>save('stability',header,rows.value)
   <label>元素 1<select v-model="first" @change="update"><option v-for="e in symbols" :key="e">{{e}}</option></select></label>
   <label>元素 2<select v-model="second" @change="update"><option v-for="e in others" :key="e">{{e}}</option></select></label>
   <label v-if="custom">温度（K）<select v-model="temp" @change="focus=null"><option v-for="t in custom.temps" :key="t" :value="t">{{t}}</option></select></label>
-  <label v-if="!custom">計算データ<select :value="current.key" @change="preferred=$event.target.value;focus=null"><option v-for="s in choices" :value="s.key" :key="s.key">{{s.label}}</option></select></label>
+  <label v-if="!custom" style="max-width:100%">計算データ<select :value="current.key" @change="preferred=$event.target.value;focus=null"><option v-for="s in choices" :value="s.key" :key="s.key">{{s.label}}</option></select></label>
   <button class="link" @click="exportData()">CSVを保存</button>
   <a class="link" href="/local">保存したCSVを前処理 →</a>
  </div>
+ <p class="small" v-if="!custom&&current.key.startsWith('mp2026')">MP は Materials Project です。熱力学モデルごとに凸包を計算し、提供元の値と照合しています。</p>
  <details><summary>形成自由エネルギーのCSVを使う</summary>
   <p>CSV の列名は T_K, x_{{second}}, dG_eV_atom, phase。選択系の各温度で純元素（モル分率 0 と 1）を含め、同じ基準の形成自由エネルギーを指定してください。最大2 MB、2万行、250温度です。</p>
   <input type="file" ref="file" accept=".csv" @change="load">
@@ -111,6 +119,6 @@ const exportData=()=>save('stability',header,rows.value)
   </aside>
  </div>
  <div class="scrolltable"><table><thead><tr><th>相・組成</th><th>空間群</th><th>{{second}}（mol%）</th><th>eV/atom</th><th>凸包との差（meV/atom）</th><th>分解先</th><th>計算ID</th></tr></thead>
- <tbody><tr v-for="(r,i) in hull.rows" :key="i" @pointerenter="focus=r"><td>{{r.formula}}</td><td>{{r.sg||'—'}}</td><td>{{(r.x*100).toFixed(2)}}</td><td>{{r.e.toFixed(5)}}</td><td>{{(1000*r.above).toFixed(2)}}</td><td>{{r.above?r.products.map(p=>p[2]).join(' + '):'凸包上'}}</td><td><a v-if="r.id" :href="current.key==='mp2018'?'https://materialsproject.org/materials/'+r.id:'https://www.ctcms.nist.gov/~knc6/static/JARVIS-DFT/'+r.id+'.xml'">{{r.id}}</a></td></tr></tbody></table></div>
+ <tbody><tr v-for="(r,i) in hull.rows" :key="i" @pointerenter="focus=r"><td>{{r.formula}}</td><td>{{r.sg||'—'}}</td><td>{{(r.x*100).toFixed(2)}}</td><td>{{r.e.toFixed(5)}}</td><td>{{(1000*r.above).toFixed(2)}}</td><td>{{r.above?r.products.map(p=>p[2]).join(' + '):'凸包上'}}</td><td><a v-if="r.id" :href="current.key.startsWith('mp')?'https://materialsproject.org/materials/'+r.id:'https://www.ctcms.nist.gov/~knc6/static/JARVIS-DFT/'+r.id+'.xml'">{{r.id}}</a></td></tr></tbody></table></div>
  </template>
 </template>

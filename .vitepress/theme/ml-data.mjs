@@ -1,13 +1,19 @@
+import {mpTables,mpLabel,layerTables} from './mp-tables.mjs'
 export const catalog={
+ ...Object.fromEntries(Object.entries(mpTables).map(([key,s])=>[key,s.name+'（'+mpLabel+'）'])),
+ ...Object.fromEntries(Object.entries(layerTables).map(([key,[title]])=>[key,title+'のバンドギャップ'])),
  magnetostriction:'立方晶の磁歪定数 λ₁₀₀（実験）',
  supercon:'超伝導体の転移温度（UCI ＋ Lee）',
  xafs:'実測XAFS（Ti・S・Fe K端）',steel:'鋼の引張強さ',composites:'Fe/MgO の保磁力',core:'磁心の鉄損',magnets:'永久磁石の磁気分極',
  heusler:'ホイスラー合金の磁気モーメント',ribbons:'軟磁性薄帯の透磁率',process:'鋼の組成と引張強さ（論文）',
- elastic:'無機結晶の弾性率',dielectric:'比誘電率',thermoelectric:'熱電材料の zT',glass:'三元合金の非晶質形成',
+ elastic:'無機結晶の弾性率（de Jong 2015）',dielectric:'比誘電率（Petousis 配布版 v2）',thermoelectric:'熱電材料の zT',glass:'三元合金の非晶質形成',
  glassmd:'金属ガラスの局所構造',coatings:'被覆材別の鉄損',xanes:'Fe K端の標準試料',mn:'Mn K端の標準試料',
  transport:'EuIn₂As₂ の抵抗率',phase:'二元系状態図の不変反応',papers:'論文の特徴語',trends:'研究動向の年別比較'
 }
 const settings={
+ ...Object.fromEntries(Object.entries(mpTables).map(([key,s])=>[key,[s.target,/^(density_g_cm3|volume_per_atom_A3|elements_n|nsites|gap_eV|formation_eV_atom)$/,'formula']])),
+ jarvis2d:['gap_eV',/^(nsites|formation_eV_atom|moment_muB_cell)$/,'formula'],
+ mc2d:['gap_eV',/^(elements_n|nsites|binding_rVV10_meV_A2)$/,'formula'],
  magnetostriction:['lambda100_ppm',/^(?!formula$)/,'formula'],
  property:['property_value',/^MagpieData mean /,'formula'],
  supercon:['Tc_K',/^MagpieData mean /,'formula'],
@@ -71,6 +77,14 @@ export function prepare(table,cols,target,group){
  return {X,y,ids,groups}
 }
 export async function preset(name,get){
+ if(Object.hasOwn(mpTables,name)){
+  const spec=mpTables[name]
+  return {key:name,...await get(spec.file),note:spec.note}
+ }
+ if(Object.hasOwn(layerTables,name)){
+  const rows=await get(name)
+  return {key:name,header:layerTables[name].slice(1),rows,note:name==='mc2d'?'結合エネルギーは単位面積あたり、ギャップはPBEです。':'剥離エネルギーは原子あたり、標準のギャップはoptB88-vdWです。'}
+ }
  const key=name==='mn'?'xanes':name
  if(key==='magnetostriction'){
   const [{records},{dataset},table]=await Promise.all([import('./magnetostriction-data.mjs'),import('./magnetostriction.mjs'),get('prop-elements')])

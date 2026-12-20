@@ -2,7 +2,7 @@
 import {ref,computed,shallowRef,watch} from 'vue'
 import Axes from './Axes.vue'
 import {save} from './research.mjs'
-const builtins=['Al-Zn','Al-Mg','Cu-Mg']
+import {gridSystems as builtins} from './phase-tools.mjs'
 const request=new URLSearchParams(globalThis.location?.search).get('system')
 const own=shallowRef(null),view=ref('map')
 const system=ref(builtins.includes(request)?request:'Al-Zn'),db=shallowRef(null),t=ref(600),x=ref(50),error=ref(''),file=ref()

@@ -1,4 +1,5 @@
 <script setup>
+import {mpTables,layerTables} from './mp-tables.mjs'
 import {sources} from './research.mjs'
 defineProps({entries:Array,numbered:Boolean,details:Boolean})
 const link=k=>['papers','trends'].includes(k)?'https://info.arxiv.org/help/api/index.html':sources[k][1].startsWith('10.')?'https://doi.org/'+sources[k][1]:sources[k][1]
@@ -29,7 +30,7 @@ const titles={
   <h3 v-if="entries.length>1">参考文献・データ出典</h3>
   <div v-for="(key,i) in entries" :key="key" :id="'cite-'+key">{{entries.length>1||numbered?'['+(i+1)+']':'出典'}}　{{titles[key] || sources[key][0]}}
    <a :href="link(key)">{{sources[key][1].startsWith('10.')?'DOI '+sources[key][1]:'配布元'}}</a>
-   <template v-if="details"> ・ <a :href="sources[key][2]">{{['trends','papers'].includes(key)?'CC0 1.0':sources[key][2].endsWith('license.txt')?'MIT':'CC BY 4.0'}}</a> ・ <a :href="'/about#'+key">収録範囲と加工内容</a></template>
+   <template v-if="details"> ・ <a :href="sources[key][2]">{{['trends','papers'].includes(key)?'CC0 1.0':sources[key][2].endsWith('license.txt')?'MIT':'CC BY 4.0'}}</a> ・ <a :href="mpTables[key]?'/about#mp2026':layerTables[key]?'/layered':'/about#'+key">収録範囲と加工内容</a></template>
   </div>
  </section>
 </template>

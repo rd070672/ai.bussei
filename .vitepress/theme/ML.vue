@@ -1,4 +1,5 @@
 <script setup>
+import {fieldNames} from './mp-tables.mjs'
 import {regressors,supervised} from './regression.mjs'
 import References from './References.vue'
 import {computed,ref,shallowRef,onBeforeUnmount,onMounted,watch} from 'vue'
@@ -25,7 +26,7 @@ const hints={
 const caps={elastic:250000,pls:250000,gam:250000,isomap:350,rf:5000,pca:250000,tsne:1000,umap:5000}
 const depth=ref(8),alpha=ref(.03),ratio=ref(.5),knots=ref(6),components=ref(3)
 const firstQuery=new URLSearchParams(globalThis.location?.search)
-const names={property_value:"選択した物性",...labels,K_reference_eV:'K端基準 (eV)',Hc_measured_A_m:'保磁力（A/m）',J_T:'磁気分極（T）',loss_kW_m3:'鉄損（kW/m³）',mu_real:'透磁率の実部',K_VRH_GPa:'体積弾性率（GPa）',AM:'完全非晶質の有無',icosahedra:'正二十面体型の原子数',resistivity_uOhm_cm:'抵抗率（μΩ cm）',edge_eV:'微分最大のエネルギー（eV）'}
+const names={...fieldNames,property_value:"選択した物性",...labels,K_reference_eV:'K端基準 (eV)',Hc_measured_A_m:'保磁力（A/m）',J_T:'磁気分極（T）',loss_kW_m3:'鉄損（kW/m³）',mu_real:'透磁率の実部',K_VRH_GPa:'体積弾性率（GPa）',AM:'完全非晶質の有無',icosahedra:'正二十面体型の原子数',resistivity_uOhm_cm:'抵抗率（μΩ cm）',edge_eV:'微分最大のエネルギー（eV）'}
 const table=shallowRef(null),meta=shallowRef(null),answer=shallowRef(null)
 const source=ref('steel'),method=ref('rf'),target=ref(-1),features=ref([]),group=ref(-1),seed=ref(42),neighbors=ref(15),minDist=ref(.15)
 const selected=ref(false),file=ref(null),busy=ref(false),progress=ref(0),loading=ref(''),error=ref(''),filename=ref('')

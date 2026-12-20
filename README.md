@@ -2,19 +2,28 @@
 
 公開先 https://ai.bussei.jp/　GitHub は rd070672/ai.bussei、作業フォルダは ai-bussei です。
 
+## 配布版の確認
+
+`node scripts/check-releases.mjs` で配布元を照合します。2026-12-20 の確認対象は27件です。Figshare の公開DOI、Zenodo の DataCite 上の版、Materials Project の稼働版、MC2D のレコード、MagNet のリビジョン、UCI と NIMS SuperCon2 の入力ファイルの SHA-256 を確認します。確認不能は unknown、相違は review です。別のシリーズや論文の追加、入力データの完全性は個別に確認します。
+
+Materials Project 2026.09.28 は `scripts/mp_release.py` 冒頭の AWS Open Data から必要な列を取得します。pyarrow を導入し、`python scripts/mp_release.py summary.parquet gga.parquet mixed.parquet r2scan.parquet` を実行します。summary は物性表に使います。凸包は thermo の GGA_GGA+U、GGA_GGA+U_R2SCAN、r2SCAN を別々に計算します。`node --test tests/workflow.test.mjs tests/mp-release.test.mjs` で配布元の energy_above_hull と機械学習の初期変数を確認します。
+
 ## 相平衡データの更新
 
 - /phase は ORCHID の二元系ごとの熱力学評価を重ね、横軸を選択順に統一します。実測CSVを重ねても元の評価には混ぜません。
 - /stability は JARVIS-DFT 3D v11（Figshare file 64391379）の ZIP を `python scripts/hull_data.py jdft_3d-9-24-2025.json.zip` で抽出します。Materials Project 2018年版（Figshare file 13309253）は同じスクリプトに mp_nostruct の圧縮JSONを指定します。
-- /equilibrium は pycalphad 0.11.2 付属の tests/databases を入力として使用します。下記は ai-bussei で実行します。TDB は同梱せず、各計算ファイルにデータベース名、SHA-256、評価の書誌情報と条件を含めます。
+- /equilibrium は pycalphad 0.11.2 で計算します。Al–Fe、Au–Sn、Pb–Sn は 0.12.1 の tests/databases、従来3系は 0.11.2 の同フォルダを使用しました。6ファイルとも改行コードを除き両版で同一です。下記は ai-bussei で実行します。TDB は同梱せず、各計算ファイルにデータベース名、SHA-256、評価の書誌情報と条件を含めます。
 
 ```powershell
+python src/public/equilibrium_grid.py alfe.tdb Al Fe 300 1900 25 src/public/thermo/eq-Al-Fe.json --source "I. Ansara, A. T. Dinsdale, M. H. Rand (eds.), COST 507 vol. 2 (1998), NIMS TDB (2007)"
+python src/public/equilibrium_grid.py AuSn-13Don.tdb Au Sn 300 1400 25 src/public/thermo/eq-Au-Sn.json --source "H. Q. Dong et al., CALPHAD 42, 38-50 (2013), B. Hallstedt (2020)"
+python src/public/equilibrium_grid.py pbsn.tdb Pb Sn 300 650 5 src/public/thermo/eq-Pb-Sn.json --source "T. L. Ngai, Y. A. Chang, CALPHAD 5, 267-276 (1981), NIMS TDB (2011)"
 python src/public/equilibrium_grid.py alzn_mey.tdb Al Zn 300 1000 25 src/public/thermo/eq-Al-Zn.json --source "S. an Mey (1993), Z. Metallkd. 84, 451-455"
 python src/public/equilibrium_grid.py Al-Mg_Zhong.tdb Al Mg 300 1000 25 src/public/thermo/eq-Al-Mg.json --source "Y. Zhong, M. Yang, Z.-K. Liu (2005), CALPHAD 29, 303-311"
 python src/public/equilibrium_grid.py cumg.tdb Cu Mg 300 1400 25 src/public/thermo/eq-Cu-Mg.json --source "P. Liang et al. (1998), CALPHAD 22, 527-544"
 ```
 
-## 層状物質の探索
+## 層状材料の探索
 
 /layered で JARVIS-DFT と MC2D を出典別に検索します。scripts/layered.py と scripts/mc2d.py で更新します。異なる出典間で同じ組成の構造を統合しません。
 
@@ -228,8 +237,8 @@ npm run docs:build
 
 ### 既存資料の横断利用
 
-`python scripts/extend_properties.py CACHE --tools ../tools-bussei` は、層状物質の JSON の生成後に実行します。CACHE に d2-12-12-2022.json.zip と jdft_3d-9-24-2025.json.zip を用意してください。--tools を省略すると AI の追加分だけ更新できます。
+`python scripts/extend_properties.py CACHE --tools ../tools-bussei` は、層状材料の JSON の生成後に実行します。CACHE に d2-12-12-2022.json.zip と jdft_3d-9-24-2025.json.zip を用意してください。--tools を省略すると AI の追加分だけ更新できます。
 
 - data/property-additions.json.gz は単層・MXgap・MC2D の値と JARVIS-DFT 3D v11 の追加分です。K. Choudhary、D. Campi ほか、D. Ontiveros ほかの CC BY 4.0 の各資料を利用します。追加分は .vitepress/digest.mjs で画面用の gap / moment にのみ統合し、回帰ベンチマークの固定入力は保持します。
-- Tools には層状物質4群に対応した423個の計算セルの格子と全原子の分率座標を出力します。各ページと構造ファイルに出典を表示します。
+- Tools には層状材料4群に対応した423個の計算セルの格子と全原子の分率座標を出力します。各ページと構造ファイルに出典を表示します。
 - La 系の構造量と MC2D の追加記録はそれぞれ scripts/layered_families.py と scripts/mc2d.py の生成物です。単層のギャップ列は scripts/layered.py で再生成します。
