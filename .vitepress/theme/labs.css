@@ -81,3 +81,6 @@
 .pilot-page{padding-block:36px 64px}
 .bussei-frame.pilot-page .pilot{max-width:none;padding:0}
 .pilot-page .pilot h1{font-size:clamp(23px,2.6vw,34px)}
+
+.lab label :is(input[type=file],select){min-width:0;max-width:100%;box-sizing:border-box}
+.lab label:has(>select,>input[type=file]){min-width:0;max-width:100%}

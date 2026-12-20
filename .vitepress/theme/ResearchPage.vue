@@ -6,7 +6,7 @@ import StudyTrail from './StudyTrail.vue'
 import {parentPage} from './directory.mjs'
 const {page}=useData()
 const version=ref(0)
-const name=computed(()=>page.value.relativePath.replace(/\.md$/,''))
+const name=computed(()=>page.value.relativePath.replace(/^en\//,'').replace(/\.md$/,''))
 const section=computed(()=>parentPage(name.value))
 </script>
 <template>
@@ -17,7 +17,7 @@ const section=computed(()=>parentPage(name.value))
   <div class="source-line"><slot name="source"/></div>
   <div :key="version"><slot/></div>
   <article class="vp-doc"><slot name="notes"/></article>
-  <footer v-if="section[2].length" class="references"><nav><a v-for="[key,title] in section[2].filter(r=>r[0]+'.md'!==page.relativePath)" :href="'/'+key" :key="key">{{title}} →</a></nav></footer>
+  <footer v-if="section[2].length" class="references"><nav><a v-for="[key,title] in section[2].filter(r=>r[0]!==name)" :href="'/'+key" :key="key">{{title}} →</a></nav></footer>
  </main>
 </template>
 <style>

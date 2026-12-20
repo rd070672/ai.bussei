@@ -92,10 +92,10 @@ const X=computed(()=>scale('x',83,551)),Y=computed(()=>scale('y',286,22))
       <circle v-if="stats.points.includes(current)" :cx="X.pos(current)" :cy="Y.pos(current)" r="9" fill="none" stroke="currentColor" stroke-width="2" pointer-events="none"/>
      </svg>
      <p class="small">両軸に値がある {{stats.points.length}} 件を表示　Pearson の相関係数 r = {{stats.r==null?'—':stats.r.toFixed(3)}}</p>
-     <table class="means">
+     <div class="means-scroll" tabindex="0"><table class="means">
       <thead><tr><th>{{kindLabel}}</th><th>件数</th><th>横軸の平均</th><th>縦軸の平均</th></tr></thead>
       <tbody><tr v-for="g in groups" :key="g.kind"><td><span :style="{color:color(g.kind)}">●</span> {{g.kind}}</td><td>{{g.points.length}}</td><td>{{fmt(g.mx)}}</td><td>{{fmt(g.my)}}</td></tr></tbody>
-     </table>
+     </table></div>
     </template>
    </section>
    <section v-if="current" class="panel">
@@ -144,8 +144,10 @@ const X=computed(()=>scale('x',83,551)),Y=computed(()=>scale('y',286,22))
 .family .controls :is(input,select){width:100%;max-width:100%;margin-top:4px;padding-inline:8px}
 .family .ranges input{font-size:14px}
 .family svg text{font-size:17px}
+:global(html[lang=en]) .family svg text{font-size:14px}
 circle{cursor:pointer}
 .tools{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px}
+.means-scroll{overflow-x:auto;max-width:100%}
 .means{font-size:14px;width:100%;text-align:right}
 .means :is(th,td){padding:5px 0;border-bottom:1px solid var(--line)}
 .means :is(th,td):first-child{text-align:left}
