@@ -68,6 +68,8 @@ SHAP値は学習時に各枝を通った標本数の比を用いる木経路依�
 [層状物質の探索](/layered) では MC2D の単層構造 2,742 件と JARVIS-DFT の二次元材料 1,103 件を出典別に検索できます。各データの定義、原論文、利用条件は[出典と加工内容](/layered#出典と加工内容)に記載しています。
 
 
+[デラフォサイト型酸化物](/delafossite)と[MAX相](/max-phase)は、K. Choudhary の [JARVIS-DFT 3D v11](https://doi.org/10.6084/m9.figshare.6815699.v11)（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）から組成・空間群・局所配位で選んだバルク結晶の計算データです。各ページで構造の判定条件と計算ごとの JARVIS ID を確認できます。
+
 ### [超伝導体の転移温度](/supercon) {#supercon}
 
 [UCI](https://doi.org/10.24432/C53P47)、[Lee らの SuperCon 整理版](https://doi.org/10.5281/zenodo.14052692)、[NIMS SuperCon2](https://doi.org/10.48505/nims.3735) の公開データ（各 CC BY 4.0）から、組成と転移温度を抽出しました。同一原子比では重複する温度を一度だけ数え、中央値を用います。構造や測定圧力による違いもあるため、個別の値と原典は[採用条件と出典](/supercon#references)をご確認ください。

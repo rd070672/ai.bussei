@@ -20,8 +20,10 @@ export const sections=[
   ['glass','三元合金の非晶質形成','作製法別の実験結果と近傍組成からの推定','アモルファス 金属ガラス'],
   ['glassmd','金属ガラスの局所構造','三次元原子配置と動径分布関数','アモルファス 非晶質 MD']
  ]],
- ['二次元材料',[
-  ['layered','層状物質の探索','単層の結合・形成・剥離エネルギーと電子・磁気特性','MC2D Materials Cloud JARVIS 2D バンドギャップ 磁気モーメント']
+ ['結晶構造別の物質探索',[
+  ['layered','層状物質の探索','単層の結合・形成・剥離エネルギーと電子・磁気特性','MC2D Materials Cloud JARVIS 2D 二次元材料 バンドギャップ 磁気モーメント'],
+  ['delafossite','デラフォサイト型酸化物の探索','3R・2H型の金属–酸素間距離とバンドギャップ','delafossite デラフォサイト構造 ABO2 CuAlO2 PdCoO2 JARVIS 形成エネルギー 積層 格子定数 磁気モーメント'],
+  ['max-phase','MAX相の探索','211・312・413型の炭化物・窒化物の格子定数と弾性率','MAX phases Ti2AlC Ti3SiC2 Ti3AlC2 Ti4AlN3 JARVIS 形成エネルギー 密度 磁気モーメント']
  ]],
  ['機械特性',[
   ['steel','鋼の強度と延性','合金組成と引張強さ・伸びの関係','鉄鋼 UTS'],
@@ -88,6 +90,8 @@ export function parentPage(key){
  return ['research','解析',projects]
 }
 export function analysisLink(key){
+ if(key==='delafossite')return ['/delafossite','A・Bサイトと積層型で比較する']
+ if(key==='max-phase')return ['/max-phase','M・A・Xサイトと層数で比較する']
  if(key==='layered')return ['/layered','剥離エネルギー・物性で絞り込む']
  if(key==='magnetostriction')return ['/magnetostriction?view=predict','測定条件を選んで磁歪を予測']
  const predict=['steel','process','core','composites','supercon','magnets','heusler','elastic','dielectric','thermoelectric','ribbons','transport'].includes(key)

@@ -6,6 +6,8 @@
 
 /layered で JARVIS-DFT と MC2D を出典別に検索します。scripts/layered.py と scripts/mc2d.py で更新します。異なる出典間で同じ組成の構造を統合しません。
 
+/delafossite と /max-phase は K. Choudhary, JARVIS-DFT 3D v11 (10.6084/m9.figshare.6815699.v11, CC BY 4.0) のバルク結晶から抽出した計算データです。NumPy を導入して `python scripts/structure_families.py` を実行すると、配布 ZIP を取得・検証し、2つの JSON を再生成します。引数に取得済みの jdft_3d-9-24-2025.json.zip も指定できます。収録条件は各ページに記載しています。
+
 ## 解析とモデル比較の管理
 
 - [材料記述子](https://ai.bussei.jp/descriptors) は formula 列に原子数比の組成式を入れます。出力した7列を既存の機械学習画面に渡せます。半径・電気陰性度は matminer の Magpie 表を使い、利用条件は `src/public/magpie-license.txt` に収録しています。
