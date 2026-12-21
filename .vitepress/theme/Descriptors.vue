@@ -34,10 +34,10 @@ const original=computed(()=>result.value.error?[]:result.value.head.slice(0,base
 const targets=computed(()=>original.value.filter((h,i)=>! /^(formula|組成式|組成)$/i.test(h.trim())&&result.value.valid.some(r=>String(r[i]??'').trim()!==''&&Number.isFinite(Number(r[i])))))
 function pass(send){
  const {head,valid}=result.value
- if(!target.value)return send('local',head,valid,'組成式から生成した記述子です。予測したい物性や色分けに使う列を確認してください。')
+ if(!target.value)return send('local',head,valid,'組成式から生成した記述子です。予測したい物性や色分けに使う列を確認してください。','descriptors')
  const i=original.value.findIndex(h=>/^(formula|組成式|組成)$/i.test(h.trim()))
  const j=head.indexOf(target.value),start=original.value.length
- send('descriptor',['formula',target.value,...head.slice(start)],valid.map(r=>[r[i],r[j],...r.slice(start)]),'入力した目的物性と生成した組成特徴量です。他の測定列は含みません。')
+ send('descriptor',['formula',target.value,...head.slice(start)],valid.map(r=>[r[i],r[j],...r.slice(start)]),'入力した目的物性と生成した組成特徴量です。他の測定列は含みません。','descriptors')
 }
 async function load(e){
  const f=e.target.files[0];e.target.value=''
@@ -59,7 +59,7 @@ async function load(e){
   <label>組成式を1行ずつ入力（先頭行は見出し）<textarea rows="7" v-model="text" spellcheck="false"/></label>
   <div>
    <label>組成式と目的物性を含むCSV<input type="file" accept=".csv,.txt" @change="load"/></label>
-   <p class="small">組成の列名は formula または 組成式。強度や磁化など他の列もそのまま保持します。原子数比で入力し、質量比は先に<a href="https://tools.bussei.jp/tools/composition">換算</a>してください。</p>
+   <p class="small">組成の列名は formula または 組成式。強度や磁化など他の列もそのまま保持します。原子数比で入力してください。 <a href="https://tools.bussei.jp/tools/composition">質量比から原子数比に換算する</a></p>
    <p v-if="error" role="alert">{{error}}</p>
   </div>
  </div>

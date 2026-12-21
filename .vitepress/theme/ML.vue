@@ -160,7 +160,7 @@ function execute(){
 }
 const props=defineProps({input:Object})
 const incoming=props.input||consume()
-const selectedName=incoming?.key==='local'?'手元のCSV':incoming?.displayName||catalog[incoming?.presetName]||'選択データ'
+const selectedName=incoming?.presetName==='descriptors'?'組成記述子':incoming?.key==='local'?'手元のCSV':incoming?.displayName||catalog[incoming?.presetName]||'選択データ'
 onMounted(()=>{
  if(incoming){source.value='selected';selected.value=true}
  else if(Object.hasOwn(catalog,firstQuery.get('data')))source.value=firstQuery.get('data')

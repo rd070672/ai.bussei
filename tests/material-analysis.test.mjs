@@ -13,10 +13,23 @@ test('FeNi と多元系の原子分率、欠損、無効行',()=>{
  assert.equal(describeFormula('Fe')[3],0)
  assert.equal(describeFormula('He')[4],null)
  assert.equal(describeFormula('CoCrFeMnNi')[6],8)
- for(const s of ['Fe0','Xx','Fe(-1)','Fe1/3','1Fe','Fe..'])assert.throws(()=>describeFormula(s))
- const r=makeTable('formula,y\nFe78Si9B13,8\nCa(OH)2,4')
+ for(const s of ['Fe0','Xx','Fe(-1)','Fe1/3','1Fe','Fe..','Fe()','Fe(Co','Fe)Co','Fe(Cu)0','(Xx)2','(Fe)2.0.5','CuSO4·5H2O'])assert.throws(()=>describeFormula(s))
+ const r=makeTable('formula,y\nFe78Si9B13,8\nCa(OH)2,4\nCa(OH,7')
  assert.equal(r.valid[0][1],'8')
+ assert.deepEqual(r.valid[1].slice(0,2),['Ca(OH)2','4'])
+ assert.deepEqual(r.valid[1].slice(2),describeFormula('CaO2H2'))
  assert.equal(r.bad.length,1)
+})
+test('永久磁石の組成式の括弧を展開し、元の組成式と測定値を残す',()=>{
+ for(const [grouped,expanded] of [['Al3(Co10B3)2','Al3Co20B6'],['Y(CoSi)2','YCo2Si2'],['Fe(Co(FeNi)2)3','Fe7Co3Ni6'],['(Fe0.5Co0.5)2Si','FeCoSi']]){
+  assert.deepEqual(describeFormula(grouped),describeFormula(expanded))
+ }
+ const elements=JSON.parse(readFileSync(new URL('../src/public/data/prop-elements.json',import.meta.url)))
+ const result=makeTable('formula,J_T\nAl3(Co10B3)2,1.23\nAl3Co20B6,1.23',elements)
+ assert.deepEqual(result.bad,[])
+ assert.equal(result.head.length,153)
+ assert.deepEqual(result.valid[0].slice(0,2),['Al3(Co10B3)2','1.23'])
+ assert.deepEqual(result.valid[0].slice(2),result.valid[1].slice(2))
 })
 test('パレート候補を全探索で照合し、同値を維持',()=>{
  const rows=Array.from({length:100},(_,id)=>({id,x:id%7,y:Math.floor(id/4)%8}))

@@ -13,4 +13,25 @@ async function transfer(){
  router.go(location.pathname.startsWith('/en/')?'/en/ml':'/ml')
 }
 </script>
-<template><button type="button" class="secondary ml-pass" @click="transfer">選択データで機械学習 →</button></template>
+<template><button type="button" class="ml-pass" @click="transfer">選択データで機械学習 →</button></template>
+<style scoped>
+button.ml-pass {
+ display:inline-flex;
+ justify-content:center;
+ align-items:center;
+ min-height:44px;
+ max-width:100%;
+ padding:10px 18px;
+ border-radius:9px;
+ background:var(--accent);
+ color:#fff;
+ font-size:15px;
+ font-weight:600;
+ line-height:1.5;
+ text-wrap:balance;
+}
+button.ml-pass:enabled:hover{background:color-mix(in srgb,var(--accent) 85%,#101923)}
+button.ml-pass:focus-visible{outline:2px solid var(--vp-c-brand-1);outline-offset:3px}
+button.ml-pass:disabled{cursor:default;opacity:.55}
+@media(max-width:639px){button.ml-pass{width:100%}}
+</style>

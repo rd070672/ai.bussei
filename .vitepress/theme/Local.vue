@@ -40,10 +40,12 @@ function add(){
  cols.value.push(headers.value.length-1);label.value='';error.value=''
 }
 const router=useRouter()
-const formula=computed(()=>chosen.value.find(i=>/^(formula|組成式|組成)$/i.test(headers.value[i])))
+const formula=ref(-1)
+const canDescribe=computed(()=>chosen.value.includes(formula.value)&&matches.value.length>0&&matches.value.length<=10000)
 function describe(){
+ if(!canDescribe.value)return
  const ids=chosen.value.filter(i=>i===formula.value||numeric.value.includes(i))
- stage(source.value||'local',ids.map(i=>i===formula.value?headers.value[i]:'input_'+headers.value[i]),matches.value.map(r=>ids.map(i=>r[i])),note.value)
+ stage(source.value||'local',ids.map(i=>i===formula.value?'formula':'input_'+headers.value[i]),matches.value.map(r=>ids.map(i=>r[i])),note.value)
  router.go(location.pathname.startsWith('/en/')?'/en/descriptors':'/descriptors')
 }
 let task=0
@@ -53,6 +55,7 @@ function clear(){
 }
 function init(rows){
  table.value=rows;cols.value=indices.value.slice()
+ formula.value=headers.value.findIndex(h=>/^(formula|組成式|組成)$/i.test(h.trim()))
  left.value=numeric.value[0];right.value=numeric.value[1]??left.value
 }
 async function load(){
@@ -107,14 +110,29 @@ async function open(event){
  <details>
  <summary>欠損値・外れ値を確認</summary>
  <div class="controls">
-  <label><span><input type="checkbox" v-model="drop"> 選択列に欠損がある行を除く（{{filtered.filter(missing).length}} 行）</span></label>
+  <label><span><input type="checkbox" v-model="drop"> <span>選択列に欠損がある行を除く</span>（{{filtered.filter(missing).length}} 行）</span></label>
   <label>外れ値を調べる列<select v-model="check" @change="trim=false"><option :value="-1">選択してください</option><option v-for="i in numeric" :key="i" :value="i">{{headers[i]}}</option></select></label>
-  <label v-if="limits"><span><input type="checkbox" v-model="trim"> 外れ値を除く（{{filtered.filter(outlier).length}} 行）</span></label>
+  <label v-if="limits"><span><input type="checkbox" v-model="trim"> <span>外れ値を除く</span>（{{filtered.filter(outlier).length}} 行）</span></label>
  </div>
  <p class="lab-note">欠損は空欄・NA・N/A・NaN・null・—。外れ値は検索結果の数値4件以上から四分位範囲の1.5倍を使って判定します。<span v-if="limits">判定範囲 {{limits.map(v=>+v.toPrecision(5)).join(' 〜 ')}}。</span> 測定条件による差もあるため、自動では除きません。</p>
  </details>
+ <details class="descriptor-step">
+ <summary>組成式から記述子を生成（matminer）</summary>
+ <p class="lab-note">組成式と選択中の数値列を引き継ぎます。次の画面で、matminer の Magpie 元素データを使って基本の7列または統合版の151列から記述子を選べます。</p>
+ <div class="descriptor-controls">
+  <label>組成式の列
+   <select v-model="formula">
+    <option :value="-1">選択してください</option>
+    <option v-for="i in indices" :key="i" :value="i" :disabled="!cols.includes(i)">{{headers[i]}}</option>
+   </select>
+  </label>
+  <button type="button" class="export" :disabled="!canDescribe" @click="describe">記述子の生成へ →</button>
+ </div>
+ <p class="small" role="status" v-if="matches.length>10000">記述子の生成は1万行以内です。</p>
+ <p class="small" role="status" v-else-if="formula>=0&&!cols.includes(formula)">「出力する列を選ぶ」で組成式の列を選択してください。</p>
+ </details>
  <details v-if="numeric.length">
- <summary>列の計算で特徴量を作る</summary>
+ <summary>列の計算で任意の特徴量を自作する</summary>
  <div class="controls">
   <label>左の列<select v-model="left"><option v-for="i in numeric" :key="i" :value="i">{{headers[i]}}</option></select></label>
   <label>演算<select v-model="op"><option v-for="v in ['＋','−','×','÷']" :key="v" :value="v==='＋'?'+':v">{{v}}</option></select></label>
@@ -125,14 +143,12 @@ async function open(event){
  <p class="lab-note">欠損やゼロ除算は空欄になります。目的変数を使って作った列は予測に使わないでください。</p>
  </details>
  <details>
- <summary>出力する列を選ぶ（{{chosen.length}} / {{headers.length}}）</summary>
+ <summary><span>出力する列を選ぶ</span> <span class="column-count">({{chosen.length}} / {{headers.length}})</span></summary>
   <div class="row"><h3>出力する列</h3><div><button class="link" @click="cols=indices.slice()">全選択</button>　<button class="link" @click="cols=[]">選択解除</button></div></div>
   <div class="checks"><label v-for="i in indices" :key="i"><input type="checkbox" v-model="cols" :value="i">{{i+1}}　{{headers[i]}}</label></div>
  </details>
  <div class="controls">
   <button class="link" @click="save(source||'local',subset(headers),matches.map(subset),'前処理で抽出・加工')" :disabled="!matches.length||!chosen.length">CSVを保存</button>
-  <button class="link" v-if="formula!=null" @click="describe" :disabled="!matches.length||matches.length>10000">組成式と数値列から記述子を生成 →</button>
-  <span class="small" v-if="formula!=null&&matches.length>10000">記述子の生成は1万行以内です。</span>
   <MlLink :output="send=>send(source==='mn'?'xanes':source||'local',subset(headers),matches.map(subset),note)" :disabled="!matches.length||!chosen.length"/>
  </div>
   <p class="readout" role="status">{{fmt(matches.length)}} 行 × {{chosen.length}} 列
@@ -149,6 +165,11 @@ async function open(event){
 
 <style scoped>
 details{border-top:1px solid var(--line);padding:12px 0}
-summary{cursor:pointer;font-weight:600}
+summary{cursor:pointer;font-weight:600;text-wrap:pretty;overflow-wrap:anywhere}
+.column-count{white-space:nowrap}
+.descriptor-controls{display:flex;align-items:flex-end;gap:12px 20px;flex-wrap:wrap;margin-bottom:8px}
+.descriptor-controls label{width:min(100%,320px)}
+.descriptor-controls select{width:100%}
+@media(max-width:639px){.descriptor-controls :is(label,button){width:100%}}
 .controls>*{max-width:100%}
 </style>

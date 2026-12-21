@@ -10,15 +10,30 @@ for(const row of ['H - - - - - - - - - - - - - - - - He','Li Be - - - - - - - - 
 function parseFormula(raw){
  const s=raw.trim().replace(/\s+/g,'')
  if(!s||s.length>500)throw Error('組成式を確認してください。')
- const matches=[...s.matchAll(/([A-Z][a-z]?)((?:\d+(?:\.\d+)?|\.\d+)?)/g)]
- if(s!==matches.map(m=>m[0]).join(''))throw Error('元素記号と原子数比で入力してください。')
- const atoms=new Map()
- for(const [,el,n] of matches){
-  if(!Object.hasOwn(elements,el))throw Error('未収録の元素 '+el)
-  const a=Number(n||1)
-  if(!(a>0&&Number.isFinite(a)))throw Error('原子数比は正数です。')
-  atoms.set(el,(atoms.get(el)||0)+a)
+ // Keep nested stoichiometric groups compact, even for large multipliers.
+ const groups=[new Map()]
+ const token=/\(|([A-Z][a-z]?|\))(\d+(?:\.\d+)?|\.\d+)?/y
+ let pos=0
+ while(pos<s.length){
+  const match=token.exec(s)
+  if(!match)throw Error('元素記号と原子数比で入力してください。')
+  pos=token.lastIndex
+  if(match[0]==='('){groups.push(new Map());continue}
+  const [,el,n]=match
+  const count=Number(n??1)
+  if(!(count>0&&Number.isFinite(count)))throw Error('原子数比は正数です。')
+  if(el===')'){
+   if(groups.length===1||!groups.at(-1).size)throw Error('組成式の括弧を確認してください。')
+   const inner=groups.pop(),outer=groups.at(-1)
+   for(const [key,value] of inner)outer.set(key,(outer.get(key)??0)+value*count)
+  }else{
+   if(!Object.hasOwn(elements,el))throw Error('未収録の元素 '+el)
+   const group=groups.at(-1)
+   group.set(el,(group.get(el)??0)+count)
+  }
  }
+ if(groups.length!==1)throw Error('組成式の括弧を確認してください。')
+ const [atoms]=groups
  const total=[...atoms.values()].reduce((a,b)=>a+b,0)
  const parts=[...atoms].map(([el,n])=>[el,n/total,...elements[el],vec[el]])
  if(!Number.isFinite(total)||parts.some(p=>p[1]===0))throw Error('原子数比の桁を確認してください。')
