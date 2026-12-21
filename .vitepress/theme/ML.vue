@@ -189,15 +189,15 @@ onMounted(()=>{
    <a class="link" v-if="table.key==='magnetostriction'" href="/magnetostriction#sources">磁歪データの原文献・単位と収録条件 →</a>
    <XafsPlot v-if="table.spectra" :table="table" @filter="filterScans"/>
    <p class="lab-note" v-if="table.note">{{table.note}}</p>
-  <details v-if="target>=0&&!tooLarge">
-   <summary style="cursor:pointer">説明変数と {{columns[target]}} の相関を確認</summary>
+  <details v-if="target>=0&&!tooLarge" class="ml-correlation">
+   <summary>説明変数と {{columns[target]}} の相関を確認</summary>
    <p class="lab-note">各組で欠損を除いた全行のPearson相関を絶対値順に表示します。探索用の集計です。予測精度の評価前に全行の相関で特徴量を絞ると、評価が過大になる場合があります。</p>
    <div class="scrolltable" style="max-height:280px"><table><thead><tr><th>特徴量</th><th>相関係数 r</th><th>有効件数</th></tr></thead>
    <tbody><tr v-for="p in ranking" :key="p.i"><td>{{columns[p.i]}}</td><td>{{p.r.toFixed(3)}}</td><td>{{p.n}}</td></tr></tbody></table></div>
    <p v-if="!ranking.length">変動のある数値の組が3件以上必要です。</p>
   </details>
   <h2 class="step"><span>2</span>解析方法を選ぶ<a v-if="answer" class="link jump" href="#analysis-results">結果へ ↓</a></h2>
-  <div v-for="[kind,prediction] in [['物性を予測する・要因を調べる（回帰）',true],['似た試料を探す・分布を見る（次元削減）',false]]" :key="kind">
+  <div v-for="[kind,prediction] in [['物性を予測する・要因を調べる（回帰）',true],['似た試料を探す・分布を見る（次元削減）',false]]" :key="kind" class="method-group">
    <h3 class="method-kind">{{kind}}</h3>
    <div class="ml-tabs" role="group" :aria-label="kind">
     <button v-for="k in Object.keys(methods).filter(k=>supervised(k)===prediction)" :key="k" :aria-pressed="method===k" @click="method=k;if(predictive&&target<0)defaults();execute()">{{methods[k]}}</button>
@@ -265,29 +265,44 @@ onMounted(()=>{
 </template>
 <style scoped>
 .ml-panel{overflow-wrap:anywhere}
-.ml-panel .step{display:flex;gap:10px;align-items:center;margin:25px 0 10px;font-size:19px}
-.step .jump{margin-left:auto;font-size:14px;font-weight:500}
-.step span{display:grid;place-items:center;border-radius:50%;width:26px;height:26px;border:1px solid var(--vp-c-divider);color:var(--accent-ink);font-size:14px}
-.method-hint,.handoff{font-size:14px;margin-top:12px;color:var(--muted)}
-.ml-panel .ml-source{border-top:0;padding:0}
-.method-kind{font-size:14px;margin:16px 0 0;font-weight:650}.ml-panel .ml-tabs{margin-top:0}
+.ml-panel .step{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:6px 12px;align-items:center;margin:32px 0 20px;font-size:clamp(19px,2vw,23px);line-height:1.45;scroll-margin-top:90px}
+.ml-panel .step ~ .step{margin-top:clamp(32px,4vw,52px);padding-top:clamp(22px,2.6vw,34px);border-top:1px solid var(--line)}
+.step .jump{font-size:14px;font-weight:500;white-space:nowrap}
+.step span{display:grid;place-items:center;border-radius:50%;width:32px;height:32px;background:color-mix(in srgb,var(--accent-ink) 11%,var(--vp-c-bg));color:var(--accent-ink);font-size:16px}
+.ml-correlation summary{cursor:pointer;font-weight:600;line-height:1.6;padding:6px 0}
+.method-hint,.handoff{font-size:14px;line-height:1.8;margin-top:16px;color:var(--muted)}
+.ml-panel .ml-source{border:none;padding:0 0 10px;align-items:end}
+.method-group + .method-group{margin-top:24px}
+.ml-panel .method-kind{font-size:16px;margin:0 0 6px;line-height:1.6;font-weight:650}
 .ml-panel .ml-tabs button{font-size:15px}
-@media(max-width:630px){.ml-panel .ml-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px}.ml-panel .ml-tabs button{font-size:14px;line-height:1.5}.ml-panel .ml-source{gap:7px 10px}.ml-panel .ml-source .secondary{padding:6px 10px}.ml-panel .ml-source .small{font-size:12px}.ml-source a{font-size:14px}.ml-panel .ml-config .push{width:100%}}
 .ml-compare{display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px;margin-bottom:14px;color:var(--muted)}
 .ml-panel .controls{margin-block:0}
 .ml-panel .ml-source .secondary{border:1px solid var(--vp-c-divider);border-radius:8px;padding:9px 16px;min-height:42px}
-.ml-panel .ml-source{border-bottom:none;align-items:end;padding-bottom:10px}
 .ml-source .small{align-self:center;font-size:13px;color:var(--muted)}
-.ml-tabs{display:flex;flex-wrap:wrap;gap:0 24px;margin-top:14px;border-bottom:1px solid var(--line)}
+.ml-tabs{display:flex;flex-wrap:wrap;gap:6px 24px;border-bottom:1px solid var(--line)}
 .ml-tabs button{padding:12px 2px;border-bottom:3px solid transparent;font-weight:600;color:var(--muted)}
 .ml-tabs button[aria-pressed=true]{border-color:var(--vp-c-brand-1);color:var(--accent-ink)}
-.ml-panel .ml-config{border:none;padding:18px 0}
+.ml-panel .ml-config{border:none;padding:24px 0;row-gap:18px}
 .ml-panel .controls select{max-width:min(340px,100%)}
 .ml-panel .controls input[type=number]{width:106px}
 .ml-options{border-block:1px solid var(--line);padding:11px 0;font-size:14px}
 .ml-options summary{cursor:pointer;font-weight:600}
 .ml-options summary span,.ml-count{font-size:13px;color:var(--muted);font-weight:400}
 .ml-options .checks{max-height:300px;overflow:auto}
-.ml-count{padding:12px 0;font-variant-numeric:tabular-nums}
-@media(max-width:639px){.ml-tabs{gap:0 12px;font-size:14px}.ml-panel .controls label{width:100%}.ml-options summary span{display:none}.ml-panel .controls select{width:100%;max-width:100%}}
+.ml-count{padding-top:14px;font-variant-numeric:tabular-nums}
+.ml-panel .export-notebook{padding:0 0 20px;border-bottom:1px solid var(--line)}
+@media(max-width:639px){
+ .ml-panel .ml-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px}
+ .ml-panel .ml-tabs button{font-size:14px;line-height:1.5}
+ .ml-panel .ml-source{gap:12px}
+ .ml-panel .ml-source .secondary{padding:6px 10px}
+ .ml-panel .ml-source .small{font-size:12px}
+ .ml-source a{font-size:14px}
+ .ml-panel .ml-config .push,.ml-panel .controls label,.ml-panel .controls select{width:100%;max-width:100%}
+ .ml-options summary span{display:none}
+}
+@media(max-width:350px){
+ .ml-panel .step:lang(en){grid-template-columns:32px minmax(0,1fr)}
+ .step .jump:lang(en){grid-column:2;justify-self:start}
+}
 </style>

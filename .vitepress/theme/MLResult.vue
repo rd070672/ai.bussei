@@ -167,23 +167,37 @@ function importance(send=save){
  </div>
 </template>
 <style scoped>
-.ml-results{padding-top:12px}
-.metrics{display:flex;flex-wrap:wrap;gap:12px 6%;margin:16px 0 0;padding:15px 20px;background:var(--wash);border-radius:10px}
-.metrics span{font-size:13px;color:var(--muted)}
+.ml-results{padding-top:clamp(22px,2.6vw,34px)}
+.ml-results>.row{row-gap:12px;margin-bottom:20px}
+.ml-results>.row h3{line-height:1.5;margin-right:auto}
+.metrics{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:20px 24px;margin:22px 0;padding:20px;background:var(--wash);border-radius:10px}
+.metrics span{display:flex;flex-direction:column;justify-content:space-between;gap:5px;font-size:13px;line-height:1.5;color:var(--muted)}
 .metrics b{display:block;font-size:21px;color:var(--vp-c-text-1);font-variant-numeric:tabular-nums}
-.ml-results .ml-plot{position:relative;width:100%;max-width:820px;margin:10px auto}
+.ml-results .workspace{margin-block:32px;row-gap:32px}
+.ml-results .ml-plot{position:relative;width:100%;max-width:820px;margin:20px auto}
+.ml-results .readout .row{margin-bottom:10px}
+.ml-results .detail .small{margin-block:14px;line-height:1.7}
 .ml-results .ml-plot svg{height:auto;max-height:none;aspect-ratio:700/465}
 .ml-plot canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
 .ml-scale{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;font-size:13px}
 .ml-scale i{width:110px;height:9px;border-radius:4px;background:linear-gradient(90deg,#155c9b,#91bcad,#d24a0c)}
 .ml-results .chart select{max-width:100%;min-width:0}
-.ml-switch{display:flex;gap:16px;font-size:14px;margin-top:12px}
+.ml-switch{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;margin:16px 0}
+.ml-switch button{padding:4px 0}
 .ml-switch button[aria-pressed=true]{color:var(--accent-ink);border-bottom:2px solid currentColor}
 .ml-bars,dl{max-height:380px;overflow:auto;margin:15px 0}
 .ml-bars>*{display:flex;justify-content:space-between;flex-wrap:wrap;width:100%;gap:5px 10px;padding:6px 0 12px;font-size:14px;text-align:left;position:relative}
 .ml-bars i{position:absolute;left:0;bottom:5px;height:4px;border-radius:3px}
 .ml-bars b{font-weight:500;font-variant-numeric:tabular-nums}
 .ml-bars button:hover,.ml-bars .active{color:var(--accent-ink);text-decoration:underline}
-.ml-results summary{cursor:pointer;font-size:14px;margin-top:12px}
-@media(max-width:639px){.metrics b{font-size:17px}.ml-results .ml-plot svg{font-size:20px}}
+.ml-results summary{cursor:pointer;font-size:14px;margin-top:18px}
+@media(max-width:1100px){.metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:639px){
+ .ml-scale{display:grid;grid-template-columns:auto minmax(40px,110px) auto;gap:4px 9px;text-align:center;font-variant-numeric:tabular-nums}
+ .ml-scale span{grid-column:1/-1}
+ .ml-scale i{width:100%}
+ .metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px;padding:16px}
+ .metrics b{font-size:17px}
+ .ml-results .ml-plot svg{font-size:20px}
+}
 </style>
