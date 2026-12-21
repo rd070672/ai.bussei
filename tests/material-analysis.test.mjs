@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
+import {gunzipSync} from 'node:zlib'
 import {describeFormula,makeTable} from '../.vitepress/theme/descriptors.mjs'
 import {pareto,steelCandidates,rank} from '../.vitepress/theme/design.mjs'
 import {threshold,segment,demo} from '../.vitepress/theme/micrograph.mjs'
@@ -24,7 +25,8 @@ test('永久磁石の組成式の括弧を展開し、元の組成式と測定�
  for(const [grouped,expanded] of [['Al3(Co10B3)2','Al3Co20B6'],['Y(CoSi)2','YCo2Si2'],['Fe(Co(FeNi)2)3','Fe7Co3Ni6'],['(Fe0.5Co0.5)2Si','FeCoSi']]){
   assert.deepEqual(describeFormula(grouped),describeFormula(expanded))
  }
- const elements=JSON.parse(readFileSync(new URL('../src/public/data/prop-elements.json',import.meta.url)))
+ // CI runs before the site build expands the data into src/public/data.
+ const elements=JSON.parse(gunzipSync(readFileSync(new URL('../data/lab/prop-elements.json.gz',import.meta.url))))
  const result=makeTable('formula,J_T\nAl3(Co10B3)2,1.23\nAl3Co20B6,1.23',elements)
  assert.deepEqual(result.bad,[])
  assert.equal(result.head.length,153)
