@@ -30,7 +30,8 @@ const titles={
   <h3 v-if="entries.length>1">参考文献・データ出典</h3>
   <div v-for="(key,i) in entries" :key="key" :id="'cite-'+key">{{entries.length>1||numbered?'['+(i+1)+']':'出典'}}　{{titles[key] || sources[key][0]}}
    <a :href="link(key)">{{sources[key][1].startsWith('10.')?'DOI '+sources[key][1]:'配布元'}}</a>
-   <template v-if="details"> ・ <a :href="sources[key][2]">{{['trends','papers'].includes(key)?'CC0 1.0':sources[key][2].endsWith('license.txt')?'MIT':'CC BY 4.0'}}</a> ・ <a :href="mpTables[key]?'/about#mp2026':layerTables[key]?'/layered':'/about#'+key">収録範囲と加工内容</a></template>
+   <template v-if="mpTables[key]"> ・ <a href="https://materialsproject.org/about/terms">利用条件</a></template>
+   <template v-if="details"> ・ <a :href="sources[key][2]">{{['trends','papers'].includes(key)?'CC0 1.0':sources[key][2].endsWith('license.txt')?'MIT':'CC BY 4.0'}}</a> ・ <a :href="mpTables[key]?'/about#mp2026':layerTables[key]?'/layered':key==='superconMatched'?'/about#supercon':'/about#'+key">収録範囲と加工内容</a></template>
   </div>
  </section>
 </template>

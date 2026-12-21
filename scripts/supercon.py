@@ -15,6 +15,7 @@ from collections import Counter, defaultdict
 from fractions import Fraction
 from pathlib import Path
 from supercon_stats import system, summarize
+from supercon_review import review, REVIEWS
 from urllib.request import urlopen
 
 cache = Path(sys.argv[1])
@@ -160,18 +161,28 @@ for i in range(0, len(names), width):
 
 groups = [records[key] for key in keys]
 labels = np.array([system(g[0][1]) for g in groups])
+groups, history = review(groups)
 scores, by_system = {}, {}
 X = np.array(matrix, dtype=float)
-for db in ['all', 'paired', *counts, 'ambient']:
+for db in ['all', 'paired', *counts, 'ambient', 'verified']:
     samples, scores[db], by_system[db] = summarize(groups, X, db, labels)
     ids, y = map(np.asarray, zip(*samples))
     best = max(range(len(names)), key=lambda j: abs(scores[db][j][0] or 0))
     print(db, len(ids), y.min(), y.max(), names[best], scores[db][best], flush=True)
-    if db == 'paired':
+    if db in ('verified', 'paired'):
         indices = [j for j, name in enumerate(names)
                    if families[j] in ('Stoichiometry', 'ValenceOrbital')
                    or name.startswith('MagpieData mean ')]
-        rows = [[groups[i][0][1], tc, *[matrix[i][j] for j in indices]] for i, tc in samples]
-        save('supercon-ml', [['formula', 'Tc_K', *[names[j] for j in indices]], rows])
+        rows = []
+        for i, tc in samples:
+            if db == 'paired':
+                # Optional exploration only. Require a single, identical label in both datasets.
+                if any({r[2] for r in groups[i] if r[0] == src} != {tc} for src in ('uci', 'lee')):
+                    continue
+                formula = next(r[1] for r in groups[i] if r[0] == 'uci')
+            else:
+                formula = next(r[1] for r in groups[i] if r[6] == 'experiment')
+            rows.append([formula, tc, *[matrix[i][j] for j in indices]])
+        save('supercon-ml' if db == 'verified' else 'supercon-matched', [['formula', 'Tc_K', *[names[j] for j in indices]], rows])
 save('supercon', [dict(systems=labels.tolist(), bySystem=by_system, names=names, families=families, width=width, versions=versions,
-                        groups=groups, counts=counts, scores=scores)])
+                        groups=groups, history=history, reviews=REVIEWS, counts=counts, scores=scores)])

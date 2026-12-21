@@ -21,6 +21,7 @@
   },
   "private": true,
   "dependencies": {
+    "fflate": "0.8.2",
     "ml-matrix": "6.12.1",
     "umap-js": "1.4.0"
   }

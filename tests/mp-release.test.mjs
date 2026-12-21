@@ -8,7 +8,7 @@ import {sources} from '../.vitepress/theme/research.mjs'
 const get=k=>['jarvis2d','mc2d'].includes(k)?
  JSON.parse(readFileSync('.vitepress/theme/'+(k==='jarvis2d'?'layered':k)+'.json')):
  JSON.parse(gunzipSync(readFileSync('data/lab/'+k+'.json.gz')))
-for(const [id,count] of Object.entries({mpDielectric:7332,mpElastic:12199,piezo:3320,'magnetic-order':11975,mc2d:2742,jarvis2d:1103})){
+for(const [id,count] of Object.entries({mpDielectric:7327,mpElastic:12196,piezo:3316,'magnetic-order':11601,mc2d:2742,jarvis2d:1103})){
  test(id+' 収録範囲・説明変数・出典',async()=>{
   const t=await preset(id,get)
   assert.equal(t.rows.length,count)

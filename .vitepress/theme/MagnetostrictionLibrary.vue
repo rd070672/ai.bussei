@@ -1,7 +1,8 @@
 <script setup>
+import SourceZip from './SourceZip.vue'
 import {computed,ref} from 'vue'
 import ProtocolFields from './ProtocolFields.vue'
-import {protocolSummary,matchesProtocol,measurement,sampleForm,records,sources,firstFullText,properties,literatureTable} from './magnetostriction-data.mjs'
+import {protocolSummary,matchesProtocol,measurement,sampleForm,records,sources,firstFullText,properties,literatureTable} from './magnetostriction-public.mjs'
 import {grouped,finite,validate,publicationCV} from './magnetostriction.mjs'
 import {combinedFeatures} from './alloy-features.mjs'
 import {save} from './research.mjs'
@@ -39,17 +40,17 @@ const bySource=computed(()=>canTrain.value?publicationCV(eligible.value,target.v
 function transfer(send){
  const g=groups.value,features=combinedFeatures(g,props.table)
  send('magnetostriction',['formula',title(target.value),...features.header],g.map((r,i)=>[r.formula,r.y,...features.rows[i]]),
-  title(target.value)+'・'+type.value+'・'+(form.value||'全形態')+'・'+(protocol.value||'全手法')+'。選択した文献値の組成別中央値。試料条件の差を含みます。','selected')
+  title(target.value)+'・'+type.value+'・'+(form.value||'全形態')+'・'+(protocol.value||'全手法')+'。選択した文献値の組成別中央値。試料条件の差を含みます。','selected',eligible.value.filter(r=>finite(r[target.value])).map(r=>r.ref))
 }
-function download(){
+function download(send=save){
  const {header,values}=literatureTable(visible.value)
- save('magnetostriction-library',header,values)
+ send('magnetostriction-library',header,values,'Filtered literature records',visible.value.map(r=>r.ref))
 }
 function clear(){form.value=protocol.value=target.value=query.value=type.value=family.value='';verified.value=false}
 </script>
 <template>
  <section class="library">
-  <p><b>{{sources.length}} 資料　{{number}} 組成式　{{records.length}} 件</b>　同じ組成でも試料や計算条件ごとに表示します。母合金の式で示した添加材を含みます。</p>
+  <p><b>{{new Set(records.map(r=>r.ref)).size}} 資料　{{number}} 組成式　{{records.length}} 件</b>　同じ組成でも試料や計算条件ごとに表示します。母合金の式で示した添加材を含みます。</p>
   <div class="ms-line">
    <label>組成・著者・DOI<input v-model="query" type="search" placeholder="例　FeGa、Co2Fe、Nabiałek"></label>
    <label>物性<select v-model="target"><option value="">すべて</option><option v-for="k in options" :key="k" :value="k">{{title(k)}}</option><option value="tensor">非立方晶の λ・b 成分</option></select></label>
@@ -61,10 +62,20 @@ function clear(){form.value=protocol.value=target.value=query.value=type.value=f
   <div class="ms-line">
    <label class="toggle"><input type="checkbox" v-model="verified">今回本文を確認した追加資料のみ</label>
    <button class="link" @click="clear">条件を解除</button>
-   <span role="status">{{visible.length}} 件・{{new Set(visible.map(r=>r.ref)).size}} 資料</span>
-   <button class="export" :disabled="!visible.length" @click="download">絞り込み結果 CSV ↓</button>
-   <a class="link" href="/data/magnetostriction.csv" download>全件 CSV ↓</a>
   </div>
+  <div class="downloads">
+   <div class="download-set" role="group" aria-labelledby="ms-filtered">
+    <div id="ms-filtered"><b>絞り込み結果</b> <span role="status">{{visible.length}} 件・{{new Set(visible.map(r=>r.ref)).size}} 資料</span></div>
+    <button class="export" :disabled="!visible.length" @click="download()">CSV ↓</button>
+    <SourceZip :output="download" :disabled="!visible.length"/>
+   </div>
+   <div class="download-set" role="group" aria-labelledby="ms-all">
+    <div id="ms-all"><b>全データ</b> <span>{{records.length}} 件・{{new Set(records.map(r=>r.ref)).size}} 資料</span></div>
+    <a class="export" href="/data/magnetostriction.csv" download>CSV ↓</a>
+    <a class="bundle" href="/data/magnetostriction.zip" download>CSV＋出典・利用条件（ZIP）</a>
+   </div>
+  </div>
+  <p class="lab-note">再配布条件を確認した数値だけを収録しています。集録表や利用条件の確認が必要な資料は書誌情報のみ掲載します。文献 [3] と [13] は著者の計算値に限定しています。</p>
   <p class="lab-note">物性と種別を選ぶと組成ごとの比較ができます。「予測」で組成と材料系を方向別予測に渡せます。<a href="#sources">出典一覧</a></p>
   <details v-if="summary.length">
    <summary>試料形態・測定法別の実験値　{{title(target)}}（{{summary.length}} 区分）</summary>
@@ -104,13 +115,25 @@ function clear(){form.value=protocol.value=target.value=query.value=type.value=f
   </div>
   <p v-else>該当する資料がありません。</p>
   <details><summary>収録範囲・物性値の定義</summary>
-   <p>2026年12月20日、Europe PMC で磁歪・磁気弾性、磁化、弾性定数に関する公開論文を検索し、重複を除いた <a href="/magnetostriction-screening.csv" download>280 報の本文・表を機械検索</a>しました。追加資料 [24]〜[53] は採用箇所を原表・本文と照合しました。[54] は MAELAS 2.0 の Table 3 です。[39]、[40] は集録表からの採用です。同じ値の再掲は独立測定を意味しません。</p>
+   <p>2026年12月20日、Europe PMC で磁歪・磁気弾性、磁化、弾性定数に関する公開論文を検索し、重複を除いた <a href="/magnetostriction-screening.csv" download>280 報の本文・表を機械検索</a>しました。<a href="/data/magnetostriction-screening.zip" download>検索記録と出典（ZIP）</a></p>
+   <p>追加資料 [24]〜[53] は掲載箇所を原表・本文と照合しました。[54] は MAELAS 2.0 の Table 3 です。[39]、[40] の集録表は公開データから除外しました。同じ値の再掲は独立測定を意味しません。</p>
    <p>空欄は未収録です。λs、縦磁歪、平行・垂直の差、方向別定数は別項目です。非立方晶では [54] の係数記号を保持し、立方晶の式を適用しません。B₁₁ は原報表記で B₁ から区別しています。磁気モーメントは原表の Total または式単位の値で、体積磁化には換算していません。</p>
   </details>
  </section>
 </template>
 <style scoped>
 .library{margin-top:22px}
+.downloads{margin:12px 0;border-block:1px solid var(--line)}
+.download-set{display:grid;grid-template-columns:1fr 84px 250px;align-items:center;gap:8px 14px;padding-block:12px}
+.download-set+.download-set{border-top:1px solid var(--line)}
+.download-set b{margin-right:.5em}
+.download-set .export,.download-set .bundle,.download-set :deep(.source-zip button){display:flex;align-items:center;justify-content:center;min-height:44px;height:100%;padding:6px 8px;text-align:center;line-height:1.4;white-space:normal;text-decoration:none}
+.download-set .source-zip{display:grid;margin:0;height:100%}
+.download-set .bundle,.download-set :deep(.source-zip button){font-size:.9rem;font-weight:600;border:1px solid currentColor;border-radius:7px;color:var(--accent-ink);text-wrap:balance}
+@media(max-width:740px){
+ .download-set{grid-template-columns:22% 1fr;gap:8px}
+ .download-set>div{grid-column:1/-1}
+}
 .library .scrolltable{overflow:auto;max-height:610px}
 .library .scrolltable :is(th,td){white-space:normal;text-align:left;vertical-align:top;min-width:145px;line-height:1.65}
 .library .scrolltable td:nth-last-child(3){min-width:280px}

@@ -62,10 +62,13 @@ watch([()=>selected.value?.i,reload],async ([col],_,cleanup)=>{
 const points=computed(()=>values.value?rows.value.filter(r=>Number.isFinite(values.value[r.id])).map(r=>({id:r.id,x:values.value[r.id],tc:r.tc,system:data.systems[r.id]})).sort((a,b)=>counts.value[b.system]-counts.value[a.system]):[])
 const searched=computed(()=>{
  const t=term.value.trim().toLowerCase()
- return rows.value.filter(r=>!t||r.raw.some(v=>v[1].toLowerCase().includes(t))).sort((a,b)=>b.tc-a.tc)
+ const matches=rows.value.filter(r=>!t||r.raw.some(v=>v[1].toLowerCase().includes(t)))
+ // A longer formula may share the query prefix but have a different Tc.
+ const exact=new Set(t?matches.filter(r=>r.raw.some(v=>v[1].toLowerCase()===t)):[])
+ return matches.sort((a,b)=>Number(exact.has(b))-Number(exact.has(a))||b.tc-a.tc)
 })
 const table=computed(()=>searched.value.slice(rowPage.value*10,rowPage.value*10+10))
-const focus=computed(()=>rows.value.find(r=>r.id===chosen.value)||searched.value.find(r=>r.formula==='YBa2Cu3O7')||searched.value[0])
+const focus=computed(()=>rows.value.find(r=>r.id===chosen.value)||(!term.value.trim()&&searched.value.find(r=>r.formula==='YBa2Cu3O7'))||searched.value[0])
 watch([tab,term,rowPage],()=>{chosen.value=null})
 watch(tab,()=>rowPage.value=0)
 const outputName=computed(()=>'supercon-'+tab.value+'-'+(material.value||'all-systems'))
@@ -76,9 +79,24 @@ function exportRows(){
  exportCsv(outputName.value+'-Tc',[['system','formula','Tc_median_K','Tc_min_K','Tc_max_K','sources','records',selected.value.name],
  ...searched.value.map(r=>[nameOf(r),r.formula,r.tc,r.min,r.max,r.sources,r.raw.length,values.value[r.id]])])
 }
+const types={corroborated:'論文報告と一致・測定の対応は未確認',experiment:'実験・原論文確認済み',compiled:'資料収録値・原論文未確認',extracted:'自動抽出・未確認',theory:'理論予測',rejected:'誤対応',pending:'照合待ち'}
+const pressures={ambient:'常圧',applied:'加圧',unknown:'圧力不明'}
+const reviews=new Map(data.reviews.map(v=>[v.source+':'+v.id,v]))
+const high=data.history.filter(x=>x[2]>=200)
+const en=typeof location!=='undefined'&&location.pathname.startsWith('/en/')
+const highStatus=Object.fromEntries(['pending','rejected','theory'].map(kind=>[kind,high.filter(r=>r[6]===kind).length]))
+const nimsHigh=high.filter(r=>r[0]==='nims').length
+const missingPressure=high.filter(r=>!r[3]).length
+function exportHistory(){
+ exportCsv('supercon-review',[['source','formula','original_Tc_K','original_pressure','row_or_id','source_DOI','status','pressure_class','accepted_Tc_K','evidence','review_date'],
+  ...data.history.map(r=>[...r,reviews.get(r[0]+':'+r[4])?.date])])
+}
 function exportSource(){
- exportCsv(outputName.value+'-records',[['system','representative_formula','source','formula','Tc_K','pressure','row_or_id','DOI'],
- ...searched.value.flatMap(r=>r.raw.map(([s,...v])=>[nameOf(r),r.formula,s,...v]))])
+ exportCsv(outputName.value+'-records',[['system','representative_formula','source','formula','Tc_K','pressure','row_or_id','DOI','status','pressure_class','original_Tc_K','verified_experiment','review_date','extraction','evidence'],
+ ...searched.value.flatMap(r=>r.raw.map(v=>{
+  const review=reviews.get(v[0]+':'+v[4])
+  return [nameOf(r),r.formula,...v,review?.before??v[2],v[6]==='experiment',review?.date,v[0]==='nims'?'automatic':'compiled',review?.evidence]
+ }))])
 }
 </script>
 <template>
@@ -95,13 +113,31 @@ function exportSource(){
   </div>
   <small>凡例を選ぶと散布図・相関順位・一覧・CSVが切り替わります。分類は<a href="#systems">組成に基づく推定</a>です。</small>
   <p class="summary" aria-live="polite"><strong>{{groupName}}　{{fmt(rows.length)}} 組成</strong>　記録 {{fmt(total)}} 件（転移温度が複数ある組成 {{fmt(multi)}} 件）</p>
-  <p v-if="tab==='all'">同じ原子比の組成を1点にまとめ、重複を除いた転移温度の中央値を使います。測定圧力や結晶構造が異なる場合も含みます。<a href="#references">出典 [1–3]</a></p>
-  <p v-else-if="tab==='paired'">文献からの自動抽出値を除いた統合版です。機械学習の標準データにもこの集計を使います。<a href="#ref-uci">[1, 2]</a></p>
+  <p v-if="tab==='all'">UCI・Lee の収録値に、原論文で確認した実験値を加えた集計です。同じ原子比では重複する温度を一度だけ数え、中央値を示します。圧力や結晶構造が異なる記録を含みます。<a href="#references">出典 [1–3]</a></p>
+  <p v-else-if="tab==='verified'">原論文で組成と転移温度を照合した実験値です。少数の組成から得た相関は一般化できません。</p>
+  <p v-else-if="tab==='paired'">UCI と Lee の収録値を統合しています。両方に収録された値が独立の測定に由来するとは限りません。</p>
   <p v-else-if="tab==='uci'">元素ごとの組成量と転移温度を使用。圧力の記録はありません。<a href="#ref-uci">[1]</a></p>
   <p v-else-if="tab==='lee'">SuperCon の整理版で、常圧・加圧の区分を含みます。収録値は整数 K です。<a href="#ref-lee">[2]</a></p>
-  <p v-else-if="tab==='nims'">論文からの自動抽出値です。超伝導以外の転移や試料の誤対応が残る可能性があるため、原論文もご確認ください。<a href="#ref-nims">[3]</a></p>
-  <p v-else>常圧と明記された Lee らの記録と SuperCon2 の記録だけを集計します。圧力不明の UCI は含みません。<a href="#ref-lee">[2, 3]</a></p>
-  <p v-if="['all','nims','ambient'].includes(tab)" class="warning">SuperCon2 は文献からの自動抽出で、誤抽出や理論値が混在します。高温の点だけで超伝導の実証とは判断できません。<button class="link" @click="tab='paired'">自動抽出を除いて比較</button></p>
+  <p v-else-if="tab==='nims'" class="warning">SuperCon2 の未確認の自動抽出値を含む探索用の集計です。超伝導以外の転移や理論値が混在する可能性があります。<a href="#ref-nims">[3]</a></p>
+  <p v-else>標準集計のうち常圧の記録だけを使用します。圧力が不明の記録は含みません。</p>
+  <details class="review-log">
+   <summary>転移温度の訂正・保留と機械学習の採用基準</summary>
+   <template v-if="en">
+    <p>The source datasets contain {{high.length}} records at or above 200 K. Of these, {{nimsHigh}} come from NIMS and {{missingPressure}} lack pressure information. We excluded {{highStatus.rejected}} misidentified records and {{highStatus.theory}} theoretical predictions. Another {{highStatus.pending}} records await verification and are excluded from the analysis. A high temperature alone does not imply an error.</p>
+    <p>On 21 December 2026, we corrected the transition temperature of YBa₂Cu₂.₇Co₀.₃O₇ from 300 K to 33 K based on the <a href="https://doi.org/10.1063/1.1850383">original paper</a>.</p>
+    <p>The 250 K value for LaH₁₀ in Lee’s compilation agrees with <a href="https://doi.org/10.1038/s41586-019-1201-8">measurements at about 170 GPa</a>. We cannot identify the exact measurement, so we exclude this record from the verified training set.</p>
+    <p>For <a href="https://doi.org/10.1103/PhysRevB.94.184506">BaPt₂As₂</a>, we retained 3.8 K under pressure and excluded 300 K. The reported 280 K for <a href="https://arxiv.org/abs/1507.08525">H₃S₀.₉₂₅P₀.₀₇₅</a> is a theoretical prediction.</p>
+   </template>
+   <template v-else>
+   <p>原資料の200 K以上の記録は {{high.length}} 件です。うち NIMS 由来は {{nimsHigh}} 件、圧力欄が空欄の記録は {{missingPressure}} 件です。誤対応 {{highStatus.rejected}} 件、理論予測 {{highStatus.theory}} 件、確認保留 {{highStatus.pending}} 件を集計から除外しました。高温であることだけでは誤りと判断できません。</p>
+   <p>2026-12-21　YBa₂Cu₂.₇Co₀.₃O₇ の転移温度を 300 K から 33 K に訂正しました。<a href="https://doi.org/10.1063/1.1850383">原論文</a></p>
+   <p>Lee の LaH₁₀（250 K、加圧）は<a href="https://doi.org/10.1038/s41586-019-1201-8">約170 GPaでの実験報告</a>と一致します。個別の測定との対応が不明のため、原論文確認済みの学習用データには含めていません。</p>
+   <p>BaPt₂As₂ は加圧下の 3.8 K を採用し、300 K は除外しました。リンを添加した硫化水素の 280 K は理論予測です。<a href="https://doi.org/10.1103/PhysRevB.94.184506">BaPt₂As₂</a> · <a href="https://arxiv.org/abs/1507.08525">H₃S₀.₉₂₅P₀.₀₇₅</a></p>
+   </template>
+   <button class="link" @click="exportHistory">訂正・保留・確認の記録をCSVで保存</button>
+   <p v-if="en">Machine learning uses verified experiments by default. For exploratory regression, you can select <a href="/en/ml?data=superconMatched">compositions for which UCI and Lee agree</a>. We have not checked each of these records against the original paper.</p>
+   <p v-else>機械学習の初期設定は原論文確認済みの実験値のみです。回帰の検討には、<a href="/ml?data=superconMatched">UCI・Lee の一致データ</a>も選べます。こちらは原論文との照合を済ませたデータではありません。</p>
+  </details>
   <div class="filters">
    <label>相関係数<select v-model="metric"><option :value="0">Pearson r（線形）</option><option :value="1">Spearman ρ（順位）</option></select></label>
    <label>並び順<select v-model="direction"><option value="abs">絶対値の大きい順</option><option value="positive">正の相関から</option><option value="negative">負の相関から</option></select></label>
@@ -147,9 +183,9 @@ function exportSource(){
       <p><span class="dot" :style="{'--light':systems[data.systems[focus.id]][1],'--dark':systems[data.systems[focus.id]][2]}"/>{{nameOf(focus)}}</p>
       <strong>{{focus.formula}}　{{+focus.tc.toPrecision(8)}} K</strong>
       <p>特徴量 {{values[focus.id]??'欠測'}}　／　転移温度 {{focus.min}}–{{focus.max}} K</p>
-      <details :key="focus.id"><summary>測定値と出典（{{focus.raw.length}} 件）</summary>
-       <div class="records"><p v-for="([s,f,t,pressure,id,doi],k) in focus.raw" :key="k">
-        {{f}}　{{t}} K　{{pressure==='ambient pressure'?'常圧':pressure==='applied pressure'?'加圧':pressure||'圧力不明'}}
+      <details :key="focus.id"><summary>記録と出典（{{focus.raw.length}} 件）</summary>
+       <div class="records"><p v-for="([s,f,t,pressure,id,doi,kind,press],k) in focus.raw" :key="k">
+        {{f}}　{{t}} K　{{types[kind]}}　{{pressures[press]}} <span v-if="pressure&&!['ambient pressure','applied pressure'].includes(pressure)">（{{pressure}}）</span>
         <a :href="'#ref-'+s">{{sourceNames[s]}} #{{id}}</a> <a v-if="doi" :href="'https://doi.org/'+doi">原論文 ↗</a>
        </p></div>
       </details>
@@ -163,7 +199,7 @@ function exportSource(){
    <div class="filters">
     <label>組成式で検索（{{fmt(searched.length)}} 組成）<input v-model="term" type="search" placeholder="例　MgB2、FeSe"></label>
     <button class="export" :disabled="!searched.length" @click="exportRows">組成別のCSV</button>
-    <button class="secondary" :disabled="!searched.length" @click="exportSource">元の記録と出典のCSV</button>
+    <button class="secondary" :disabled="!searched.length" @click="exportSource">個別の記録・確認状況・出典のCSV</button>
    </div>
    <div class="scroll">
     <table><thead><tr><th>組成式</th><th>材料系</th><th>Tc 中央値 (K)</th><th>最小–最大 (K)</th><th>{{selected.name}}</th><th>収録元</th></tr></thead>
@@ -191,8 +227,8 @@ function exportSource(){
     <summary>収録条件と計算方法</summary>
     <p>元素記号と正の係数からなる組成式、0 K より高く 300 K 以下の転移温度に限定しました。分数で表した原子比を比較し、元素の記載順や式全体の倍率だけが違う場合は同じ組成としました。表示には採用した最初の組成式を使います。</p>
     <p>同じ組成・同じ温度の報告は一度だけ数え、温度が複数あれば異なる値の中央値を採用します。元の記録は圧力と出典を含めて別に保持しています。UCI と Lee らのデータは収録範囲が重なるため、独立した再現実験とはみなせません。</p>
-    <p v-for="(c,key) in data.counts" :key="key"><b>{{databases[key]}}</b>　{{fmt(Object.values(c).reduce((a,b)=>a+b,0))}} 件中 {{fmt(c.used)}} 件を採用。除外は論文条件 {{fmt(c.paper||0)}} 件、変数・ドープ表記 {{fmt(c.variable||0)}} 件、温度条件 {{fmt(c.temperature||0)}} 件、組成条件 {{fmt(c.formula||0)}} 件です。</p>
-    <p>SuperCon2 では DOI があり、表題に superconduct、cuprate、pnictide、meissner のいずれかを含む論文から、変数・ドープ欄が空で、転移温度が単一の数値と K で記された記録を採用しました。組成式に括弧や不定比の記号、同じ元素の重複がある記録は除外しています。常圧のみの集計では圧力欄が「ambient pressure」の記録と Lee らの常圧記録を使います。</p>
+    <p v-for="(c,key) in data.counts" :key="key"><b>{{databases[key]}}</b>　{{fmt(Object.values(c).reduce((a,b)=>a+b,0))}} 件中 {{fmt(c.used)}} 件が一次抽出の対象です。除外は論文条件 {{fmt(c.paper||0)}} 件、変数・ドープ表記 {{fmt(c.variable||0)}} 件、温度条件 {{fmt(c.temperature||0)}} 件、組成条件 {{fmt(c.formula||0)}} 件です。</p>
+    <p>SuperCon2 では DOI があり、表題に superconduct、cuprate、pnictide、meissner のいずれかを含む論文から、変数・ドープ欄が空で、転移温度が単一の数値と K で記された記録を採用しました。組成式に括弧や不定比の記号、同じ元素の重複がある記録は除外しています。一次抽出後に原論文の照合結果と保留条件を適用します。</p>
     <p>matminer {{data.versions.matminer}} の組成特徴量を使用しました。元素物性表の欠測には各プリセットの補完処理を適用し、残る非有限値は列ごとに除外しています。特徴量は有効数字10桁で保存し、同順位は平均順位で扱います。一定値などで計算できない項目は末尾に「—」で残しています。</p>
     <a href="https://github.com/rd070672/ai.bussei/blob/main/scripts/supercon.py">抽出と相関計算のコード ↗</a>
    </details>
@@ -209,6 +245,7 @@ function exportSource(){
  </section>
 </template>
 <style scoped>
+.review-log{border-block:1px solid var(--vp-c-divider);padding:12px 0;margin-block:14px;overflow-wrap:anywhere}.review-log summary{cursor:pointer;font-weight:600}.review-log a{text-decoration:underline}
 .tc{--edge:var(--vp-c-divider);--ink:var(--vp-c-brand-1);line-height:1.75;margin-top:25px;font-size:15px}
 .tc h2{font-size:21px;line-height:1.45;margin:8px 0;overflow-wrap:anywhere}
 .tc a,.tc .link{color:var(--ink);text-decoration:underline;text-underline-offset:3px}

@@ -19,7 +19,8 @@ test('全データの相関の範囲と降順、散布図との数値一致',()=
  assert.equal(new Set(data.names).size,409)
  for(const tab of Object.keys(databases)){
   const rows=aggregate(data.groups,tab)
-  assert(rows.length>100)
+  if(tab==='verified')assert.equal(rows.length,8)
+  else assert(rows.length>100)
   for(const metric of [0,1]){
    const order=ranking(data,tab,metric,'abs')
    assert.equal(order.length,409)
@@ -49,7 +50,11 @@ test('すべての特徴量は統合表と同じ行数、MLの目的変数はTc'
  assert.equal(cols,data.names.length)
  const table=await preset('supercon',read),d=describe(table)
  assert.equal(table.header[d.target],'Tc_K')
- assert.equal(table.rows.length,aggregate(data.groups,'paired').length)
+ assert.deepEqual(table.rows.map(r=>r.slice(0,2)),aggregate(data.groups,'verified').map(r=>[r.formula,r.tc]))
+ const matched=await preset('superconMatched',read)
+ assert.equal(matched.rows.length,2850)
+ const agreed=data.groups.filter(rows=>['lee','uci'].every(k=>rows.some(x=>x[0]===k))&&new Set(rows.filter(x=>x[0]!=='nims').map(x=>x[2])).size===1)
+ assert.deepEqual(matched.rows.map(r=>r.slice(0,2)),agreed.map(g=>g.find(x=>x[0]==='uci').slice(1,3)))
  assert(!d.features.includes(d.target))
 })
 test('材料系ラベル・抽出数と各系の相関が一致する',()=>{
@@ -79,4 +84,25 @@ test('材料系ラベル・抽出数と各系の相関が一致する',()=>{
   }
   assert.equal(total,rows.length)
  }
+})
+
+test('原資料、訂正履歴と集計の対象を区別する',()=>{
+ const high=data.history.filter(x=>x[2]>=200)
+ assert.deepEqual([high.length,high.filter(r=>r[0]==='nims').length,high.filter(r=>!r[3]).length],[193,191,116])
+ const rows=data.groups.flat()
+ assert.equal(rows.length+data.history.filter(x=>x[8]==null).length,43180)
+ const corrected=rows.find(r=>r[4]==='61ba9932ab9e3e9324c50e89')
+ assert.deepEqual(corrected.slice(1,3),['YBa2Cu2.7Co0.3O7',33])
+ assert.equal(corrected[5],'10.1063/1.1850383')
+ assert.equal(high.find(r=>r[4]===corrected[4])[2],300)
+ assert.equal(rows.filter(r=>r[2]>=200).length,1)
+ assert.deepEqual(rows.filter(r=>r[5]===corrected[5]).map(r=>r[2]).sort((a,b)=>a-b),[33,90])
+ assert.ok(data.history.some(r=>r[1]==='YBa'&&r[6]==='rejected'))
+ assert.ok(high.filter(r=>r[5]==='10.1103/physrevb.99.220502'&&r[1]==='YH6').every(r=>r[6]==='theory'))
+ assert.ok(rows.some(r=>r[1]==='Bi4O4S3'&&r[2]===5&&r[6]==='experiment'))
+ assert.ok(rows.every(r=>!['theory','pending','rejected'].includes(r[6])))
+ assert.ok(aggregate(data.groups,'all').every(g=>g.raw.every(r=>r[6]!=='extracted')))
+ assert.ok(aggregate(data.groups,'ambient').every(g=>g.raw.every(r=>r[7]==='ambient')))
+ assert.ok(aggregate(data.groups,'verified').every(g=>g.raw.every(r=>r[6]==='experiment'&&r[5])))
+ assert.deepEqual(data.reviews,JSON.parse(readFileSync('scripts/supercon-reviews.json')))
 })

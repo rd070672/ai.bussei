@@ -7,7 +7,7 @@ import Axes from './Axes.vue'
 import {save} from './research.mjs'
 const mp=(key,model)=>({
  key,label:'MP 2026.09.28 · '+model,
- citation:'Materials Project · A. Jain et al. · 10.1063/1.4812323 · https://registry.opendata.aws/materials-project/ · CC BY 4.0 · 二元系を抽出・凸包を再計算'
+ citation:'Materials Project · A. Jain et al. · 10.1063/1.4812323 · https://registry.opendata.aws/materials-project/ · CC BY 4.0 · https://materialsproject.org/about/terms · BY-C subset, hull recomputed by Bussei.jp'
 })
 const providers=[
  mp('mp2026','GGA/GGA+U/r²SCAN'),
@@ -93,7 +93,7 @@ const exportData=()=>save('stability',header,rows.value)
   <button class="link" @click="exportData()">CSVを保存</button>
   <a class="link" href="/local">保存したCSVを前処理 →</a>
  </div>
- <p class="small" v-if="!custom&&current.key.startsWith('mp2026')">MP は Materials Project です。熱力学モデルごとに凸包を計算し、提供元の値と照合しています。</p>
+ <p class="small" v-if="!custom&&current.key.startsWith('mp2026')">MP は Materials Project です。公開対象の相だけで凸包を再計算しました。競合相を除いた系では提供元の値と異なる場合があります。</p>
  <details><summary>形成自由エネルギーのCSVを使う</summary>
   <p>CSV の列名は T_K, x_{{second}}, dG_eV_atom, phase。選択系の各温度で純元素（モル分率 0 と 1）を含め、同じ基準の形成自由エネルギーを指定してください。最大2 MB、2万行、250温度です。</p>
   <input type="file" ref="file" accept=".csv" @change="load">

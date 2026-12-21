@@ -53,10 +53,11 @@ export function temperatureOK(r,mode='normal'){
  return !finite(r.temp)||r.temp>=250
 }
 export function dataset(data,table){
- const groups=grouped(data.filter(r=>r.type==='実験'&&temperatureOK(r)),'l100',table,true)
+ const groups=grouped(data.filter(r=>r.type==='第一原理計算'),'l100',table,true)
  const names=labels(table)
  return {key:'magnetostriction',header:['formula','lambda100_ppm',...descriptor.map(i=>names[i]),...extraNames],
-  rows:groups.map(g=>[g.formula,g.y,...g.features]),note:'立方晶系の実験値 λ₁₀₀（ppm）。同じ組成は条件をまたぐ中央値。既知の 250 K 未満は除外し、温度不明と図の概算を含みます。Magpie 平均値と追加指標を使用します。小標本のため学習結果は探索用です。出典は磁歪定数の予測ページを参照してください。'}
+  sourceRefs:Object.fromEntries(groups.map(g=>[g.formula,[...new Set(data.filter(r=>r.type==='第一原理計算'&&finite(r.l100)&&g.formulas.has(r.formula)).map(r=>r.ref))]])),
+  rows:groups.map(g=>[g.formula,g.y,...g.features]),note:'公開対象の第一原理計算による λ₁₀₀（ppm）。同じ組成は構造をまたぐ中央値で、図からの概算を含みます。Magpie 平均値と追加指標を使用します。小標本のため学習結果は探索用です。出典は磁歪定数の予測ページを参照してください。'}
 }
 export function distance(a,b){
  const dx=a.x.reduce((s,v,i)=>s+(v-b.x[i])**2,0)/a.x.length

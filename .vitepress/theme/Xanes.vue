@@ -1,4 +1,5 @@
 <script setup>
+import SourceZip from './SourceZip.vue'
 import MlLink from './MlLink.vue'
 import {computed,ref,shallowRef,watch} from 'vue'
 import {save} from './research.mjs'
@@ -28,12 +29,12 @@ async function read(ev){
   own.value=normalize(inputTable(raw,2),grid.value);error.value='';mode.value=0
  }catch(e){clear();error.value=e.message}
 }
-function output(){
- if(mode.value===2)return save('xanes',['scan','PC1','PC2'],rows.value.map(r=>[r[2],r[6],r[7]]),'PCA by edge')
+function output(send=save){
+ if(mode.value===2)return send('xanes',['scan','PC1','PC2'],rows.value.map(r=>[r[2],r[6],r[7]]),'PCA by edge')
  const aFile=rows.value.find(r=>r[1]===a.value)[2],bFile=rows.value.find(r=>r[1]===b.value)[2]
  const dy=derivative(y.value)
  const values=grid.value.map((v,i)=>[v,y.value[i],dy[i],reference(a.value)[i],reference(b.value)[i],result.value?.fit[i],result.value?.f])
- save('xanes',['energy_eV',own.value?'local_normalized':rows.value[scan.value][2],'dmu_dE','A_'+aFile,'B_'+bFile,'fit','weight_A'],values, own.value?'Source and license refer to standards A/B only. User measurement normalized locally, two-standard fit.':'Normalized, two-standard fit')
+ send('xanes',['energy_eV',own.value?'local_normalized':rows.value[scan.value][2],'dmu_dE','A_'+aFile,'B_'+bFile,'fit','weight_A'],values, own.value?'Source and license refer to standards A/B only. User measurement normalized locally, two-standard fit.':'Normalized, two-standard fit')
 }
 </script>
 <template>
@@ -42,7 +43,7 @@ function output(){
   <label>表示<select v-model="mode"><option :value="0">規格化スペクトル</option><option :value="1">一次微分</option><option :value="2">標準試料の主成分分析</option></select></label>
   <label>測定<select v-model="scan" @change="clear"><option v-for="(r,i) in rows" :value="i" :key="r[2]">{{label(r[1])}} ・ {{i+1}}</option></select></label>
   <label v-for="(_,j) in [a,b]" :key="j">標準 {{j?'B':'A'}}<select :value="j?b:a" @change="j?b=$event.target.value:a=$event.target.value"><option v-for="n in names" :value="n" :key="n">{{label(n)}}</option></select></label>
-  <button class="export push" @click="output">CSVで保存</button>
+  <button class="export push" @click="output()">CSVで保存</button><SourceZip :output="output" />
   <MlLink v-if="!own" :name="element==='Mn'?'mn':'xanes'" :rows="rows"/>
  </div>
  <div class="workspace">

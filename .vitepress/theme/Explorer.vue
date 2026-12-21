@@ -73,7 +73,7 @@ function analyze(send){
     <StudyTrail name="elastic"/>
     <header class="heading">
       <div>
-        <h1 class="elastic-title">無機結晶の弾性特性</h1>
+        <h1 class="elastic-title">無機結晶の弾性特性（de Jong 2015）</h1>
         <p>第一原理計算（DFT）による1,181件のデータ
           <a href="/about#rights">出典と利用条件</a></p>
       </div>

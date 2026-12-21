@@ -48,12 +48,21 @@ def score(x, y):
     return [correlation(a, b), correlation(rankdata(a), rankdata(b)), n]
 
 
+def selected(row, db):
+    source, _, _, _, _, _, kind, pressure = row
+    if db == "verified":
+        return kind == "experiment"
+    if db == "paired":
+        return source in ("lee", "uci")
+    if db in ("all", "ambient"):
+        return kind != "extracted" and (db == "all" or pressure == "ambient")
+    return source == db
+
+
 def summarize(groups, X, db, labels):
     # Count equal Tc values only once per composition, even when databases overlap.
     samples = [(i, median(set(values))) for i, group in enumerate(groups)
-               if (values := [r[2] for r in group if db == 'all' or db == r[0]
-                              or (db == 'paired' and r[0] in ('lee', 'uci'))
-                              or (db == 'ambient' and r[3] == 'ambient pressure')])]
+               if (values := [r[2] for r in group if selected(r, db)])]
     ids, y = map(np.asarray, zip(*samples))
     def scores(indices, values):
         return [score(col[indices], values) for col in X.T]

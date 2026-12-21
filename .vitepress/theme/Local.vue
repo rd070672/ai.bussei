@@ -1,4 +1,5 @@
 <script setup>
+import SourceZip from './SourceZip.vue'
 import References from './References.vue'
 import {sources} from './research.mjs'
 import MlLink from './MlLink.vue'
@@ -45,11 +46,14 @@ const canDescribe=computed(()=>chosen.value.includes(formula.value)&&matches.val
 function describe(){
  if(!canDescribe.value)return
  const ids=chosen.value.filter(i=>i===formula.value||numeric.value.includes(i))
- stage(source.value||'local',ids.map(i=>i===formula.value?'formula':'input_'+headers.value[i]),matches.value.map(r=>ids.map(i=>r[i])),note.value)
+ stage(source.value||'local',ids.map(i=>i===formula.value?'formula':'input_'+headers.value[i]),matches.value.map(r=>ids.map(i=>r[i])),note.value,undefined,selectedRefs.value)
  router.go(location.pathname.startsWith('/en/')?'/en/descriptors':'/descriptors')
 }
+const references=shallowRef(null)
+const selectedRefs=computed(()=>references.value?[...new Set(matches.value.flatMap(r=>references.value[r[0]]))]:undefined)
 let task=0
 function clear(){
+ references.value=null
  table.value=[];term.value='';column.value=check.value=-1;drop.value=trim.value=false
  pending.value=false;note.value=error.value=label.value=''
 }
@@ -71,6 +75,7 @@ async function load(){
   })
   if(id!==task)return
   note.value=t.note
+  references.value=t.sourceRefs
   init([t.header,...t.rows])
  }catch{if(id===task)error.value='データを読み込めませんでした。'}
  finally{if(id===task)pending.value=false}
@@ -91,6 +96,9 @@ async function open(event){
   const text=new TextDecoder('utf-8',{fatal:true}).decode(bytes)
   init(parseCsv(text))
  }catch(e){error.value=e instanceof TypeError?'UTF-8で保存されたCSVを選択してください。':e.message}
+}
+function exportTable(send=save){
+ send(source.value==='mn'?'xanes':source.value||'local',subset(headers.value),matches.value.map(subset),'Filtered and processed by Bussei.jp',selectedRefs.value)
 }
 </script>
 <template>
@@ -148,8 +156,8 @@ async function open(event){
   <div class="checks"><label v-for="i in indices" :key="i"><input type="checkbox" v-model="cols" :value="i">{{i+1}}　{{headers[i]}}</label></div>
  </details>
  <div class="controls">
-  <button class="link" @click="save(source||'local',subset(headers),matches.map(subset),'前処理で抽出・加工')" :disabled="!matches.length||!chosen.length">CSVを保存</button>
-  <MlLink :output="send=>send(source==='mn'?'xanes':source||'local',subset(headers),matches.map(subset),note)" :disabled="!matches.length||!chosen.length"/>
+  <button class="link" @click="exportTable()" :disabled="!matches.length||!chosen.length">CSVを保存</button><SourceZip :output="exportTable" :dataset="source" :disabled="!matches.length||!chosen.length"/>
+  <MlLink :output="send=>send(source==='mn'?'xanes':source||'local',subset(headers),matches.map(subset),note,undefined,selectedRefs)" :disabled="!matches.length||!chosen.length"/>
  </div>
   <p class="readout" role="status">{{fmt(matches.length)}} 行 × {{chosen.length}} 列
    <template v-if="!chosen.length">　保存する列を選んでください。</template>

@@ -6,9 +6,6 @@ description: Materials Projectとde Jongらの第一原理計算から体積弾�
 ---
 <script setup>
 import MPTable from '../.vitepress/theme/MPTable.vue'
-import Explorer from '../.vitepress/theme/Explorer.vue'
 </script>
 
-<MPTable dataset="mpElastic" legacy="de Jong 2015（1,181件）">
-<Explorer />
-</MPTable>
+<MPTable dataset="mpElastic" legacy="de Jong 2015（1,181件）" legacy-url="/elastic-2015" />

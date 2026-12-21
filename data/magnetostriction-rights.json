@@ -1,0 +1,380 @@
+[
+  {
+    "ref": 1,
+    "url": "https://arxiv.org/abs/2603.26864",
+    "doi": "",
+    "license": "",
+    "decision": "arxiv-only"
+  },
+  {
+    "ref": 2,
+    "url": "https://arxiv.org/abs/1205.0906",
+    "doi": "",
+    "license": "",
+    "decision": "arxiv-only"
+  },
+  {
+    "ref": 3,
+    "url": "https://arxiv.org/abs/2009.01638",
+    "doi": "",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "decision": "calculations"
+  },
+  {
+    "ref": 4,
+    "url": "https://doi.org/10.1063/1.3367971",
+    "doi": "10.1063/1.3367971",
+    "license": "",
+    "decision": "unconfirmed"
+  },
+  {
+    "ref": 5,
+    "url": "https://patents.google.com/patent/US20030010405A1/en",
+    "doi": "",
+    "license": "",
+    "decision": "unconfirmed"
+  },
+  {
+    "ref": 6,
+    "url": "https://www.jstage.jst.go.jp/article/msjmag/45/6/45_2111R001/_article",
+    "doi": "",
+    "license": "",
+    "decision": "unconfirmed"
+  },
+  {
+    "ref": 7,
+    "url": "https://escholarship.org/uc/item/0pb6w419",
+    "doi": "",
+    "license": "",
+    "decision": "unconfirmed"
+  },
+  {
+    "ref": 8,
+    "url": "https://docnum.univ-lorraine.fr/public/DDOC_T_2018_0096_POLEWCZYK.pdf#page=32",
+    "doi": "",
+    "license": "",
+    "decision": "unconfirmed"
+  },
+  {
+    "ref": 9,
+    "url": "https://doi.org/10.1002/9780470386323",
+    "doi": "10.1002/9780470386323",
+    "license": "",
+    "decision": "unconfirmed"
+  },
+  {
+    "ref": 10,
+    "url": "https://arxiv.org/abs/2601.06691v1",
+    "doi": "",
+    "license": "",
+    "decision": "arxiv-only"
+  },
+  {
+    "ref": 11,
+    "url": "https://doi.org/10.3367/UFNe.2020.11.038886",
+    "doi": "10.3367/UFNe.2020.11.038886",
+    "license": "",
+    "decision": "unconfirmed"
+  },
+  {
+    "ref": 12,
+    "url": "https://doi.org/10.1103/PhysRevB.86.224410",
+    "doi": "10.1103/PhysRevB.86.224410",
+    "license": "",
+    "decision": "unconfirmed"
+  },
+  {
+    "ref": 13,
+    "url": "https://arxiv.org/abs/2202.00978",
+    "doi": "",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "decision": "calculations"
+  },
+  {
+    "ref": 14,
+    "url": "https://www.jstage.jst.go.jp/article/jsapmeeting/2022.1/0/2022.1_2600/_article/-char/ja",
+    "doi": "",
+    "license": "",
+    "decision": "unconfirmed"
+  },
+  {
+    "ref": 15,
+    "url": "https://www.jstage.jst.go.jp/article/msjmag/43/3/43_1905R003/_article",
+    "doi": "",
+    "license": "",
+    "decision": "unconfirmed"
+  },
+  {
+    "ref": 16,
+    "url": "https://www.magnetics.jp/kouenkai/2019/doc/program/26E.pdf#page=2",
+    "doi": "",
+    "license": "",
+    "decision": "unconfirmed"
+  },
+  {
+    "ref": 17,
+    "url": "https://www.magnetics.jp/kouenkai/2015/doc/program/11B.pdf#page=4",
+    "doi": "",
+    "license": "",
+    "decision": "unconfirmed"
+  },
+  {
+    "ref": 18,
+    "url": "https://www.magnetics.jp/kouenkai/2022/doc/program/08ALL.pdf#page=2",
+    "doi": "",
+    "license": "",
+    "decision": "unconfirmed"
+  },
+  {
+    "ref": 19,
+    "url": "https://www.jstage.jst.go.jp/article/msjmag/37/3-2/37_1303R022/_article",
+    "doi": "",
+    "license": "",
+    "decision": "unconfirmed"
+  },
+  {
+    "ref": 20,
+    "url": "https://www.jstage.jst.go.jp/article/msjmag/42/3/42_1805R002/_article",
+    "doi": "",
+    "license": "",
+    "decision": "unconfirmed"
+  },
+  {
+    "ref": 21,
+    "url": "https://doi.org/10.1070/PU1983v026n06ABEH004435",
+    "doi": "10.1070/PU1983v026n06ABEH004435",
+    "license": "",
+    "decision": "unconfirmed"
+  },
+  {
+    "ref": 22,
+    "url": "https://doi.org/10.1088/0953-8984/6/33/017",
+    "doi": "10.1088/0953-8984/6/33/017",
+    "license": "",
+    "decision": "unconfirmed"
+  },
+  {
+    "ref": 23,
+    "url": "https://doi.org/10.1016/S0168-1273(79)03012-9",
+    "doi": "10.1016/S0168-1273(79)03012-9",
+    "license": "",
+    "decision": "unconfirmed"
+  },
+  {
+    "ref": 24,
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13731537/",
+    "doi": "10.1186/s11671-026-05074-8",
+    "license": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+    "decision": "noncommercial"
+  },
+  {
+    "ref": 25,
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9730308/",
+    "doi": "10.1021/acsomega.2c04943",
+    "license": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+    "decision": "noncommercial"
+  },
+  {
+    "ref": 26,
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9056800/",
+    "doi": "10.1039/d0ra05522k",
+    "license": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "decision": "noncommercial"
+  },
+  {
+    "ref": 27,
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10562421/",
+    "doi": "10.1038/s41598-023-43979-x",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "decision": "include"
+  },
+  {
+    "ref": 28,
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8027465/",
+    "doi": "10.1038/s41598-021-87205-y",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "decision": "include"
+  },
+  {
+    "ref": 29,
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6135773/",
+    "doi": "10.1038/s41598-018-32149-z",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "decision": "include"
+  },
+  {
+    "ref": 30,
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6982346/",
+    "doi": "10.3390/ma13010057",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "decision": "include"
+  },
+  {
+    "ref": 31,
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5876627/",
+    "doi": "10.3390/s18030887",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "decision": "include"
+  },
+  {
+    "ref": 32,
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6806312/",
+    "doi": "10.3390/s19194296",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "decision": "include"
+  },
+  {
+    "ref": 33,
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7674428/",
+    "doi": "10.1038/s41598-020-77058-2",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "decision": "include"
+  },
+  {
+    "ref": 34,
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9821129/",
+    "doi": "10.3390/ma16010012",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "decision": "include"
+  },
+  {
+    "ref": 35,
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7321462/",
+    "doi": "10.3390/ma13112536",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "decision": "include"
+  },
+  {
+    "ref": 36,
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8306011/",
+    "doi": "10.3390/ma14143818",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "decision": "include"
+  },
+  {
+    "ref": 37,
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11954829/",
+    "doi": "10.1016/j.jare.2024.06.007",
+    "license": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+    "decision": "noncommercial"
+  },
+  {
+    "ref": 38,
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6258707/",
+    "doi": "10.1038/s41467-018-07371-y",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "decision": "include"
+  },
+  {
+    "ref": 39,
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5448523/",
+    "doi": "10.3390/ma4040651",
+    "license": "https://creativecommons.org/licenses/by/3.0/",
+    "decision": "secondary"
+  },
+  {
+    "ref": 40,
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9269756/",
+    "doi": "10.3390/s22134958",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "decision": "secondary"
+  },
+  {
+    "ref": 41,
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13531421/",
+    "doi": "10.1039/d6ra06313f",
+    "license": "https://creativecommons.org/licenses/by/3.0/",
+    "decision": "include"
+  },
+  {
+    "ref": 42,
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12484945/",
+    "doi": "10.1038/s41598-025-96491-9",
+    "license": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+    "decision": "noncommercial"
+  },
+  {
+    "ref": 43,
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11574311/",
+    "doi": "10.1038/s41598-024-72305-2",
+    "license": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+    "decision": "noncommercial"
+  },
+  {
+    "ref": 44,
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13459770/",
+    "doi": "10.1039/d6ra04318f",
+    "license": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "decision": "noncommercial"
+  },
+  {
+    "ref": 45,
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11814322/",
+    "doi": "10.1038/s41598-024-82354-2",
+    "license": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+    "decision": "noncommercial"
+  },
+  {
+    "ref": 46,
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11822892/",
+    "doi": "10.1039/d5ra00220f",
+    "license": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "decision": "noncommercial"
+  },
+  {
+    "ref": 47,
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10739807/",
+    "doi": "10.1038/s41598-023-48316-w",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "decision": "include"
+  },
+  {
+    "ref": 48,
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10884792/",
+    "doi": "10.1039/d3ra07249e",
+    "license": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "decision": "noncommercial"
+  },
+  {
+    "ref": 49,
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10570773/",
+    "doi": "10.1039/d3ra03957a",
+    "license": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "decision": "noncommercial"
+  },
+  {
+    "ref": 50,
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9479169/",
+    "doi": "10.1039/d2ra02983a",
+    "license": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "decision": "noncommercial"
+  },
+  {
+    "ref": 51,
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10074398/",
+    "doi": "10.1039/d3ra00942d",
+    "license": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "decision": "noncommercial"
+  },
+  {
+    "ref": 52,
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9049858/",
+    "doi": "10.1039/c9ra09303f",
+    "license": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "decision": "noncommercial"
+  },
+  {
+    "ref": 53,
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5701081/",
+    "doi": "10.1038/s41598-017-16324-2",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "decision": "include"
+  },
+  {
+    "ref": 54,
+    "url": "https://arxiv.org/pdf/2106.03624",
+    "doi": "10.48550/arXiv.2106.03624",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "decision": "include"
+  }
+]

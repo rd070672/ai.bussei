@@ -1,4 +1,5 @@
 <script setup>
+import SourceZip from './SourceZip.vue'
 import {colors} from './property-meta.mjs'
 import {supervised} from './regression.mjs'
 
@@ -82,22 +83,23 @@ const bars=computed(()=>{
  const max=Math.max(1e-20,...scores.map(Math.abs))
  return scores.map((v,i)=>({name:names[i],v,i,width:100*Math.abs(v)/max})).sort((a,b)=>Math.abs(b.v)-Math.abs(a.v))
 })
-function output(){
+const exportKey=t.sourceKey||t.key
+function output(send=save){
  const extra=rf?['ml_prediction','ml_error','ml_base',...names.map(h=>(forest?'SHAP_':'effect_')+h)]:[method+'_1',method+'_2']
  const group=r.group===-2?'row':r.group===-1?'same X':header[r.group]
  const config=[method,yname,names.join('|'),r.config.seed,rf?group:(r.k||''),method==='umap'?r.config.minDist:'',rf?params:'']
  const records=data.map((row,i)=>[...row,r.index[i]+1,...(rf?[r.pred[i],r.pred[i]-r.xy[i][0],r.base,...contributions[i]]:r.xy[i]),...config])
- save(t.key,[...header,'ml_row',...extra,'ml_method','ml_target','ml_features','ml_seed','ml_split_or_neighbors','ml_min_dist','ml_parameters'],records,'Bussei.jp ML / '+(rf?'test rows only':'standardized X, two coordinates')+' / https://ai.bussei.jp/about#ml')
+ send(exportKey,[...header,'ml_row',...extra,'ml_method','ml_target','ml_features','ml_seed','ml_split_or_neighbors','ml_min_dist','ml_parameters'],records,'Bussei.jp ML / '+(rf?'test rows only':'standardized X, two coordinates')+' / https://ai.bussei.jp/about#ml',t.sourceRefs)
 }
-function importance(){
- save(t.key,rf?['feature',summary,'target','base','seed','parameters']:['feature','PC1_vector','PC2_vector','PC1_fraction','PC2_fraction'],names.map((n,i)=>rf?[n,r.scores[i],yname,r.base,r.config.seed,params]:[n,r.axes[0][i],r.axes[1][i],...r.variance.slice(0,2)]),'Bussei.jp ML / '+method)
+function importance(send=save){
+ send(exportKey,rf?['feature',summary,'target','base','seed','parameters']:['feature','PC1_vector','PC2_vector','PC1_fraction','PC2_fraction'],names.map((n,i)=>rf?[n,r.scores[i],yname,r.base,r.config.seed,params]:[n,r.axes[0][i],r.axes[1][i],...r.variance.slice(0,2)]),'Bussei.jp ML / '+method,t.sourceRefs)
 }
 </script>
 <template>
  <div class="ml-results">
   <div class="row">
    <h3>{{rf?'評価データの予測結果':pca?'主成分得点':method==='tsne'?'t-SNE':method==='isomap'?'Isomap':'UMAP'}}　{{fmt(data.length)}} 件</h3>
-   <button class="export" @click="output">{{rf?'予測値と'+effect:'座標と元データ'}}をCSVで保存</button>
+   <button class="export" @click="output()">{{rf?'予測値と'+effect:'座標と元データ'}}をCSVで保存</button><SourceZip :output="output" :dataset="exportKey"/>
   </div>
   <p class="lab-note" v-if="rf">まず MAE（平均絶対誤差）を学習データの平均値で予測した場合と比べてください。下の図で試料を選ぶと、その予測に対する各変数の寄与を確認できます。</p>
   <div class="metrics" v-if="rf">
@@ -154,7 +156,7 @@ function importance(){
       </component>
      </div>
      <p class="small" v-if="rf">寄与はモデルが予測に使った情報を示します。因果効果や独立した物理機構は推定できません。</p>
-     <button class="link" @click="importance">{{rf?summary:'主成分係数と寄与率'}}をCSVで保存</button>
+     <button class="link" @click="importance()">{{rf?summary:'主成分係数と寄与率'}}をCSVで保存</button><SourceZip :output="importance" :dataset="exportKey"/>
     </template>
     <template v-else>
      <h3>選択した試料の説明変数</h3>

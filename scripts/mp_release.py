@@ -31,17 +31,30 @@ EXTRA = {
 }
 
 
+# AWS includes restricted products. Never infer a licence from the bucket or
+# material ID. Require both fields even for thermo (batch_id can be null).
+# https://docs.materialsproject.org/materials-project-data-lakehouse/access-controlled-data
+RIGHTS = ["builder_meta.license", "builder_meta.batch_id"]
+
+
+def distributable(rec):
+    meta = rec["builder_meta"]
+    return meta["license"] == "BY-C" and meta["batch_id"] != "gnome_r2scan_statics"
+
+
 def extract(path):
     parquet = pq.ParquetFile(path)
     if parquet.metadata.num_rows != 280159:
         raise ValueError("Expected MP 2026.09.28 summary")
     tables = {key: [] for key in EXTRA}
     active = 0
-    for batch in parquet.iter_batches(columns=COLUMNS, batch_size=8192):
+    for batch in parquet.iter_batches(columns=COLUMNS + RIGHTS, batch_size=8192):
         for rec in batch.to_pylist():
             if rec["deprecated"]:
                 continue
             active += 1
+            if not distributable(rec):
+                continue
             elemental = rec["nelements"]
             if elemental != 2 and all(rec[c] is None for c in ("bulk_modulus", "e_total", "e_ij_max")):
                 continue
@@ -74,9 +87,13 @@ def thermo(path, expected):
     cols = ("deprecated material_id nelements composition_reduced formula_pretty "
             "chemsys symmetry formation_energy_per_atom energy_above_hull").split()
     bins = collections.defaultdict(list)
-    for batch in parquet.iter_batches(columns=cols, batch_size=8192):
+    incomplete = set()
+    for batch in parquet.iter_batches(columns=cols + RIGHTS, batch_size=8192):
         for rec in batch.to_pylist():
             if rec["deprecated"] or rec["nelements"] != 2:
+                continue
+            if not distributable(rec):
+                incomplete.add(rec["chemsys"])
                 continue
             counts = dict(rec["composition_reduced"])
             a, b = sorted(counts)
@@ -86,6 +103,10 @@ def thermo(path, expected):
             assert math.isfinite(e) and math.isfinite(ref)
             bins[a+"-"+b].append([counts[b]/sum(counts.values()), e, rec["formula_pretty"],
                                   rec["material_id"], rec["symmetry"]["symbol"], ref])
+    # Published hull distances are comparable only with unchanged phase sets.
+    for system in incomplete:
+        for row in bins.get(system, []):
+            row[5] = None
     return bins
 
 

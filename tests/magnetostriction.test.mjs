@@ -71,9 +71,10 @@ test('電子状態 CSV の単位・重複、組成別残差補正、未知組成
  assert.throws(()=>parse([rows[0].replace(',100,',',001,')]),/行目/)
  assert.throws(()=>parse([rows[0].replace(',120,',',,')]),/行目/)
 })
-test('ML の磁歪プリセットでは実験 λ100 と組成の特徴量だけを使用',async()=>{
+test('ML の磁歪プリセットは再配布対象の第一原理計算 λ100 と組成の特徴量だけを使用',async()=>{
  const t=await preset('magnetostriction',key=>{assert.equal(key,'prop-elements');return table})
- assert.equal(t.rows.length,106)
+ assert.equal(t.rows.length,11)
+ assert.ok(t.rows.every(row=>records.some(r=>[3,13,38,54].includes(r.ref)&&r.formula===row[0]&&r.type==='第一原理計算')))
  assert.equal(t.header[describe(t).target],'lambda100_ppm')
  assert.ok(t.header.includes('mass_variance'))
  assert.ok(t.header.slice(2,10).every(h=>h.startsWith('MagpieData mean ')))

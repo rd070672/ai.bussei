@@ -7,8 +7,8 @@ const router=useRouter()
 async function transfer(){
  if(props.output)props.output(stage)
  else{
-  const {key,header,rows,note}=await preset(props.name,()=>props.rows)
-  stage(key,header,rows,note,props.name)
+  const {key,header,rows,note,sourceRefs}=await preset(props.name,()=>props.rows)
+  stage(key,header,rows,note,props.name,sourceRefs)
  }
  router.go(location.pathname.startsWith('/en/')?'/en/ml':'/ml')
 }

@@ -1,6 +1,7 @@
 <script setup>
+import SourceZip from './SourceZip.vue'
 import {computed,ref,onMounted,shallowRef,watch} from 'vue'
-import {consume} from './ml-share.mjs'
+import {consume,hasSourceArchive} from './ml-share.mjs'
 import {asCsv} from './preprocess.mjs'
 import {makeTable} from './descriptors.mjs'
 import {save} from './research.mjs'
@@ -32,12 +33,15 @@ const target=ref('')
 watch(text,()=>target.value='')
 const original=computed(()=>result.value.error?[]:result.value.head.slice(0,baseCount.value))
 const targets=computed(()=>original.value.filter((h,i)=>! /^(formula|組成式|組成)$/i.test(h.trim())&&result.value.valid.some(r=>String(r[i]??'').trim()!==''&&Number.isFinite(Number(r[i])))))
+// Keep provenance only while the input still matches the handoff from preprocessing.
+const sourceKey=computed(()=>text.value===originalInput&&hasSourceArchive(incoming?.key)?incoming.key:undefined)
 function pass(send){
+ const refs=sourceKey.value?incoming.sourceRefs:undefined
  const {head,valid}=result.value
- if(!target.value)return send('local',head,valid,'組成式から生成した記述子です。予測したい物性や色分けに使う列を確認してください。','descriptors')
+ if(!target.value)return send('local',head,valid,'組成式から生成した記述子です。予測したい物性や色分けに使う列を確認してください。','descriptors',refs,sourceKey.value)
  const i=original.value.findIndex(h=>/^(formula|組成式|組成)$/i.test(h.trim()))
  const j=head.indexOf(target.value),start=original.value.length
- send('descriptor',['formula',target.value,...head.slice(start)],valid.map(r=>[r[i],r[j],...r.slice(start)]),'入力した目的物性と生成した組成特徴量です。他の測定列は含みません。','descriptors')
+ send('descriptor',['formula',target.value,...head.slice(start)],valid.map(r=>[r[i],r[j],...r.slice(start)]),'入力した目的物性と生成した組成特徴量です。他の測定列は含みません。','descriptors',refs,sourceKey.value)
 }
 async function load(e){
  const f=e.target.files[0];e.target.value=''
@@ -47,6 +51,10 @@ async function load(e){
   if(f.size>5e6)throw Error()
   text.value=new TextDecoder('utf8',{fatal:true}).decode(await f.arrayBuffer())
  }catch{error.value='UTF-8のCSVを5 MB以内で選んでください。'}
+}
+function exportData(send=save){
+ const key=sourceKey.value||'descriptors'
+ send(key,result.value.head,result.value.valid,'Composition descriptors added',incoming?.sourceRefs)
 }
 </script>
 <template>
@@ -78,7 +86,7 @@ async function load(e){
   </details>
   <div class="controls">
    <strong>計算済み {{result.valid.length}} 件　除外 {{result.bad.length}} 件</strong>
-   <button class="export" :disabled="!result.valid.length" @click="save(text===originalInput?incoming.key:'descriptors',result.head,result.valid,'組成記述子を追加')">記述子をCSVで保存</button>
+   <button class="export" :disabled="!result.valid.length" @click="exportData()">記述子をCSVで保存</button><SourceZip v-if="sourceKey" :dataset="sourceKey" :output="exportData" :disabled="!result.valid.length"/>
    <label v-if="targets.length">機械学習の目的物性<select v-model="target"><option value="">すべての列を渡す</option><option v-for="h in targets" :key="h">{{h}}</option></select></label>
    <MlLink :disabled="result.valid.length<3||result.head.length===baseCount" :output="pass"/>
   </div>

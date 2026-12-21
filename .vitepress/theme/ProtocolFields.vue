@@ -1,5 +1,5 @@
 <script setup>
-import {records,sampleForm,measurement} from './magnetostriction-data.mjs'
+import {records,sampleForm,measurement} from './magnetostriction-public.mjs'
 const form=defineModel('form'),protocol=defineModel('protocol')
 const forms=[...new Set(records.map(sampleForm))]
 const methods=[...new Set(records.map(measurement))]

@@ -1,4 +1,5 @@
 <script setup>
+import SourceZip from './SourceZip.vue'
 import {watch,ref,computed,reactive,shallowRef} from 'vue'
 import {corr} from './property-math.mjs'
 import {finite,fields,readSeries,correction,lambda,electronic,predict,validate} from './magnetostriction.mjs'
@@ -52,14 +53,14 @@ async function upload(event){
 function use(o){
  Object.assign(r.value,o.row,{sf:o.row.sf??'',slope:''})
 }
-function template(){
- save('orbital-template',fields,[
+function template(send=save){
+ send('orbital-template',fields,[
   ['Fe70Co30',100,100,12,60,0.03,null,-2,0,null],
   ['Fe70Co30',111,120,12,60,-0.04,null,-2,0,null]
  ])
 }
-function exportResults(){
- save('orbital', [...fields,'Bruno_MPa','Bruno_plus_flip_MPa','Bruno_plus_ML_MPa','lambda_Bruno_ppm','lambda_Bruno_plus_flip_ppm','lambda_Bruno_plus_ML_ppm'],
+function exportResults(send=save){
+ send('orbital', [...fields,'Bruno_MPa','Bruno_plus_flip_MPa','Bruno_plus_ML_MPa','lambda_Bruno_ppm','lambda_Bruno_plus_flip_ppm','lambda_Bruno_plus_ML_ppm'],
  series.value.map(o=>{
   const f=o.row,z=electronic(f),fit=predict(train.value,o,1)
   const values=[o.base,z.flip===null?null:z.base,fit?o.base+fit.value:null]
@@ -121,9 +122,9 @@ function exportResults(){
  <h2>電子状態の計算結果で補正モデルを学習</h2>
  <p>同じ計算条件の系列を読み込むと、方位ごとに参照 {{b}} と Bruno 項の差を学習します。データはブラウザ内で処理し、外部へ送信しません。</p>
  <div class="ms-line">
-  <button class="secondary" @click="template">入力例 CSV ↓</button>
+  <button class="secondary" @click="template()">入力例 CSV ↓</button><SourceZip :output="template"/>
   <label>電子状態 CSV<input type="file" accept=".csv,text/csv" @change="upload"></label>
-  <button v-if="series.length" class="export" @click="exportResults">推定結果 CSV ↓</button>
+  <button v-if="series.length" class="export" @click="exportResults()">推定結果 CSV ↓</button><SourceZip v-if="series.length" :output="exportResults"/>
  </div>
  <p v-if="err" role="alert" class="ms-warn">{{err}} 前のデータは変更していません。</p>
  <p class="lab-note">入力例の 2 行は操作確認用です。実データに置き換えてください。direction は 100 または 111、stiffness_GPa は順に C₁₁ − C₁₂ または C₄₄。傾きは無次元の単位ひずみあたりで、3d 重心には同一の基準エネルギーと積分範囲を使います。dDeltaEflip_dq_meV と B_ref_MPa は空欄可。1 組成・1 方位に 1 行、最大 160 行です。</p>

@@ -1,4 +1,5 @@
 <script setup>
+import SourceZip from './SourceZip.vue'
 import {computed,ref} from 'vue'
 import {save} from './research.mjs'
 const props=defineProps({table:Object})
@@ -17,8 +18,8 @@ const plot=computed(()=>{
  const lo=Math.min(...xs),hi=Math.max(...xs),min=Math.min(0,...ys),max=Math.max(...ys)
  return {lo,hi,min,max,curves:curves.map(c=>({...c,line:c.x.map((v,j)=>[60+610*(v-lo)/(hi-lo),241-218*(c.y[j]-min)/(max-min)].join(',')).join(' ')})).sort((a,b)=>+(a.i===choice.value)-+(b.i===choice.value))}
 })
-function csv(){
- save('xafs',['element','scan','file','energy_eV','intensity'],ids.value.flatMap(i=>{
+function csv(send=save){
+ send('xafs',['element','scan','file','energy_eV','intensity'],ids.value.flatMap(i=>{
   const [el,id,,x,y,file]=all[i]
   return x.map((v,j)=>[el,id,file,v,y[j]])
  }),'Original tabulated spectra, selected elements')
@@ -45,7 +46,7 @@ function csv(){
     <polyline v-for="c in plot.curves" :key="c.i" :points="c.line" :stroke="colors[c.el]" fill="none" :opacity="choice===c.i?1:choice===-1 ? .32 : .08" :stroke-width="choice===c.i?3:1.6" @click="choice=c.i"><title>{{c.id}}</title></polyline>
    </svg>
    <p>縦軸は{{normalized?'ピークで割った強度':'収録された吸収強度'}}。比較用の基準は Ti 4966、S 2472、Fe 7112 eV です。元素間の化学シフトを直接表す図ではありません。</p>
-   <div class="options"><button class="link" @click="emit('filter',ids)">選んだ元素で次元削減（{{ids.length}}件）</button><button class="link" @click="csv">元の測定点をCSVで保存</button></div>
+   <div class="options"><button class="link" @click="emit('filter',ids)">選んだ元素で次元削減（{{ids.length}}件）</button><button class="link" @click="csv()">元の測定点をCSVで保存</button><SourceZip :output="csv" :disabled="!ids.length"/></div>
    <p>表示倍率は解析に影響しません。下の解析対象は現在 {{table.rows.length}} 件です。</p>
   </template>
   <p v-else>元素を一つ以上選んでください。</p>

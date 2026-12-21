@@ -2,8 +2,9 @@ import {mpTables,mpLabel,layerTables} from './mp-tables.mjs'
 export const catalog={
  ...Object.fromEntries(Object.entries(mpTables).map(([key,s])=>[key,s.name+'（'+mpLabel+'）'])),
  ...Object.fromEntries(Object.entries(layerTables).map(([key,[title]])=>[key,title+'のバンドギャップ'])),
- magnetostriction:'立方晶の磁歪定数 λ₁₀₀（実験）',
- supercon:'超伝導体の転移温度（UCI ＋ Lee）',
+ magnetostriction:'立方晶の磁歪定数 λ₁₀₀（第一原理計算）',
+ supercon:'超伝導転移温度（原論文確認済み）',
+ superconMatched:'超伝導転移温度（UCI・Lee 一致）',
  xafs:'実測XAFS（Ti・S・Fe K端）',steel:'鋼の引張強さ',composites:'Fe/MgO の保磁力',core:'磁心の鉄損',magnets:'永久磁石の磁気分極',
  heusler:'ホイスラー合金の磁気モーメント',ribbons:'軟磁性薄帯の透磁率',process:'鋼の組成と引張強さ（論文）',
  elastic:'無機結晶の弾性率（de Jong 2015）',dielectric:'比誘電率（Petousis 配布版 v2）',thermoelectric:'熱電材料の zT',glass:'三元合金の非晶質形成',
@@ -16,6 +17,7 @@ const settings={
  mc2d:['gap_eV',/^(elements_n|nsites|binding_rVV10_meV_A2)$/,'formula'],
  magnetostriction:['lambda100_ppm',/^(?!formula$)/,'formula'],
  property:['property_value',/^MagpieData mean /,'formula'],
+ superconMatched:['Tc_K',/^MagpieData mean /,'formula'],
  supercon:['Tc_K',/^MagpieData mean /,'formula'],
  xafs:['K_reference_eV',/^mu_/],steel:['UTS_MPa',/_wt_pct$/,'formula'],
  composites:['Hc_measured_A_m',/^(MgO_nm|pressure_MPa|T_C|time_min|air|nitrogen)$/],
@@ -87,12 +89,16 @@ export async function preset(name,get){
  }
  const key=name==='mn'?'xanes':name
  if(key==='magnetostriction'){
-  const [{records},{dataset},table]=await Promise.all([import('./magnetostriction-data.mjs'),import('./magnetostriction.mjs'),get('prop-elements')])
+  const [{records},{dataset},table]=await Promise.all([import('./magnetostriction-public.mjs'),import('./magnetostriction.mjs'),get('prop-elements')])
   return dataset(records,table)
+ }
+ if(key==='superconMatched'){
+  const [header,rows]=await get('supercon-matched')
+  return {key,header,rows,note:'同じ原子比について UCI・Lee の両資料で転移温度が一つに一致する組成です。原論文の個別確認はしていません。'}
  }
  if(key==='supercon'){
   const [header,rows]=await get('supercon-ml')
-  return {key,header,rows,note:'UCI と Lee らの統合版で、同じ原子比ごとに転移温度の中央値を使用。組成のみから事前に定めた特徴量を収録し、全データの相関順位による変数選択を避けています。'}
+  return {key,header,rows,note:'原論文で確認した実験値だけを採用しています。回帰には少数のため、探索用にはデータ選択欄で「超伝導転移温度（UCI・Lee 一致）」を選べます。'}
  }
  const data=await get(key==='trends'?'history':key)
  const pack=(header,rows,note='')=>({key,header,rows,note})

@@ -7,7 +7,7 @@ import {catalog} from '../.vitepress/theme/ml-data.mjs'
 test('データベースの各項目に詳細ページまたは専用の解析画面がある',()=>{
  const keys=sections.flatMap(([,rows])=>rows.map(([key])=>key))
  assert.deepEqual(sections.map(s=>s[0]),['電子・熱材料','磁性材料','構造材料・合金','層状材料','熱力学・相平衡','分光・実験データ'])
- assert.deepEqual([...keys.filter(k=>!['equilibrium','stability','layered','delafossite','max-phase','mxene','tmd','ruddlesden-popper'].includes(k)),'mn','mpDielectric','mpElastic','mc2d','jarvis2d',...papers.map(r=>r[0])].sort(),Object.keys(catalog).sort())
+ assert.deepEqual([...keys.filter(k=>!['equilibrium','stability','layered','delafossite','max-phase','mxene','tmd','ruddlesden-popper'].includes(k)),'mn','superconMatched','mpDielectric','mpElastic','mc2d','jarvis2d',...papers.map(r=>r[0])].sort(),Object.keys(catalog).sort())
  for(const key of keys){
   assert.ok(category(key))
   assert.ok(existsSync(new URL('../src/'+(key==='xafs'?'ml':key)+'.md',import.meta.url)))

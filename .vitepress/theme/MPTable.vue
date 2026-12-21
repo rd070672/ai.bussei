@@ -6,7 +6,7 @@ import References from './References.vue'
 import MlLink from './MlLink.vue'
 import {mpLabel,mpTables,fieldNames} from './mp-tables.mjs'
 import {save,fmt} from './research.mjs'
-const props=defineProps({dataset:String,legacy:String})
+const props=defineProps({dataset:String,legacy:String,legacyUrl:String})
 const {page}=useData()
 const key=props.dataset,spec=mpTables[key]
 const data=shallowRef(null),error=ref(false)
@@ -45,7 +45,8 @@ const exportRows=(send=save)=>send(key,columns.value,rows.value,spec.note)
   <header class="heading"><h1>{{page.title}}</h1></header>
   <div class="versions" v-if="legacy">
    <strong>{{mpLabel}}</strong>
-   <button @click="old=true">{{legacy}} を開く →</button>
+   <a v-if="legacyUrl" :href="legacyUrl">{{legacy}} を開く →</a>
+   <button v-else @click="old=true">{{legacy}} を開く →</button>
   </div>
   <References :entries="[key]" details/>
   <p>{{spec.note}}</p>

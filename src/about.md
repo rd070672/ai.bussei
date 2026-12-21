@@ -9,7 +9,7 @@ Bussei Data & AI は、論文の書誌情報と材料の実験・計算データ
 - [データベース](/#catalog)では、収録値を比較し、選択したデータを CSV で保存できます。
 - [機械学習](/ml)では、収録データや手元の CSV を使って物性予測や次元削減を試せます。
 - [論文マップ](/papers)では、arXiv の凝縮系物理学分野をカテゴリやキーワードで比較できます。
-- [磁歪・磁気弾性](/magnetostriction)では、文献値を物性と組成で検索し、立方晶の方向別磁歪を予測できます。[出典付きの全件 CSV](/data/magnetostriction.csv) には非立方晶の独立成分も収録しています。[原表と理論の出典](/magnetostriction#sources)を参照してください。
+- [磁歪・磁気弾性](/magnetostriction)では、文献値を物性と組成で検索し、立方晶の方向別磁歪を予測できます。[公開データの CSV](/data/magnetostriction.csv) と [出典・利用条件を同梱した ZIP](/data/magnetostriction.zip) には非立方晶の独立成分も収録しています。[原表と理論の出典](/magnetostriction#sources)を参照してください。
 
 ## 研究に利用するとき
 
@@ -69,12 +69,12 @@ SHAP値は学習時に各枝を通った標本数の比を用いる木経路依�
 
 ### Materials Project 2026.09.28 {#mp2026}
 
-[Materials Project](https://doi.org/10.1063/1.4812323) の [AWS Open Data](https://registry.opendata.aws/materials-project/) から2026年12月20日に summary と thermo の2026年9月28日版の必要な列を取得しました。[利用条件](https://materialsproject.org/about/terms) ・ [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。非推奨の記録を除外し、組成、構造、計算値を抽出しました。材料IDはこの版の識別子です。各表に同じ材料が含まれるため、件数は単純に合算できません。
+[Materials Project](https://doi.org/10.1063/1.4812323) の [AWS Open Data](https://registry.opendata.aws/materials-project/) から2026年12月20日に summary と thermo の2026年9月28日版の必要な列を取得しました。[利用条件](https://materialsproject.org/about/terms) ・ [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。非推奨の記録を除き、組成・構造・計算値を抽出しました。[公開範囲に関する公式資料](https://docs.materialsproject.org/materials-project-data-lakehouse/access-controlled-data)に従い、各行の利用区分が BY-C のものに限定し、GNoME のバッチと BY-NC の行を除外しています。データの再配布前には利用条件を確認し、謝辞の書き方について Materials Project にお問い合わせください。材料IDはこの版の識別子です。各表に同じ材料が含まれるため、件数は単純に合算できません。
 
-- [誘電特性](/dielectric) は静的比誘電率のある7,332件、[圧電特性](/piezo) は圧電応力定数の最大値のある3,320件です。
-- [弾性特性](/elastic) は体積弾性率 K とせん断弾性率 G の VRH 平均がともに正の12,199件です。ヤング率を 9KG/(3K+G)、ポアソン比を (3K−2G)/(6K+2G) として計算しました。
-- [磁気秩序](/magnetic-order) は二元系から磁気秩序が不明な9,155件を除いた11,975件です。磁気モーメントは式単位あたりの計算値です。
-- [0 Kの相安定性](/stability) は熱力学の専用データから二元系3,130系を抽出しました。3種類の計算手法別に凸包を再計算し、延べ51,040件で凸包からの差を提供元の値と照合しています。異なる計算条件や版の行は統合していません。
+- [誘電特性](/dielectric) は静的比誘電率のある7,327件、[圧電特性](/piezo) は圧電応力定数の最大値のある3,316件です。
+- [弾性特性](/elastic) は体積弾性率 K とせん断弾性率 G の VRH 平均がともに正の12,196件です。ヤング率を 9KG/(3K+G)、ポアソン比を (3K−2G)/(6K+2G) として計算しました。
+- [磁気秩序](/magnetic-order) は二元系のうち磁気秩序が記録された11,601件です。磁気モーメントは式単位あたりの計算値です。
+- [0 Kの相安定性](/stability) は熱力学の専用データから二元系3,118系を抽出しました。3種類の計算手法別に凸包を再計算し、延べ50,412件を収録しました。競合相を除いた系では、凸包からのエネルギー差が提供元の値と異なる場合があります。異なる計算条件や版の行は統合していません。
 
 誘電・弾性の旧版は従来の手法や解析例を再現するために残しています。前処理と機械学習ではデータセット名に出典と版を示します。
 
@@ -87,7 +87,7 @@ SHAP値は学習時に各枝を通った標本数の比を用いる木経路依�
 
 ### [超伝導体の転移温度](/supercon) {#supercon}
 
-[UCI](https://doi.org/10.24432/C53P47)、[Lee らの SuperCon 整理版](https://doi.org/10.5281/zenodo.14052692)、[NIMS SuperCon2](https://doi.org/10.48505/nims.3735) の公開データ（各 CC BY 4.0）から、組成と転移温度を抽出しました。同一原子比では重複する温度を一度だけ数え、中央値を用います。構造や測定圧力による違いもあるため、個別の値と原典は[採用条件と出典](/supercon#references)をご確認ください。
+[UCI](https://doi.org/10.24432/C53P47)、[Lee らの SuperCon 整理版](https://doi.org/10.5281/zenodo.14052692)、[NIMS SuperCon2](https://doi.org/10.48505/nims.3735) の公開データ（各 CC BY 4.0）から、組成と転移温度を抽出しました。同一原子比では重複する温度を一度だけ数え、中央値を用います。200 K以上の未確認値と判明した理論値は集計から除き、標準集計では SuperCon2 の自動抽出値を原論文確認済みの実験値に限定しました。訂正前の値と出典は[採用条件と出典](/supercon#references)をご確認ください。
 
 以下の鉄損から磁気輸送までの7項目では、[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) の公開データを抽出・加工しています。arXivの書誌情報は[CC0](https://creativecommons.org/publicdomain/zero/1.0/)です。手元のCSVはブラウザ内で処理し、サーバーへ送信しません。
 
@@ -205,9 +205,9 @@ V. Milyutin ほか、[原論文](https://doi.org/10.1038/s41597-024-04286-w)・[
 
 C. S. Ragusa ほか、[HEFMAG データ](https://doi.org/10.5281/zenodo.8292861) の4試料分を使用しています。[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) です。伝送線路法3,204点と磁束計法1,087点から周波数、透磁率、記録のある損失を抽出しました。試料、板厚、ファイル名と行番号で原データを特定できます。周波数点数と独立試料数は異なります。
 
-### [無機結晶の弾性特性](/elastic) {#elastic}
+### [無機結晶の弾性特性（de Jong 2015）](/elastic-2015) {#elastic}
 
-[材料検索](/elastic)では、無機結晶の体積弾性率やせん断弾性率を比較できます。収録した値は第一原理計算の結果です。温度、組織、欠陥などの影響を含む実試料の測定値と区別してご利用ください。
+[材料検索](/elastic-2015)では、無機結晶の体積弾性率やせん断弾性率を比較できます。収録した値は第一原理計算の結果です。温度、組織、欠陥などの影響を含む実試料の測定値と区別してご利用ください。
 
 :::
 

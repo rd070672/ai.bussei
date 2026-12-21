@@ -2,7 +2,8 @@ import { readFileSync, writeFileSync, mkdirSync,copyFileSync,readdirSync } from 
 import { gunzipSync } from 'node:zlib'
 import { existsSync } from 'node:fs'
 import { analyze } from '../scripts/analysis.mjs'
-import { literatureTable } from './theme/magnetostriction-data.mjs'
+import { release } from './magnetostriction-release.mjs'
+import {mpLabel,mpTables} from './theme/mp-tables.mjs'
 import { encode } from './theme/research.mjs'
 import { csv } from './theme/materials.mjs'
 const source = JSON.parse(readFileSync('data/elastic-2015.json','utf8'))
@@ -10,12 +11,29 @@ const database = analyze(source)
 const dir = 'src/public/data/'
 mkdirSync(dir,{recursive:true})
 for(const [id,file] of [['jarvis2d','layered'],['mc2d','mc2d']])copyFileSync('.vitepress/theme/'+file+'.json',dir+id+'.json')
+writeFileSync('data/magnetostriction-public.json',JSON.stringify(release)+'\n')
+const {literatureTable}=await import('./theme/magnetostriction-public.mjs')
 const literature=literatureTable()
-writeFileSync(dir+'magnetostriction.csv',encode(literature.header,literature.values,'magnetostriction-library'))
+const {archive}=await import('./theme/source-archive.mjs')
+const screening=readFileSync('src/public/magnetostriction-screening.csv','utf8')
+writeFileSync(dir+'magnetostriction-screening.zip',archive('screening','magnetostriction-screening.csv',screening,
+  screening.trim().split(/\r?\n/).length-1,'Europe PMC, 2026-12-20. Deduplicated by PMCID.'))
+const csvText=encode(literature.header,literature.values,'magnetostriction-library')
+writeFileSync(dir+'magnetostriction.csv',csvText)
+writeFileSync(dir+'magnetostriction.zip',archive('magnetostriction-library','magnetostriction.csv',csvText,
+  literature.values.length,'Published literature records',release.records.map(r=>r.ref)))
 // Retain the reference datasets for reproducible benchmarks. Merge only for exploration.
 const additions=JSON.parse(gunzipSync(readFileSync('data/property-additions.json.gz')))
 for(const file of readdirSync('data/lab').filter(f=>f.endsWith('.json.gz'))){
   const bytes=gunzipSync(readFileSync('data/lab/'+file))
+  if(Object.values(mpTables).some(t=>file===t.file+'.json.gz')){
+    const provenance={source:mpLabel,author:'A. Jain et al.',citation:'https://doi.org/10.1063/1.4812323',
+      data:'https://registry.opendata.aws/materials-project/',terms:'https://materialsproject.org/about/terms',
+      license:'https://creativecommons.org/licenses/by/4.0/',
+      changes:'Bussei.jp selected BY-C records and properties, converted units and calculated derived quantities.'}
+    writeFileSync(dir+file.slice(0,-3),JSON.stringify({...JSON.parse(bytes),provenance}))
+    continue
+  }
   const more=additions[file.match(/^prop-(gap|moment)\.json\.gz$/)?.[1]]
   writeFileSync(dir+file.slice(0,-3),more?JSON.stringify(JSON.parse(bytes).concat(more)):bytes)
 }

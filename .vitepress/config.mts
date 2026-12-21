@@ -1,3 +1,4 @@
+import { elasticDataset, englishDatasetPages } from './elastic-datasets.mjs'
 import { build } from 'esbuild'
 import { withEnglish } from './theme/english/build.mjs'
 import { analyticsScript } from './theme/analytics.mjs'
@@ -8,6 +9,7 @@ const description = 'arXivの研究動向と材料の物性を可視化。二元
 const cover = '/images/home-b.webp'
 export default defineConfig(withEnglish({
   async buildEnd(site){
+    englishDatasetPages(site.outDir)
     await build({stdin:{contents:"import {analyze} from './.vitepress/theme/ml-math.mjs';process.stdout.write(JSON.stringify(analyze(JSON.parse(require('node:fs').readFileSync(0,'utf8')))))",resolveDir:process.cwd()},
       platform:'node',target:'node18',bundle:true,minify:true,legalComments:'eof',banner:{js:'// Bussei ML'},outfile:site.outDir+'/notebook-engine.cjs'})
   },
@@ -31,13 +33,8 @@ export default defineConfig(withEnglish({
       ['meta',{property:'og:title',content:pageData.title||'Data & AI | Bussei.jp'}],
       ['meta',{property:'og:description',content:pageData.description||description}]
     ]
-    if(url===origin+'/elastic') tags.push(['script',{type:'application/ld+json'},JSON.stringify({
-      '@context':'https://schema.org','@type':'Dataset',name:'無機結晶の弾性特性',description:'無機結晶1,181件の弾性特性とクラスタ分類',url,
-      isBasedOn:['https://doi.org/10.5061/dryad.h505v','https://doi.org/10.6084/m9.figshare.7108787.v2'],
-      citation:'https://doi.org/10.1038/sdata.2015.9',
-      variableMeasured:['Bulk modulus','Shear modulus','Poisson ratio','Universal elastic anisotropy'],
-      distribution:['csv','json'].map(ext=>({'@type':'DataDownload',encodingFormat:ext==='csv'?'text/csv':'application/json',contentUrl:origin+'/data/elastic.'+ext}))
-    })])
+    const dataset = elasticDataset(pageData.relativePath)
+    if(dataset) tags.push(['script',{type:'application/ld+json'},JSON.stringify(dataset)])
     return tags
   },
   themeConfig:{

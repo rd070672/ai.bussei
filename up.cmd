@@ -31,10 +31,11 @@ git fetch --no-tags origin main || exit /b 1
 git merge-base --is-ancestor origin/main HEAD || exit /b 1
 :publish
 if not exist data\property-additions.json.gz (echo Missing required data/property-additions.json.gz. 1>&2 & exit /b 1)
+set "SITE_FILES=src data/elastic-2015.json data/ribbons.json data/composites.json data/glass.json data/diagrams.json.gz data/papers.json data/heusler.json data/steel.json data/thermoelectric.json data/dielectric.json data/history.json data/magnetostriction-public.json data/magnetostriction-rights.json data/xafs-references.json data/property-additions.json.gz data/lab/*.json.gz scripts tests .vitepress/theme .vitepress/config.mts .vitepress/digest.mjs .vitepress/elastic-datasets.mjs .vitepress/magnetostriction-release.mjs package.json package-lock.json README.md up.cmd test.cmd .github/workflows .gitignore .gitattributes .node-version"
 if "%BUSSEI_JA_ONLY%"=="1" (
-  git add -- src data/elastic-2015.json data/ribbons.json data/composites.json data/glass.json data/diagrams.json.gz data/papers.json data/heusler.json data/steel.json data/thermoelectric.json data/dielectric.json data/history.json data/property-additions.json.gz data/lab/*.json.gz scripts tests .vitepress/theme .vitepress/config.mts .vitepress/digest.mjs package.json package-lock.json README.md up.cmd test.cmd .github/workflows .gitignore .gitattributes .node-version ":(exclude).vitepress/theme/english" || exit /b 1
+  git add -- %SITE_FILES% ":(exclude).vitepress/theme/english" || exit /b 1
 ) else (
-  git add -- src data/elastic-2015.json data/ribbons.json data/composites.json data/glass.json data/diagrams.json.gz data/papers.json data/heusler.json data/steel.json data/thermoelectric.json data/dielectric.json data/history.json data/property-additions.json.gz data/lab/*.json.gz scripts tests .vitepress/theme .vitepress/config.mts .vitepress/digest.mjs package.json package-lock.json README.md up.cmd test.cmd .github/workflows .gitignore .gitattributes .node-version || exit /b 1
+  git add -- %SITE_FILES% || exit /b 1
 )
 git -c core.whitespace=cr-at-eol diff --cached --check || exit /b 1
 git diff --cached --quiet

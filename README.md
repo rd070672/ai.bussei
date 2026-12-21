@@ -6,7 +6,7 @@
 
 `node scripts/check-releases.mjs` で配布元を照合します。2026-12-20 の確認対象は27件です。Figshare の公開DOI、Zenodo の DataCite 上の版、Materials Project の稼働版、MC2D のレコード、MagNet のリビジョン、UCI と NIMS SuperCon2 の入力ファイルの SHA-256 を確認します。確認不能は unknown、相違は review です。別のシリーズや論文の追加、入力データの完全性は個別に確認します。
 
-Materials Project 2026.09.28 は `scripts/mp_release.py` 冒頭の AWS Open Data から必要な列を取得します。pyarrow を導入し、`python scripts/mp_release.py summary.parquet gga.parquet mixed.parquet r2scan.parquet` を実行します。summary は物性表に使います。凸包は thermo の GGA_GGA+U、GGA_GGA+U_R2SCAN、r2SCAN を別々に計算します。`node --test tests/workflow.test.mjs tests/mp-release.test.mjs` で配布元の energy_above_hull と機械学習の初期変数を確認します。
+Materials Project 2026.09.28 は `scripts/mp_release.py` 冒頭の AWS Open Data から必要な列を取得します。pyarrow を導入し、`python scripts/mp_release.py summary.parquet gga.parquet mixed.parquet r2scan.parquet` を実行します。summary は物性表に使います。再取得時は builder_meta.license と builder_meta.batch_id を含めます。BY-C のみを対象に GNoME のバッチを除きます。[公式の公開区分](https://docs.materialsproject.org/materials-project-data-lakehouse/access-controlled-data)と[再配布条件](https://materialsproject.org/about/terms)を確認し、公開前に謝辞の書き方を提供元に照会してください。競合相を除いた系では配布元の凸包との差は比較しないため、第6列は null です。凸包は thermo の GGA_GGA+U、GGA_GGA+U_R2SCAN、r2SCAN を別々に計算します。`node --test tests/workflow.test.mjs tests/mp-release.test.mjs` で配布元の energy_above_hull と機械学習の初期変数を確認します。
 
 ## 相平衡データの更新
 
@@ -178,7 +178,7 @@ npm run docs:build
 
 ## 超伝導転移温度のデータ更新
 
-[超伝導体の転移温度](https://ai.bussei.jp/supercon) では UCI、Lee らの SuperCon 整理版、NIMS SuperCon2 を比較します。各配布物は CC BY 4.0 で、出典・加工方法はページ末尾と scripts/supercon.py にあります。自動抽出値を含む3資料統合は探索用です。機械学習では UCI と Lee らの2資料を統合し、相関の強さを使わずに選んだ組成特徴量を使います。
+[超伝導体の転移温度](https://ai.bussei.jp/supercon) では UCI、Lee らの SuperCon 整理版、NIMS SuperCon2 を比較します。各配布物は CC BY 4.0 で、出典・加工方法はページ末尾と scripts/supercon.py にあります。標準集計では NIMS のうち実験値を原論文で確認した記録のみ採用し、200 K以上の未確認値と理論予測は集計しません。原資料はハッシュで固定し、訂正は scripts/supercon-reviews.json に資料名、行ID、組成、原値、DOI、確認日、根拠とともに記録します。元の行に変化があると再生成を停止します。初期の学習対象は確認済みの実験値に限定します。探索用の superconMatched は UCI・Lee の両方で同一原子比の転移温度が一つに一致する組成です。
 
 通常の公開時は計算済みの data/lab/supercon*.json.gz を展開します。集計を更新する場合のみ、リポジトリ直下で Python 3.12 の独立環境を使って次を実行します。
 
@@ -216,6 +216,10 @@ npm run docs:build
 
 ## 磁歪・磁気弾性の文献データと予測
 
+再配布の判定は data/magnetostriction-rights.json に出典ごとに記録します。2026-12-21 に arXiv の各版のライセンス表示と Crossref の出版社登録情報を照合しました。商用利用・改変制限、他文献からの再掲や判定保留のデータは掲載しません。calculations は当該著者の計算値だけを対象にします。新しい原典を登録したら掲載箇所の権利表示と第三者への帰属を確認し、公開範囲を更新してください。
+
+公開版の再生成には node .vitepress/digest.mjs を使います。画面と機械学習には magnetostriction-public.mjs を使い、原資料をブラウザに配信しません。磁歪・XAFS の保存処理は SourceZip.vue と source-archive.mjs で CSV と日英の SOURCES.txt を一括保存できます。手元の測定ファイルに公開資料のライセンスを付けないようにしてください。
+
 - 出典 [1]〜[23] は magnetostriction-data.mjs と magnetostriction-extra.mjs、[24] 以降は .vitepress/theme/magnetostriction-fulltext.json に収録しています。出典番号は配列の順です。DOI、全文 URL、原表・節の位置、試料、組成、物性の定義と単位を記録します。未収録は null またはキーなしです。
 - 2026-12-20 に Europe PMC で OPEN_ACCESS:Y AND HAS_FT:Y を指定し、以下の検索の和集合を PMCID で重複除去しました。候補は src/public/magnetostriction-screening.csv にあります。source_number が空欄なら今回の採用なしです。PMC Open Access の JATS XML 本文と表を検索し、組成・定義・数値を照合できた行を転記しました。全件を人手で精読した結果ではありません。
   - (TITLE_ABS:magnetostriction OR TITLE_ABS:magnetostrictive OR TITLE_ABS:magnetoelastic) AND (BODY:"ppm" OR BODY:"magnetostriction constant" OR BODY:"magnetoelastic constants")
@@ -223,7 +227,7 @@ npm run docs:build
   - (TITLE_ABS:"Heusler" OR TITLE_ABS:"ferrites" OR TITLE_ABS:"Fe-Ga") AND BODY:"elastic constants" AND (BODY:"C11" OR BODY:"C44")
   - (BODY:"saturation magnetostriction" OR BODY:"magnetostriction coefficient") AND BODY:"saturation magnetization" AND (BODY:"ppm" OR BODY:"magnetoelastic")
 - [54] は別途照合した MAELAS 2.0 Table 3 の mode 2 列です。非立方晶は原表の記号を使います。立方晶の予測から多結晶 λs、縦磁歪、平行・垂直の差、B₁₁、仮定した弾性定数を除外します。磁歪の定義が本文と図で食い違う場合は保留します。例として doi:10.1038/srep03521 の Fe–Ga–Cu は本文 λ001 と Fig. 2 の 3λ001/2 を区別する必要があります。
-- /ml の標準データは実験 λ₁₀₀ です。文献表では選択した物性の組成別中央値を転送できます。方向別の予測は λ₁₀₀ に有理二次カーネル、他にガウスを使用します。これは既存データでの探索的な選択です。組成別・文献別の検証は magnetostriction.mjs にあり、後者では他の出典の同一組成も除きます。
+- /ml の標準データは公開対象の第一原理計算 λ₁₀₀ です。文献表では選択した物性の組成別中央値を転送できます。方向別の予測は λ₁₀₀ に有理二次カーネル、他にガウスを使用します。これは既存データでの探索的な選択です。組成別・文献別の検証は magnetostriction.mjs にあり、後者では他の出典の同一組成も除きます。
 - 電子状態の CSV は「磁気弾性から間接予測」→「電子状態から推定」→「入力例 CSV」。同一条件で方向ごとに 1 組成 1 行とします。傾きは単位ひずみあたりで、100 は εzz に対する [001]−[100]、111 は 2εxy に対する [110]−[1−10]。参照 B は独立に評価した値を推奨します。空欄の行は予測対象になります。入力例は仮定値です。
 - 追加後は `node --test tests/magnetostriction.test.mjs tests/directory.test.mjs` で数値・出典・分割を確認し、件数の期待値を原表に合わせて更新してください。
 
