@@ -1,5 +1,4 @@
 <script setup>
-import Notebook from './Notebook.vue'
 import {fieldNames} from './mp-tables.mjs'
 import {regressors,supervised} from './regression.mjs'
 import References from './References.vue'
@@ -152,7 +151,7 @@ function execute(){
    if(data.error){error.value=data.error;return}
    const used=data.result.keep?.map(i=>active.value[i])??active.value
    const omitted=data.result.omitted?.map(i=>columns.value[active.value[i]])??[]
-   answer.value={...data.result,input:{...config,X:ds.X,y:ds.y,groups:ds.groups,rowIds:ds.ids,columns:active.value.map(i=>table.value.header[i]),targetName:table.value.header[target.value]},config,target:target.value,features:used,omitted,group:group.value,index:data.result.ids.map(i=>ds.ids[i]),total:rowCount.value}
+   answer.value={...data.result,config,target:target.value,features:used,omitted,group:group.value,index:data.result.ids.map(i=>ds.ids[i]),total:rowCount.value}
   }
   engine.onerror=()=>{if(engine===worker){stop();error.value='計算を完了できませんでした。行数または列数を減らしてください。'}}
   engine.postMessage({...config,X:ds.X,y:ds.y,groups:ds.groups})
@@ -246,7 +245,6 @@ onMounted(()=>{
    <h2 class="step" id="analysis-results"><span>3</span>結果を確認する</h2>
    <p v-if="busy" role="status">計算しています。完了するとグラフとCSV保存ボタンが表示されます。</p>
    <p v-else-if="!answer&&!error" class="lab-note">設定を確認し、「解析を実行」を押してください。</p>
-   <Notebook v-if="answer" :result="answer"/>
    <MLResult v-if="answer" :result="answer" :table="table"/>
   </template>
   <p v-if="error" role="alert" class="readout">{{error}}</p>
@@ -290,7 +288,6 @@ onMounted(()=>{
 .ml-options summary span,.ml-count{font-size:13px;color:var(--muted);font-weight:400}
 .ml-options .checks{max-height:300px;overflow:auto}
 .ml-count{padding-top:14px;font-variant-numeric:tabular-nums}
-.ml-panel .export-notebook{padding:0 0 20px;border-bottom:1px solid var(--line)}
 @media(max-width:639px){
  .ml-panel .ml-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px}
  .ml-panel .ml-tabs button{font-size:14px;line-height:1.5}

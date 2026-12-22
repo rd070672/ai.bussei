@@ -218,7 +218,7 @@ function exportSource(){
     <li>水素系は H の原子分率が 1/3 以上で、C・N・O を含まない組成です。水和物や有機物との混同を減らすための便宜的な基準です。水素量の少ない水素化物は対象外です。</li>
     <li>残りは Ni と O、O、Mg と B、B、C、S・Se・Te のいずれか、その他の順に分類します。</li>
    </ol>
-   <p>例えば YBa₂Cu₃O₇ は Cu 系、FeSe は Fe 系、LaH₁₀ は水素系です。結晶相や超伝導機構の同定には構造情報と原論文が必要です。分類閾値は本サイト独自のものです。<a href="https://github.com/rd070672/ai.bussei/blob/main/scripts/supercon_stats.py">分類と集計のコード</a></p>
+   <p>例えば YBa₂Cu₃O₇ は Cu 系、FeSe は Fe 系、LaH₁₀ は水素系です。結晶相や超伝導機構の同定には構造情報と原論文が必要です。分類閾値は本サイト独自のものです。</p>
    <h2>相関の読み方</h2>
    <p>目的変数は超伝導転移温度 Tc（K）です。Pearson の r は直線的な関係、Spearman の ρ は順位の対応を表します。どちらも −1 から 1 の範囲で、正なら特徴量が大きいほど Tc が高く、負なら低くなる傾向を示します。棒の中央が 0 です。</p>
    <p>例えば、MagpieData mean Electronegativity は各元素の電気陰性度を原子分率で重み付けした平均です。range は最大値と最小値の差、avg_dev は平均からの絶対偏差の加重平均です。ElementFraction は選んだ元素の原子分率です。</p>
@@ -230,7 +230,6 @@ function exportSource(){
     <p v-for="(c,key) in data.counts" :key="key"><b>{{databases[key]}}</b>　{{fmt(Object.values(c).reduce((a,b)=>a+b,0))}} 件中 {{fmt(c.used)}} 件が一次抽出の対象です。除外は論文条件 {{fmt(c.paper||0)}} 件、変数・ドープ表記 {{fmt(c.variable||0)}} 件、温度条件 {{fmt(c.temperature||0)}} 件、組成条件 {{fmt(c.formula||0)}} 件です。</p>
     <p>SuperCon2 では DOI があり、表題に superconduct、cuprate、pnictide、meissner のいずれかを含む論文から、変数・ドープ欄が空で、転移温度が単一の数値と K で記された記録を採用しました。組成式に括弧や不定比の記号、同じ元素の重複がある記録は除外しています。一次抽出後に原論文の照合結果と保留条件を適用します。</p>
     <p>matminer {{data.versions.matminer}} の組成特徴量を使用しました。元素物性表の欠測には各プリセットの補完処理を適用し、残る非有限値は列ごとに除外しています。特徴量は有効数字10桁で保存し、同順位は平均順位で扱います。一定値などで計算できない項目は末尾に「—」で残しています。</p>
-    <a href="https://github.com/rd070672/ai.bussei/blob/main/scripts/supercon.py">抽出と相関計算のコード ↗</a>
    </details>
   </section>
   <section id="references" class="method">

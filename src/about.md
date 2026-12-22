@@ -15,7 +15,7 @@ Bussei Data & AI は、論文の書誌情報と材料の実験・計算データ
 
 図やデータを引用する際は、各画面に示した原論文・データセットの著者、版、DOI、利用条件を確認してください。機械学習による推定値は実測値と区別し、抽出条件やモデルの設定を記録してください。
 
-[運営者](https://bussei.jp/about) · [解析コード](https://github.com/rd070672/ai.bussei) · [訂正のご連絡](https://bussei.jp/contact)
+[運営者](https://bussei.jp/about) · [訂正のご連絡](https://bussei.jp/contact)
 
 <script setup>
 import { onMounted, onUnmounted } from 'vue'
@@ -268,7 +268,7 @@ C. S. Ragusa ほか、[HEFMAG データ](https://doi.org/10.5281/zenodo.8292861)
 
 本サイトでは配布版の 1,181 件から組成、構造に関する基本情報と弾性特性を抽出し、結晶系、原子あたりの体積、ヤング率、クラスタを追加しました。弾性テンソル全成分や構造ファイルは配布元から取得できます。研究成果に利用する際は原論文と原データを引用してください。フッターの著作権表示は本サイト独自の文章とデザインに関するものです。
 
-[データ取得・解析コード](https://github.com/rd070672/ai.bussei) · [運営者](https://bussei.jp/about) · [訂正・お問い合わせ](https://bussei.jp/contact)
+[運営者](https://bussei.jp/about) · [訂正・お問い合わせ](https://bussei.jp/contact)
 
 :::
 

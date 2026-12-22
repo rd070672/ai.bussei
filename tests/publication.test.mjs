@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {readFileSync} from 'node:fs'
+import {readFileSync,readdirSync} from 'node:fs'
 import {strFromU8,unzipSync} from 'fflate'
 import {elasticDataset} from '../.vitepress/elastic-datasets.mjs'
 import {release,selectRecords} from '../.vitepress/magnetostriction-release.mjs'
@@ -8,6 +8,11 @@ import {records,rights,sources,literatureTable} from '../.vitepress/theme/magnet
 import {archive,sourceText} from '../.vitepress/theme/source-archive.mjs'
 import {hasSourceArchive,stage,consume} from '../.vitepress/theme/ml-share.mjs'
 import {encode} from '../.vitepress/theme/research.mjs'
+
+test('公開フォルダに解析用のスクリプトやノートブックを置かない',()=>{
+ const files=readdirSync('src/public',{recursive:true})
+ assert.deepEqual(files.filter(f=>/\.(?:py|ipynb|cjs|map)$/i.test(f)),[])
+})
 
 test('公開用データと利用条件台帳が一致し、未確認の文献を除外',()=>{
  assert.deepEqual(JSON.parse(readFileSync('data/magnetostriction-public.json')),JSON.parse(JSON.stringify(release)))

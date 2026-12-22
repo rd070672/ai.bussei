@@ -32,7 +32,7 @@ function walk(html,visit,open=()=>{}){
 function controls(root) {
  const keys=new Set()
  for(const file of fs.readdirSync(root,{recursive:true})){
-   if(file.endsWith('notebook.mjs')||file.endsWith('Course.vue')||file.endsWith('ResearchIndex.vue')||file.endsWith('Conditions.vue')||file.endsWith('Notebook.vue')||!/\.(?:vue|mjs|ts)$/.test(file)||/^english[\\/]/.test(file))continue
+   if(file.endsWith('Course.vue')||file.endsWith('ResearchIndex.vue')||file.endsWith('Conditions.vue')||!/\.(?:vue|mjs|ts)$/.test(file)||/^english[\\/]/.test(file))continue
    const code=read(path.join(root,file))
    if(file.endsWith('.vue')){
     const body=code.split(/<template(?:\s[^>]*)?>/)[1]?.split(/<style/)[0]||''

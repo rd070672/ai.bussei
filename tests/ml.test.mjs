@@ -9,6 +9,15 @@ import {readFileSync} from 'node:fs'
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,a+' != '+b)
 const sum=a=>a.reduce((s,v)=>s+v,0)
 
+test('ML results retain CSV exports without packaging a downloadable notebook or engine',()=>{
+ const source=file=>readFileSync(new URL('../.vitepress/'+file,import.meta.url),'utf8')
+ const result=source('theme/MLResult.vue')
+ assert.match(result,/CSVで保存/)
+ for(const file of ['theme/ML.vue','theme/MLResult.vue','config.mts']){
+  assert.doesNotMatch(source(file),/notebook|ipynb|nbformat|colab\.research\.google/i)
+ }
+})
+
 test('Projection drops invariant columns after sampling and retains original indices',()=>{
  const X=Array.from({length:24},(_,i)=>[i%5,0,i%8,3])
  for(const method of ['tsne','pca','umap']){

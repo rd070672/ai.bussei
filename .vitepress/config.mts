@@ -1,5 +1,4 @@
 import { elasticDataset, englishDatasetPages } from './elastic-datasets.mjs'
-import { build } from 'esbuild'
 import { withEnglish } from './theme/english/build.mjs'
 import { analyticsScript } from './theme/analytics.mjs'
 import { preprocessing, learning, benchmarks } from './theme/directory.mjs'
@@ -8,10 +7,9 @@ const origin = 'https://ai.bussei.jp'
 const description = 'arXivの研究動向と材料の物性を可視化。二元系状態図、非晶質合金、軟磁性材料、結晶の弾性特性を検索し、選んだデータをCSVで取得できます。'
 const cover = '/images/home-b.webp'
 export default defineConfig(withEnglish({
-  async buildEnd(site){
+  vite:{build:{sourcemap:false}},
+  buildEnd(site){
     englishDatasetPages(site.outDir)
-    await build({stdin:{contents:"import {analyze} from './.vitepress/theme/ml-math.mjs';process.stdout.write(JSON.stringify(analyze(JSON.parse(require('node:fs').readFileSync(0,'utf8')))))",resolveDir:process.cwd()},
-      platform:'node',target:'node18',bundle:true,minify:true,legalComments:'eof',banner:{js:'// Bussei ML'},outfile:site.outDir+'/notebook-engine.cjs'})
   },
   title:'Data & AI | Bussei.jp',lang:'ja-JP',description,srcDir:'src',cleanUrls:true,
   lastUpdated: true,
@@ -52,6 +50,6 @@ export default defineConfig(withEnglish({
     }},
     nav:[{text:'ホーム',link:'/'},{text:'データベース',link:'/#catalog'},{text:'前処理',items:preprocessing.map(([key,text])=>({text,link:'/'+key}))},{text:'機械学習',items:learning.map(([key,text])=>({text,link:'/'+key}))},{text:'ベンチマーク',items:benchmarks.map(([key,text])=>({text,link:'/'+key}))},{text:'その他',items:[{text:'このサイトについて',link:'/about'},{text:'プライバシーポリシー',link:'/privacy'},{text:'お問い合わせ',link:'https://bussei.jp/contact'}]}],
     outline:{label:'目次'},returnToTopLabel:'ページ上部へ',
-    busseiLinks:[{icon:'x',link:'https://x.com/antimeron'},{icon:'github',link:'https://github.com/rd070672/ai.bussei'}],
+    busseiLinks:[{icon:'x',link:'https://x.com/antimeron'}],
   }
 }))

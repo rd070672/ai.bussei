@@ -15,12 +15,12 @@ Materials Project 2026.09.28 は `scripts/mp_release.py` 冒頭の AWS Open Data
 - /equilibrium は pycalphad 0.11.2 で計算します。Al–Fe、Au–Sn、Pb–Sn は 0.12.1 の tests/databases、従来3系は 0.11.2 の同フォルダを使用しました。6ファイルとも改行コードを除き両版で同一です。下記は ai-bussei で実行します。TDB は同梱せず、各計算ファイルにデータベース名、SHA-256、評価の書誌情報と条件を含めます。
 
 ```powershell
-python src/public/equilibrium_grid.py alfe.tdb Al Fe 300 1900 25 src/public/thermo/eq-Al-Fe.json --source "I. Ansara, A. T. Dinsdale, M. H. Rand (eds.), COST 507 vol. 2 (1998), NIMS TDB (2007)"
-python src/public/equilibrium_grid.py AuSn-13Don.tdb Au Sn 300 1400 25 src/public/thermo/eq-Au-Sn.json --source "H. Q. Dong et al., CALPHAD 42, 38-50 (2013), B. Hallstedt (2020)"
-python src/public/equilibrium_grid.py pbsn.tdb Pb Sn 300 650 5 src/public/thermo/eq-Pb-Sn.json --source "T. L. Ngai, Y. A. Chang, CALPHAD 5, 267-276 (1981), NIMS TDB (2011)"
-python src/public/equilibrium_grid.py alzn_mey.tdb Al Zn 300 1000 25 src/public/thermo/eq-Al-Zn.json --source "S. an Mey (1993), Z. Metallkd. 84, 451-455"
-python src/public/equilibrium_grid.py Al-Mg_Zhong.tdb Al Mg 300 1000 25 src/public/thermo/eq-Al-Mg.json --source "Y. Zhong, M. Yang, Z.-K. Liu (2005), CALPHAD 29, 303-311"
-python src/public/equilibrium_grid.py cumg.tdb Cu Mg 300 1400 25 src/public/thermo/eq-Cu-Mg.json --source "P. Liang et al. (1998), CALPHAD 22, 527-544"
+python scripts/equilibrium_grid.py alfe.tdb Al Fe 300 1900 25 src/public/thermo/eq-Al-Fe.json --source "I. Ansara, A. T. Dinsdale, M. H. Rand (eds.), COST 507 vol. 2 (1998), NIMS TDB (2007)"
+python scripts/equilibrium_grid.py AuSn-13Don.tdb Au Sn 300 1400 25 src/public/thermo/eq-Au-Sn.json --source "H. Q. Dong et al., CALPHAD 42, 38-50 (2013), B. Hallstedt (2020)"
+python scripts/equilibrium_grid.py pbsn.tdb Pb Sn 300 650 5 src/public/thermo/eq-Pb-Sn.json --source "T. L. Ngai, Y. A. Chang, CALPHAD 5, 267-276 (1981), NIMS TDB (2011)"
+python scripts/equilibrium_grid.py alzn_mey.tdb Al Zn 300 1000 25 src/public/thermo/eq-Al-Zn.json --source "S. an Mey (1993), Z. Metallkd. 84, 451-455"
+python scripts/equilibrium_grid.py Al-Mg_Zhong.tdb Al Mg 300 1000 25 src/public/thermo/eq-Al-Mg.json --source "Y. Zhong, M. Yang, Z.-K. Liu (2005), CALPHAD 29, 303-311"
+python scripts/equilibrium_grid.py cumg.tdb Cu Mg 300 1400 25 src/public/thermo/eq-Cu-Mg.json --source "P. Liang et al. (1998), CALPHAD 22, 527-544"
 ```
 
 ## 層状材料の探索
