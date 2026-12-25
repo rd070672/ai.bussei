@@ -40,8 +40,8 @@ const related = computed(() => links[slug.value.replace(/^\/en\//, '/').replace(
             <span :class="{active:!locale}">JP</span><span aria-hidden="true"> | </span><span :class="{active:locale}">EN</span>
           </a>
         </span>
-        <button type="button" role="switch" aria-label="ダークモード" :aria-checked="darkActive"
-          :title="darkActive ? 'ライトモードに切り替え' : 'ダークモードに切り替え'"
+        <button type="button" role="switch" :aria-label="locale?'Dark mode':'ダークモード'" :aria-checked="darkActive"
+          :title="locale ? (darkActive?'Switch to light mode':'Switch to dark mode') : (darkActive?'ライトモードに切り替え':'ダークモードに切り替え')"
           @click="isDark = !isDark">
           <span class="bussei-slider"><span><i class="vpi-sun" /><i class="vpi-moon" /></span></span>
         </button>

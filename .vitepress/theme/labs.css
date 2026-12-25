@@ -91,3 +91,11 @@
 
 .lab label :is(input[type=file],select){min-width:0;max-width:100%;box-sizing:border-box}
 .lab label:has(>select,>input[type=file]){min-width:0;max-width:100%}
+
+/* 最後の「その他」だけをデスクトップでは三点で表示する。 */
+.VPNavBarMenu .VPNavBarMenuGroup:last-child .text { font-size:0 }
+.VPNavBarMenu .VPNavBarMenuGroup:last-child .text-icon { display:none }
+.VPNavBarMenu .VPNavBarMenuGroup:last-child .text::before {
+  content:''; width:4px; height:4px; margin-inline:8px; border-radius:50%;
+  background:currentColor; box-shadow:-7px 0,7px 0;
+}
