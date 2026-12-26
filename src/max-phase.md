@@ -52,7 +52,7 @@ M は Sc、Ti、V、Cr、Mn、Y、Zr、Nb、Mo、Hf、Ta、W、X は C または
 
 K. Choudhary, [JARVIS-DFT 3D dataset, Figshare v11](https://doi.org/10.6084/m9.figshare.6815699.v11)（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）。[2025年9月24日版 ZIP](https://ndownloader.figshare.com/files/64391379) の93,902件から、原子数と座標数が一致するバルク結晶を上記の条件で抽出しました。化学式をサイト順に並べ、構造量を算出しました。JARVIS ID から個別の計算記録を参照できます。[データベースの解説論文](https://doi.org/10.1038/s41524-020-00440-1)
 
-バルクの計算結果では、選択した JARVIS ID の結晶構造を Tools の結晶構造ビューア、粉末 XRD、電子回折・TEM に引き継げます。回折計算には JARVIS の計算セルを使います。
+バルクの計算結果では、選択した JARVIS ID の結晶構造を Tools の結晶構造ビューア、粉末 XRD、電子回折・TEM に引き継げます。回折面の指数は JARVIS の計算セルを基準に表示します。文献の指数と異なる場合は、結晶軸の取り方を確認し、同じ面間隔の反射を比較してください。
 
 関連ページ　[二次元材料の探索](/layered) ・ [デラフォサイト型酸化物の探索](/delafossite)
 
