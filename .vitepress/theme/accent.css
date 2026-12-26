@@ -35,8 +35,18 @@
     #0a1633 var(--cover) center center/cover no-repeat;
 }
 .series-entrance .VPHome .VPHero.VPHomeHero .tagline {margin-bottom:0}
-.series-entrance .VPHome .VPHero.VPHomeHero .actions .alt {background:#0c1b32ca;border-color:#ffffff91;color:white}
-.series-entrance .VPHome .VPHero.VPHomeHero .actions .alt:hover {background:#203452}
+.series-entrance .VPHome .VPHero .actions .VPButton {
+  background:color-mix(in srgb,var(--accent) 36%,white);
+  border-color:transparent;
+  color:#101923;
+}
+.series-entrance .VPHome .VPHero .actions .VPButton:hover {
+  background:color-mix(in srgb,var(--accent) 22%,white);
+}
+.series-entrance .VPHome .VPHero .actions .VPButton:focus-visible {
+  outline:2px solid white;
+  outline-offset:4px;
+}
 @media(max-width:767px){
  .series-entrance .VPHome .VPHero.VPHomeHero {
    background-image:linear-gradient(180deg,#020c2499,transparent),linear-gradient(90deg,#041029d9,#041029a6 67%,#04102914 94%),var(--cover);
