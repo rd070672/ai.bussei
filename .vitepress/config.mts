@@ -50,6 +50,9 @@ export default defineConfig(withEnglish({
     }},
     nav:[{text:'ホーム',link:'/'},{text:'データベース',link:'/#catalog'},{text:'前処理',items:preprocessing.map(([key,text])=>({text,link:'/'+key}))},{text:'機械学習',items:learning.map(([key,text])=>({text,link:'/'+key}))},{text:'ベンチマーク',items:benchmarks.map(([key,text])=>({text,link:'/'+key}))},{text:'その他',items:[{text:'このサイトについて',link:'/about'},{text:'プライバシーポリシー',link:'/privacy'},{text:'お問い合わせ',link:'https://bussei.jp/contact'}]}],
     outline:{label:'目次'},returnToTopLabel:'ページ上部へ',
-    busseiLinks:[{icon:'x',link:'https://x.com/antimeron'}],
+    busseiLinks:[
+      {icon:'x',link:'https://x.com/antimeron'},
+      {icon:'github',link:'https://github.com/rd070672/ai.bussei'}
+    ],
   }
 }))
