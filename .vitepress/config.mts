@@ -48,7 +48,7 @@ export default defineConfig(withEnglish({
       },
       locales:{root:{translations:{button:{buttonText:'データを検索',buttonAriaLabel:'データを検索'},modal:{noResultsText:'該当するページがありません',resetButtonTitle:'検索語を消去',footer:{selectText:'選択',navigateText:'移動',closeText:'閉じる'}}}}}
     }},
-    nav:[{text:'ホーム',link:'/'},{text:'データベース',link:'/#catalog'},{text:'前処理',items:preprocessing.map(([key,text])=>({text,link:'/'+key}))},{text:'機械学習',items:learning.map(([key,text])=>({text,link:'/'+key}))},{text:'ベンチマーク',items:benchmarks.map(([key,text])=>({text,link:'/'+key}))},{text:'その他',items:[{text:'このサイトについて',link:'/about'},{text:'プライバシーポリシー',link:'/privacy'},{text:'お問い合わせ',link:'https://bussei.jp/contact'}]}],
+    nav:[{text:'ホーム',link:'/'},{text:'データベース',link:'/#catalog'},{text:'前処理',items:preprocessing.map(([key,text])=>({text,link:'/'+key}))},{text:'機械学習',items:learning.map(([key,text])=>({text,link:'/'+key}))},{text:'ベンチマーク',items:benchmarks.map(([key,text])=>({text,link:'/'+key}))},{text:'その他',items:[{ text: 'LLM のよくある質問', link: 'https://llm.bussei.jp/faq/' },{text:'このサイトについて',link:'/about'},{text:'プライバシーポリシー',link:'/privacy'},{text:'お問い合わせ',link:'https://bussei.jp/contact'}]}],
     outline:{label:'目次'},returnToTopLabel:'ページ上部へ',
     busseiLinks:[
       {icon:'x',link:'https://x.com/antimeron'},

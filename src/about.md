@@ -11,6 +11,8 @@ Bussei Data & AI は、論文の書誌情報と材料の実験・計算データ
 - [論文マップ](/papers)では、arXiv の凝縮系物理学分野をカテゴリやキーワードで比較できます。
 - [磁歪・磁気弾性](/magnetostriction)では、文献値を物性と組成で検索し、立方晶の方向別磁歪を予測できます。[公開データの CSV](/data/magnetostriction.csv) と [出典・利用条件を同梱した ZIP](/data/magnetostriction.zip) には非立方晶の独立成分も収録しています。[原表と理論の出典](/magnetostriction#sources)を参照してください。
 
+材料データの比較や予測結果の読み方については、[Bussei LLM](https://llm.bussei.jp/#ask)に質問できます。[よくある質問](https://llm.bussei.jp/faq/)で質問例と出典を確認できます。
+
 ## 研究に利用するとき
 
 図やデータを引用する際は、各画面に示した原論文・データセットの著者、版、DOI、利用条件を確認してください。機械学習による推定値は実測値と区別し、抽出条件やモデルの設定を記録してください。

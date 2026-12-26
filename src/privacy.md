@@ -11,3 +11,7 @@ Bussei.jp、Review、Notes、Tools、AI では、記事や機能の改善とサ�
 詳しくは [Google による情報の利用方法](https://policies.google.com/technologies/partner-sites?hl=ja)をご覧ください。対応ブラウザでは [Google アナリティクス オプトアウト アドオン](https://tools.google.com/dlpage/gaoptout?hl=ja)を利用できます。
 
 外部リンクの利用には各サービスの方針が適用されます。ご質問は[運営者](https://bussei.jp/contact)までお寄せください。
+
+## 質問の取り扱い
+
+[Bussei LLM](https://llm.bussei.jp/) では質問文をブラウザ内で処理します。[質問内容とモデルの保存について](https://bussei.jp/privacy#llm)
