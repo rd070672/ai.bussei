@@ -75,6 +75,7 @@ export const preprocessing=[
  ['descriptors','材料記述子の生成','組成式から基本指標やMagpieの特徴量を生成']
 ]
 export const learning=[
+ ['crystal-prediction','結晶構造からの物性予測','生成 AI の構造を使い、3 種類のモデルで 8 物性を比較'],
  ['ml','回帰・SHAPと次元削減','物性を予測し、影響の大きい特徴量や似た試料を調べる'],
  ['properties','物性別の相関と候補探索','10物性から選び、特徴量と物性の関係を比較'],
  ['inverse','多目的最適化と逆設計','複数の目標物性から合金組成の候補を探す'],

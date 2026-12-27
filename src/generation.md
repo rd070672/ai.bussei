@@ -12,6 +12,9 @@ import ModelCompare from '../.vitepress/theme/ModelCompare.vue'
 <ResearchPage>
 <template #source>
 
+[生成構造の物性を予測する](/crystal-prediction)
+
+
 評価データ　[LeMat-GenBench 公開表](https://huggingface.co/spaces/LeMaterial/LeMat-GenBench)（2026年12月20日取得、学習データ All、全40条件）
 
 </template>
