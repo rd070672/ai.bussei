@@ -1,4 +1,5 @@
 <script setup>
+import ValidationPlots from './ValidationPlots.vue'
 import {computed,onMounted,onUnmounted,ref,shallowRef} from 'vue'
 import {methods,mae,training,validation,examples,parse,networks,predict} from './predict.mjs'
 import structureURL from './structure.bin?url'
@@ -60,6 +61,7 @@ onUnmounted(()=>window.removeEventListener('hashchange',incoming))
    </div>
   </section>
  </div>
+ <ValidationPlots :method="method" :names="names" :properties="properties" @select="method=$event"/>
  <h2>予測値と検証誤差の比較</h2>
  <p>各モデルの上段は入力構造の予測値、下段は検証用データの平均絶対誤差です。</p>
  <div class="tabular">

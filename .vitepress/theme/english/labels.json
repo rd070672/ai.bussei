@@ -1,4 +1,13 @@
 {
+  "物性別の予測性能": "Predictive performance by property",
+  "横軸は参照値、縦軸は予測値です。": "Reference values are on the horizontal axis and predictions on the vertical axis.",
+  "破線は両者が一致する位置を示します。": "The dashed line shows perfect agreement.",
+  "MSE の単位は各物性の単位の二乗です。": "MSE is expressed in squared property units.",
+  "体積弾性率の参照値": "Bulk modulus reference",
+  "参照値": "Reference",
+  "検証用の既知構造を使った比較です。": "This comparison uses held-out known structures.",
+  "ML は別モデルの教師値です。": "ML refers to targets from another model.",
+  "ヤング率とポアソン比には DFT 弾性率から換算した値を使います。": "Young’s modulus and Poisson’s ratio are derived from DFT elastic moduli.",
   "結晶構造からの物性予測": "Crystal property prediction",
   "生成 AI の構造を使い、3 種類のモデルで 8 物性を比較": "Compare eight properties of generated structures with three models",
   "結晶構造を入力し、3 種類の回帰モデルで電子状態・磁性・弾性・相安定性の予測を比較します。": "Enter a crystal structure to compare electronic, magnetic, elastic and phase stability predictions from three regression models.",

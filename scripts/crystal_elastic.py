@@ -73,58 +73,59 @@ def save(method,layers):
     print(method,len(x),len(v),mae,r2,flush=True)
     return est
 
-for method in ['ridge','quadratic']:
-    a=x if method=='ridge' else np.column_stack((x,x*x[:,99:100]))
-    mu=a.mean(0)
-    a=a-mu
-    w=np.linalg.solve(a.T@a+np.eye(a.shape[1])*2,a.T@y)
-    original=v
-    if method=='quadratic':
-        v=np.column_stack((v,v*v[:,99:100]))
-    save(method,[(w,-mu@w)])
-    v=original
+if __name__=='__main__':
+    for method in ['ridge','quadratic']:
+        a=x if method=='ridge' else np.column_stack((x,x*x[:,99:100]))
+        mu=a.mean(0)
+        a=a-mu
+        w=np.linalg.solve(a.T@a+np.eye(a.shape[1])*2,a.T@y)
+        original=v
+        if method=='quadratic':
+            v=np.column_stack((v,v*v[:,99:100]))
+        save(method,[(w,-mu@w)])
+        v=original
 
-rng=np.random.default_rng(43)
-params=[rng.normal(0,.16,(100,64)),np.zeros(64),rng.normal(0,.12,(64,2)),np.zeros(2)]
-m=[np.zeros_like(p) for p in params]
-s=[np.zeros_like(p) for p in params]
-t=0
-for epoch in range(80):
-    order=rng.permutation(len(x))
-    for start in range(0,len(x),256):
-        idx=order[start:start+256]
-        u=x[idx]
-        w,b,h,d=params
-        z=np.tanh(u@w+b)
-        delta=(z@h+d-y[idx])/len(idx)
-        hidden=(delta@h.T)*(1-z*z)
-        t+=1
-        for j,grad in enumerate([u.T@hidden,hidden.sum(0),z.T@delta,delta.sum(0)]):
-            m[j]=.9*m[j]+.1*grad
-            s[j]=.999*s[j]+.001*grad**2
-            params[j]-=.004*(m[j]/(1-.9**t))/(np.sqrt(s[j]/(1-.999**t))+1e-8)
-pred=save('nn',[(w,b),(h,d)])
-print('median',result['baseline'])
-blob=json.dumps(result,allow_nan=False,separators=(',',':'))+'\n'
-dest=tools/'.vitepress/theme/tools/crystal-ai'
-for folder in (theme,dest):
-    (folder/'elastic-weights.json').write_text(blob,'utf8')
-charts=tools/'src/public/chemeleon2/screen-v1'
-for j,(key,label,lo,hi) in enumerate([('shear','G (GPa)',0,600),('young','E (GPa)',0,1200),('poisson','ν',-1,.5)]):
-    vals=np.r_[truth[:,j],pred[:,j]]
-    if j<2:
-        hi=np.ceil(vals.max()/50)*50
-    else:
-        lo=np.floor(vals.min()*10)/10
-    def point(x):
-        return (x-lo)/(hi-lo)*350
-    svg=['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 470 470" font-family="sans-serif" font-size="15" fill="#252438" text-anchor="middle">',
-         '<rect width="470" height="470" fill="white"/>',f'<text x="245" y="24">{label} · N = {len(v)} · R² = {result["nn"]["r2"][j]:.3f}</text>']
-    for tick in np.linspace(lo,hi,6):
-        x=point(tick)
-        svg.append(f'<path stroke="#e4e2ed" d="M{69+x},45v350 M69,{395-x}h350"/><text x="{69+x}" y="418">{tick:g}</text><text x="47" y="{400-x}">{tick:g}</text>')
-    svg.append('<path stroke="#605975" stroke-dasharray="6 4" d="M69,395L419,45"/><g fill="#6e38cd" fill-opacity=".36">')
-    for a,b in zip(truth[:,j],pred[:,j]):
-        svg.append(f'<circle cx="{69+point(a):.2f}" cy="{395-point(b):.2f}" r="2"/>')
-    svg.append('</g><text x="245" y="448">Reference</text><text transform="translate(16 220) rotate(-90)">Prediction</text></svg>')
-    (charts/(key+'.svg')).write_text('\n'.join(svg),'utf8')
+    rng=np.random.default_rng(43)
+    params=[rng.normal(0,.16,(100,64)),np.zeros(64),rng.normal(0,.12,(64,2)),np.zeros(2)]
+    m=[np.zeros_like(p) for p in params]
+    s=[np.zeros_like(p) for p in params]
+    t=0
+    for epoch in range(80):
+        order=rng.permutation(len(x))
+        for start in range(0,len(x),256):
+            idx=order[start:start+256]
+            u=x[idx]
+            w,b,h,d=params
+            z=np.tanh(u@w+b)
+            delta=(z@h+d-y[idx])/len(idx)
+            hidden=(delta@h.T)*(1-z*z)
+            t+=1
+            for j,grad in enumerate([u.T@hidden,hidden.sum(0),z.T@delta,delta.sum(0)]):
+                m[j]=.9*m[j]+.1*grad
+                s[j]=.999*s[j]+.001*grad**2
+                params[j]-=.004*(m[j]/(1-.9**t))/(np.sqrt(s[j]/(1-.999**t))+1e-8)
+    pred=save('nn',[(w,b),(h,d)])
+    print('median',result['baseline'])
+    blob=json.dumps(result,allow_nan=False,separators=(',',':'))+'\n'
+    dest=tools/'.vitepress/theme/tools/crystal-ai'
+    for folder in (theme,dest):
+        (folder/'elastic-weights.json').write_text(blob,'utf8',newline='\n')
+    charts=tools/'src/public/chemeleon2/screen-v1'
+    for j,(key,label,lo,hi) in enumerate([('shear','G (GPa)',0,600),('young','E (GPa)',0,1200),('poisson','ν',-1,.5)]):
+        vals=np.r_[truth[:,j],pred[:,j]]
+        if j<2:
+            hi=np.ceil(vals.max()/50)*50
+        else:
+            lo=np.floor(vals.min()*10)/10
+        def point(x):
+            return (x-lo)/(hi-lo)*350
+        svg=['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 470 470" font-family="sans-serif" font-size="15" fill="#252438" text-anchor="middle">',
+             '<rect width="470" height="470" fill="white"/>',f'<text x="245" y="24">{label} · N = {len(v)} · R² = {result["nn"]["r2"][j]:.3f}</text>']
+        for tick in np.linspace(lo,hi,6):
+            x=point(tick)
+            svg.append(f'<path stroke="#e4e2ed" d="M{69+x},45v350 M69,{395-x}h350"/><text x="{69+x}" y="418">{tick:g}</text><text x="47" y="{400-x}">{tick:g}</text>')
+        svg.append('<path stroke="#605975" stroke-dasharray="6 4" d="M69,395L419,45"/><g fill="#6e38cd" fill-opacity=".36">')
+        for a,b in zip(truth[:,j],pred[:,j]):
+            svg.append(f'<circle cx="{69+point(a):.2f}" cy="{395-point(b):.2f}" r="2"/>')
+        svg.append('</g><text x="245" y="448">Reference</text><text transform="translate(16 220) rotate(-90)">Prediction</text></svg>')
+        (charts/(key+'.svg')).write_text('\n'.join(svg),'utf8')
