@@ -140,7 +140,7 @@ function saveTrend(){
  </details>
  <button v-if="subset" class="secondary" @click="subset=null">{{caption}} の選択を解除 ×</button>
  <div class="controls compact" v-if="view==='map'">
-  <label v-if="view==='map'">配置<select v-model="layout"><option value="tsne">t-SNE（近傍）</option><option value="svd">SVD（第2・第3成分）</option></select></label>
+  <label v-if="view==='map'">点の配置<select v-model="layout"><option value="tsne">t-SNE（近傍）</option><option value="svd">SVD（第2・第3成分）</option></select></label>
   <label v-if="view==='map'">色分け<select v-model="color"><option value="category">主分類</option><option value="cluster">機械学習によるグループ</option></select></label>
  </div>
  <TopicPanel v-if="view!=='map'" :data="data" :rows="selected" :view="view" :names="names" @focus="focus"/>
