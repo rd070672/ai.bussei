@@ -1,0 +1,4 @@
+{
+  "[pycalphad の評価ファイル] ・ [二元系状態図の比較]": "[Thermodynamic assessments for pycalphad] · [Compare binary phase diagrams]",
+  "pycalphad 0.11.2 で各TDBの相を対象に、1 mol、101,325 Pa、組成1〜99 mol%（1 mol%刻み）で事前計算しました。Al–Zn、Al–Mg は300〜1,000 K、Cu–Mg と Au–Sn は300〜1,400 K、Al–Fe は300〜1,900 Kの25 K刻みです。Pb–Sn は300〜650 Kの5 K刻みです。相分率の和と第2成分の収支を確認し、Al–Mg の3点を除きました。相名が同じでも組成が異なる相は分けて示します。異なるTDB間でGの基準が共通とは限りません。": "We used pycalphad 0.11.2 to calculate equilibria for the phases in each TDB file at 1 mol and 101,325 Pa. Compositions span 1–99 mol% in steps of 1 mol%. Starting at 300 K, we used 25 K steps up to 1,000 K for Al–Zn and Al–Mg, 1,400 K for Cu–Mg and Au–Sn, and 1,900 K for Al–Fe. For Pb–Sn, we used 5 K steps from 300 to 650 K. We excluded three Al–Mg points after checking the sum of the phase fractions and the mass balance of the second component. Phases with the same name but different compositions appear separately. Gibbs energy reference states may differ between TDB files."
+}
