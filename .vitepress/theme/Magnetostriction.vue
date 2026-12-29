@@ -6,7 +6,8 @@ import {matchesProtocol,measurement,sampleForm,records,sources,rights} from './m
 import {convertedErrors,finite,grouped,describe,predict,validate,lambda} from './magnetostriction.mjs'
 import {save} from './research.mjs'
 import MagnetostrictionLibrary from './MagnetostrictionLibrary.vue'
-import PropertyChart from './PropertyChart.vue'
+import PredictionPlot from './PredictionPlot.vue'
+const activeCV=ref(0)
 import OrbitalResponse from './OrbitalResponse.vue'
 
 const table=shallowRef(),failed=ref(false)
@@ -232,11 +233,9 @@ function cvCsv(send=save){
     <template v-if="holdout">
      <p class="ms-stats">{{groups.length}} 組成　MAE <b>{{fmt(holdout.mae)}} {{unit}}</b>　R² <b>{{fmt(holdout.r2)}}</b>　r {{fmt(holdout.r)}}</p>
      <p class="ms-warn" v-if="holdout.r2<0||holdout.mae>=holdout.naive||groups.length<10">検証組成が少ないか、平均値による推定を十分に上回っていません。定量予測には使えません。</p>
-     <PropertyChart diagonal :x="holdout.reference" :y="holdout.y" :groups="groups.map(g=>g.family)"
-      :xlabel="'文献値 '+label+' ('+unit+')'" :ylabel="'予測値 '+label+' ('+unit+')'" v-slot="{index:i}">
-      <b>{{groups[i]?.formula}}</b>　文献値 {{fmt(holdout.reference[i])}}　予測値 {{fmt(holdout.y[i])}} {{unit}}
-     </PropertyChart>
-     <p class="lab-note">各組成を一度ずつ除外し、残りから予測。学習平均による MAE は {{fmt(holdout.naive)}} {{unit}}。破線は予測値と文献値が一致する位置です。MAE は絶対誤差の平均です。</p>
+     <PredictionPlot :pairs="holdout.reference.map((v,i)=>[v,holdout.y[i]])" :target="label+' ('+unit+')'"
+      :labels="groups.map(g=>g.formula+' ・ '+g.family)" :active="Math.min(activeCV,groups.length-1)" @select="activeCV=$event"/>
+     <p class="lab-note">各組成を一度ずつ除外し、残りから予測。学習平均による MAE は {{fmt(holdout.naive)}} {{unit}}。MAE は絶対誤差の平均です。</p>
      <details>
       <summary>特徴量と検証方法を比べる</summary>
       <p>同じ組成分割での MAE（{{unit}}）　基本 8 指標 {{fmt(extended?alt?.mae:holdout.mae)}}　追加後 22 指標 {{fmt(extended?holdout.mae:alt?.mae)}}</p>

@@ -1,7 +1,26 @@
 // The full-cubic subset is selected during extraction. Do not transfer labels to other structures.
 import {composition} from './magnetostriction.mjs'
 export const doi='https://doi.org/10.48505/nims.5794'
-export const targets={lambda:'λ₁₀₀ (ppm) [1]',split:'3d 重心差 (eV)',polar:'スピン分極率 P'}
+export const targets={lambda:'λ₁₀₀ (ppm)',split:'3d 重心差 (eV)',polar:'スピン分極率 P'}
+export function matchLocalDos(text,entries,table){
+ const [header,...lines]=text.trim().split(/\r?\n/)
+ if(header.trim()!=='formula,lambda100_ppm'||!lines.length||lines.length>10000)
+  throw Error('先頭行を formula,lambda100_ppm とし、1〜10,000 行の数値データを用意してください。')
+ const labels=new Map()
+ for(const [i,line] of lines.entries()){
+  const [formula,value,...extra]=line.split(',').map(v=>v.trim())
+  const key=composition(formula,table)?.key
+  if(!key||!value||extra.length||!Number.isFinite(Number(value))||Math.abs(Number(value))>1e6)
+   throw Error((i+2)+' 行目の組成と磁歪（ppm）を確認してください。')
+  if(labels.has(key))throw Error((i+2)+' 行目の組成が重複しています。1 組成につき 1 行にしてください。')
+  labels.set(key,Number(value))
+ }
+ const seen=new Set(),duplicates=new Set()
+ for(const {key} of entries)if(seen.has(key))duplicates.add(key);else seen.add(key)
+ const rows=entries.map(r=>({...r,lambda:duplicates.has(r.key)?null:labels.get(r.key)??null,
+  family:r.formula.startsWith('Co3')?'Co₃Z':null}))
+ return {rows,count:labels.size}
+}
 export function joinDos(data,records,table){
  const [header,...rows]=data
  if(header[8]!=='d_split_eV'||header.length!==19)throw Error('DOS version')

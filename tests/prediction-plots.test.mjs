@@ -3,6 +3,22 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {diagnostics,coverage,subsets} from '../.vitepress/theme/prediction-diagnostics.mjs'
 import {analyze,random} from '../.vitepress/theme/ml-math.mjs'
+import {matchLocalDos,dosModel,joinDos} from '../.vitepress/theme/magnetic-dos.mjs'
+import {gunzipSync} from 'node:zlib'
+test('user labels require unique DOS matches and preserve zero without changing public data',()=>{
+ const read=name=>JSON.parse(gunzipSync(readFileSync(new URL('../data/lab/'+name+'.json.gz',import.meta.url))))
+ const table=read('prop-elements')
+ const data=joinDos(read('magnetostriction-dos'),[],table)
+ const sample=dosModel(data.map(r=>({...r,lambda:1}))).filter(r=>r.key).slice(0,8)
+ const head='formula,lambda100_ppm\n',csv=head+sample.map((r,i)=>r.formula+','+i).join('\n')
+ const matches=matchLocalDos(csv,data,table)
+ assert.equal(dosModel(matches.rows).length,8)
+ assert.equal(dosModel(matches.rows)[0].y,0)
+ assert.equal(dosModel(data).length,0)
+ assert.throws(()=>matchLocalDos(csv+'\n'+sample[1].formula+',0',data,table))
+ assert.throws(()=>matchLocalDos(head+'Fe,',data,table))
+ assert.equal(dosModel(matchLocalDos(csv,[...data,data.find(r=>r.key===sample[0].key)],table).rows).length,7)
+})
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-8*Math.max(1,Math.abs(a)),a+' vs '+b)
 test('14 datasets: all holdout pairs reproduce the selected model and RF metrics',()=>{
  const data=JSON.parse(readFileSync(new URL('../.vitepress/theme/pilot-results.json',import.meta.url)))

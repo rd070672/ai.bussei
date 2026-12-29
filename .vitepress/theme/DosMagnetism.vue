@@ -5,12 +5,26 @@ import SourceZip from './SourceZip.vue'
 import {computed,ref,shallowRef,onMounted} from 'vue'
 import {records,sources} from './magnetostriction-public.mjs'
 import {validate} from './magnetostriction.mjs'
-import {joinDos,dosInputs,dosModel,targets,doi} from './magnetic-dos.mjs'
+import {matchLocalDos,joinDos,dosInputs,dosModel,targets,doi} from './magnetic-dos.mjs'
 import FeatureRank from './FeatureRank.vue'
 import {save} from './research.mjs'
 import MlLink from './MlLink.vue'
 const props=defineProps({table:Object})
-const entries=shallowRef([]),header=shallowRef([]),failed=ref(false),target=ref('split'),noCo3=ref(false),symbol=ref('')
+const original=shallowRef([]),local=shallowRef(null),csvError=ref('')
+const entries=computed(()=>local.value?.rows??original.value)
+async function loadLabels(event){
+ const file=event.target.files?.[0]
+ if(!file)return
+ event.target.value=''
+ csvError.value=''
+ try{
+  if(file.size>1000000)throw Error('CSV は 1 MB 以内にしてください。')
+  local.value=matchLocalDos(await file.text(),original.value,props.table)
+  target.value=matched.value.length?'lambda':'split'
+  noCo3.value=false;activePrediction.value=0;symbol.value=''
+ }catch(e){csvError.value=e.message}
+}
+const header=shallowRef([]),failed=ref(false),target=ref('split'),noCo3=ref(false),symbol=ref('')
 async function load(){
  failed.value=false
  try{
@@ -18,7 +32,7 @@ async function load(){
   if(!res.ok)throw Error()
   const data=await res.json()
   header.value=data[0]
-  entries.value=joinDos(data,records,props.table)
+  original.value=joinDos(data,records,props.table)
  }catch{failed.value=true}
 }
 onMounted(load)
@@ -32,11 +46,11 @@ const groups=computed(()=>subset.value.map(r=>r.family||'他の立方晶'))
 const fmt=x=>Number.isFinite(x)?x.toFixed(2):'—'
 function csv(send=save){
  send('full-cubic-dos',[...header.value,'lambda100_ppm','lambda_source','DOS_source','license'],
-  subset.value.map(r=>[...r.row,r.lambda,r.lambda!=null?sources[0][1]:'',doi,'CC BY 4.0 (DOS)']))
+  subset.value.map(r=>[...r.row,r.lambda,r.lambda!=null?(local.value?'local CSV':sources[0][1]):'',doi,'CC BY 4.0 (DOS)']))
 }
 function transfer(send){
  send('magnetostriction',['formula','lambda100_ppm',...inputs.value.header],subset.value.map((r,i)=>[r.formula,r.lambda,...inputs.value.rows[i]]),
- 'Co 系フルホイスラーの計算 λ₁₀₀ [1] と独立な NIMS の無ひずみ DOS 指標。組成で照合した探索用データです。','selected')
+ local.value?'手元の磁歪と NIMS DOS を組成で照合。':'Co 系フルホイスラーの計算 λ₁₀₀ [1] と独立な NIMS の無ひずみ DOS 指標。組成で照合した探索用データです。','selected')
 }
 </script>
 <template>
@@ -46,14 +60,20 @@ function transfer(send){
  <p v-if="failed" role="alert">DOS データを読み込めませんでした。<button class="link" @click="load">再試行</button></p>
  <p v-else-if="!entries.length" role="status">電子状態を読み込んでいます…</p>
  <template v-else>
+  <p class="lab-note">立方晶フルホイスラーの λ₁₀₀ を手元の CSV から照合できます。先頭行は <code>formula,lambda100_ppm</code>。同じ結晶相と条件の値を 1 組成 1 行で入力してください。ファイルは端末内で処理します。</p>
+  <label>磁歪と DOS の照合 CSV<input type="file" accept=".csv,text/csv" @change="loadLabels"></label>
+  <button v-if="local" class="link" @click="local=null;target='split';csvError=''">照合を解除</button>
+  <p v-if="csvError" role="alert">{{csvError}}</p>
+  <p v-if="local" class="lab-note">入力 {{local.count}} 件 ／ DOS と一意に対応 {{matched.length}} 件 ／ 6 変数がそろう組成 {{dosModel(matched).length}} 件。交差検証には 4 組成以上が必要です。</p>
+  <p v-else-if="!matched.length" class="lab-note">公開分には照合可能な λ₁₀₀ がありません。CSV の読み込み後に予測を検証できます。</p>
   <p class="ms-stats">DOS {{entries.length.toLocaleString()}} 件　3d 重心差あり {{entries.filter(r=>r.split!=null).length.toLocaleString()}} 件<span v-if="matched.length">　λ₁₀₀ と照合 {{matched.length}} 組成</span></p>
   <div class="ms-line">
    <label>解析する物性<select v-model="target" aria-label="電子状態の目的変数"><option v-for="(title,k) in targets" :key="k" :hidden="k==='lambda'&&!matched.length" :disabled="k==='lambda'&&!matched.length"  :value="k">{{title}}</option></select></label>
-   <label v-if="target==='lambda'" class="toggle"><input type="checkbox" v-model="noCo3">Co₃Z を除いて比較</label>
-   <label v-else>組成式に含む文字<input v-model="symbol" placeholder="例　Co2Mn"></label>
+   <label v-if="target==='lambda'&&!local" class="toggle"><input type="checkbox" v-model="noCo3">Co₃Z を除いて比較</label>
+   <label v-else-if="target!=='lambda'">組成式に含む文字<input v-model="symbol" placeholder="例　Co2Mn"></label>
    <b>対象 {{subset.length.toLocaleString()}} 件</b>
   </div>
-  <p v-if="target==='lambda'" class="lab-note">計算条件や原子体積の一致までは保証されません。Co₃Z に大きな負の値があり、系列間の違いが相関を支配する可能性があります。チェックの前後で順位と誤差を比べてください。</p>
+  <p v-if="target==='lambda'&&!local" class="lab-note">計算条件や原子体積の一致までは保証されません。Co₃Z に大きな負の値があり、系列間の違いが相関を支配する可能性があります。チェックの前後で順位と誤差を比べてください。</p>
   <p v-else class="lab-note">磁歪のない材料も含めて DOS 内の関係を探索します。目的変数の算出に直接使った列は除外します。</p>
   <FeatureRank archive-key="full-cubic-dos" :data="inputs" :target="targets[target]" :y="subset.map(r=>r[target])" :formulas="subset.map(r=>r.formula)" :groups="groups"/>
   <template v-if="check">
