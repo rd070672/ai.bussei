@@ -1,4 +1,6 @@
 {
+  "吸着配置別の集計とCSVの読み方": "Counting adsorption configurations and reading the CSV",
+  "単層・バルクの集計と回折指数の読み方": "Counting monolayer and bulk records and reading reflection indices",
   "物性別の予測性能": "Predictive performance by property",
   "横軸は参照値、縦軸は予測値です。": "Reference values are on the horizontal axis and predictions on the vertical axis.",
   "破線は両者が一致する位置を示します。": "The dashed line shows perfect agreement.",
