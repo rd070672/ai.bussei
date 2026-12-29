@@ -3,6 +3,7 @@ import {useData} from 'vitepress'
 import {computed,ref} from 'vue'
 import ResetButton from './ResetButton.vue'
 import StudyTrail from './StudyTrail.vue'
+import SurrogateNote from './SurrogateNote.vue'
 import {parentPage} from './directory.mjs'
 const {page}=useData()
 const version=ref(0)
@@ -14,6 +15,7 @@ const section=computed(()=>parentPage(name.value))
   <StudyTrail :name="name"/>
   <header class="heading"><h1>{{page.title}}</h1><ResetButton v-if="section[0]==='preprocessing'||section[0]==='research'||['equilibrium','stability'].includes(name)" confirm-reset="表示と入力を初期状態に戻しますか？" @reset="version++"/></header>
   <p class="intro">{{page.description}}</p>
+  <SurrogateNote/>
   <div class="source-line"><slot name="source"/></div>
   <div :key="version"><slot/></div>
   <article class="vp-doc"><slot name="notes"/></article>
