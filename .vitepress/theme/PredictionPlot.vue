@@ -1,10 +1,9 @@
 <script setup>
 import {computed,ref,onMounted,onBeforeUnmount,watchEffect} from 'vue'
-import {useData} from 'vitepress'
 import {diagnostics} from './prediction-diagnostics.mjs'
 const props=defineProps({pairs:Array,active:Number,target:String,labels:Array,colors:Array,compact:Boolean})
 const emit=defineEmits(['select'])
-const {isDark}=useData()
+const isDark=ref(false)
 const mode=ref(false),canvas=ref(),width=ref(380)
 const stats=computed(()=>diagnostics(props.pairs))
 const selected=computed(()=>props.pairs[props.active]||props.pairs[0])
@@ -16,12 +15,16 @@ const layout=computed(()=>{
  const y=v=>top+size*(mode.value ? .5-v/(2*errorLimit):(hi-v)/(hi-lo))
  return {w,left,top,size,x,y,points:props.pairs.map(([a,b])=>mode.value?[x(b),y(b-a)]:[x(a),y(b)])}
 })
-let observer
+let observer,theme
 onMounted(()=>{
+ const update=()=>{isDark.value=document.documentElement.classList.contains('dark')}
+ update()
+ theme=new MutationObserver(update)
+ theme.observe(document.documentElement,{attributes:true,attributeFilter:['class']})
  observer=new ResizeObserver(([e])=>{if(e.contentRect.width)width.value=Math.round(e.contentRect.width)})
  observer.observe(canvas.value)
 })
-onBeforeUnmount(()=>observer?.disconnect())
+onBeforeUnmount(()=>{observer?.disconnect();theme?.disconnect()})
 watchEffect(()=>{
  const el=canvas.value
  if(!el||!stats.value)return
@@ -49,6 +52,7 @@ watchEffect(()=>{
  for(let i=0;i<n;i++){
   const [a,b]=points[i]
   ctx.fillStyle=colors?.[i]||(dark?'#62ccc8':'#087d82')
+  if(dark&&colors?.[i])ctx.fillStyle="color-mix(in srgb, "+colors[i]+" 72%, white)"
   ctx.beginPath();ctx.arc(a,b,r,0,Math.PI*2);ctx.fill()
  }
  ctx.globalAlpha=1
@@ -101,7 +105,7 @@ function pick(ev){
 .choices button[aria-pressed=true]{background:var(--vp-c-brand-soft);border-color:var(--vp-c-brand-1);color:var(--vp-c-brand-1);font-weight:600}
 .axes{width:100%;max-width:470px;margin:6px auto;color:var(--vp-c-text-2);font-size:13px}
 .axes canvas{width:100%;aspect-ratio:1;display:block;height:auto;cursor:crosshair}
-.horizontal{text-align:center;margin-top:-4px}
+.horizontal{text-align:center;margin-top:-24px}
 .measure{font-weight:550;margin:4px 0}
 .guide{color:var(--vp-c-text-2);font-size:13px;margin-bottom:8px}
 .values{background:var(--vp-c-bg-soft);padding:10px 14px;border-radius:6px;border-left:3px solid var(--vp-c-brand-1)}

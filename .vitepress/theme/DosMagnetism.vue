@@ -1,4 +1,6 @@
 <script setup>
+import PredictionPlot from './PredictionPlot.vue'
+const activePrediction=ref(0)
 import SourceZip from './SourceZip.vue'
 import {computed,ref,shallowRef,onMounted} from 'vue'
 import {records,sources} from './magnetostriction-public.mjs'
@@ -55,6 +57,7 @@ function transfer(send){
   <p v-else class="lab-note">磁歪のない材料も含めて DOS 内の関係を探索します。目的変数の算出に直接使った列は除外します。</p>
   <FeatureRank archive-key="full-cubic-dos" :data="inputs" :target="targets[target]" :y="subset.map(r=>r[target])" :formulas="subset.map(r=>r.formula)" :groups="groups"/>
   <template v-if="check">
+   <PredictionPlot :pairs="check.reference.map((v,i)=>[v,check.y[i]])" target="λ₁₀₀（ppm）" :labels="model.map(r=>r.formula)" :active="Math.min(activePrediction,model.length-1)" @select="activePrediction=$event"/>
    <p class="ms-stats">DOS からの λ₁₀₀ 予測　{{model.length}} 組成　MAE {{fmt(check.mae)}} ppm　学習平均 {{fmt(check.naive)}} ppm　R² {{fmt(check.r2)}}</p>
    <p class="lab-note">3d 重心差、上下スピン別の t₂g・e_g、3d 重なりの 6 変数による組成別交差検証（カーネル幅 1）。下の機械学習では全 DOS 特徴量から選べます。</p>
    <MlLink :output="transfer"/>

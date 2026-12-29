@@ -135,7 +135,7 @@ function importance(send=save){
     <div v-if="byFamily"><span v-for="(g,j) in legend" :key="g"><b :style="{color:colors[j%colors.length]}">●</b> {{g}}　</span></div>
     <div v-else-if="r.target>=0" class="ml-scale"><span>{{compare?'予測値 − 目的変数':yname}}</span>{{num(zlim[0])}}<i/>{{num(zlim[1])}}</div>
     <p v-if="!compare" class="lab-note">点を選ぶと試料と値を確認できます。</p>
-    <div class="readout">
+    <div class="readout" aria-live="polite">
      <div class="row"><b>{{String(label(current)).slice(0,110)}}</b><span>{{current+1}} / {{fmt(data.length)}}</span>
       <div><button class="link" @click="current=(current+data.length-1)%data.length">前へ</button>　<button class="link" @click="current=(current+1)%data.length">次へ</button></div>
      </div>

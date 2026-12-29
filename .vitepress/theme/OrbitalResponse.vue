@@ -1,4 +1,6 @@
 <script setup>
+import PredictionPlot from './PredictionPlot.vue'
+const selectedCV=ref(0)
 import SourceZip from './SourceZip.vue'
 import {watch,ref,computed,reactive,shallowRef} from 'vue'
 import {corr} from './property-math.mjs'
@@ -137,7 +139,8 @@ function exportResults(send=save){
     <label>参照 {{b}} と比較する量<select v-model="plot"><option v-for="(text,k) in modes" :key="k" :value="k" :disabled="k==='cv'&&!val">{{text}}</option></select></label>
     <p class="ms-stats">Pearson r　{{fmt(pearson)}}　<span v-if="val">Bruno 単独の MAE　{{fmt(baseline)}} MPa　補正後の交差検証 MAE　{{fmt(val.mae)}} MPa　R²　{{fmt(val.r2)}}</span></p>
     <p class="ms-warn" v-if="val&&val.mae>=baseline">この系列では機械学習による MAE の改善は見られません。</p>
-    <PropertyChart :diagonal="['cv','bruno'].includes(plot)" v-if="x.length" :x="x" :y="y" :groups="train.map(()=>b)" :xlabel="modes[plot]" :ylabel="'参照 '+b+' (MPa)'" v-slot="{index:i}">
+    <PredictionPlot v-if="plot==='cv'&&val" :pairs="val.reference.map((v,i)=>[v,val.y[i]])" :target="b+' (MPa)'" :labels="train.map(o=>o.formula)" :active="Math.min(selectedCV,train.length-1)" @select="selectedCV=$event"/>
+    <PropertyChart :diagonal="plot==='bruno'" v-else-if="x.length" :x="x" :y="y" :groups="train.map(()=>b)" :xlabel="modes[plot]" :ylabel="'参照 '+b+' (MPa)'" v-slot="{index:i}">
      {{train[i]?.formula}}　横軸 {{fmt(x[i])}}　参照 {{b}} {{fmt(y[i])}} MPa
     </PropertyChart>
    </section>
