@@ -3322,5 +3322,19 @@ export default {
  "／ 学習平均": "Learning average",
  "収録データやCSVの行・列を選び、欠損値の確認や特徴量の作成ができます。ファイルは外部に送信されません。": "Select rows and columns from a built-in dataset or a CSV file, check for missing values and create features. Your file stays in your browser.",
  "材料の物性予測と次元削減。実測XAFSスペクトル（Ti・S・Fe K端）の重ね描きや手元のCSVの解析もできます。": "Predict materials properties, reduce the dimensionality of a dataset or overlay measured XAFS spectra at the Ti, S and Fe K edges. You can also analyze your own CSV files.",
- "EuIn₂As₂の磁場掃引データを比較します。2キャリアモデルによる計算と、手元のCSVによる磁気抵抗の角度解析も行えます。": "Compare magnetic field sweeps for EuIn₂As₂, run a two-carrier model or analyze the angular dependence of magnetoresistance using your own CSV file."
+ "EuIn₂As₂の磁場掃引データを比較します。2キャリアモデルによる計算と、手元のCSVによる磁気抵抗の角度解析も行えます。": "Compare magnetic field sweeps for EuIn₂As₂, run a two-carrier model or analyze the angular dependence of magnetoresistance using your own CSV file.",
+ "ページ操作": "Page controls",
+ "同じ組成でも構造や計算条件が異なれば別の行として集計します。": "Rows with identical compositions remain separate when the structures or calculation settings differ.",
+ "散布図と平均には、両軸の値がそろった行だけを使います。": "Plots and averages use only rows with values on both axes.",
+ "そのため、縦軸の項目を変えると、欠測の有無によって横軸の平均も変わることがあります。": "If some data are missing, changing the vertical axis can also change the mean along the horizontal axis.",
+ "相関係数は、対象が3行以上あり、両軸の値にそれぞればらつきがある場合に表示します。": "We report a correlation coefficient only for three or more observations with variation on both axes.",
+ "出力因子 S²σ を SI 単位で求めるには、S に 10⁻⁶、σ に 100 を掛けてから計算します。": "To calculate the power factor S²σ in SI units, multiply S by 10⁻⁶ and σ by 100 before evaluating the expression.",
+ "例えば S = 200 μV/K、σ = 500 S/cm なら、(2.00 × 10⁻⁴)² × (5.00 × 10⁴) = 0.002 W m⁻¹ K⁻² です。": "For example, S = 200 μV/K and σ = 500 S/cm give (2.00 × 10⁻⁴)² × (5.00 × 10⁴) = 0.002 W m⁻¹ K⁻².",
+ "R は予測値と実測値の Pearson 相関係数、R² は": "R is the Pearson correlation coefficient between predictions and measurements. R² is the ",
+ "決定係数": "coefficient of determination",
+ "例えば、値にばらつきがあり、全試料で一定量だけ過大に予測した場合、R は1でも R² は1未満です。": "For example, if the measurements vary and the model overestimates each by the same amount, R equals 1 but R² falls below 1.",
+ "回折面の指数は JARVIS の計算セルを基準に表示します。": "Reflection indices refer to the JARVIS simulation cell.",
+ "文献の指数と異なる場合は、結晶軸の取り方を確認し、同じ面間隔の反射を比較してください。": "If the published indices differ, check the crystallographic axes and compare reflections with the same interplanar spacing.",
+ "Bussei.jpに質問する": "Ask Bussei.jp",
+ "質問ページを開く": "Open the question page"
 }
