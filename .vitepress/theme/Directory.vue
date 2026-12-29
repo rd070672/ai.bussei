@@ -38,8 +38,16 @@ onUnmounted(()=>{
  <div ref="directory" class="bussei-frame explorer directory">
   <details id="catalog" open>
    <summary><h2>データベース</h2></summary>
-   <p class="how">材料や物性を選んで、実験値と計算値を調べられます。<a class="link" href="/about#datasets">収録範囲・出典・利用条件 →</a> <a class="link" href="/local">手元のCSVを使う →</a></p>
+   <p class="how"><a class="link" href="/about#datasets">収録範囲・出典・利用条件 →</a> <a class="link" href="/local">手元のCSVを使う →</a></p>
    <p class="how"><a class="link" href="/ml">物性の予測と要因分析（回帰・SHAP）</a>でデータセットを選んで解析できます。</p>
+   <details class="data-guide">
+    <summary>実測値・計算値・予測値の見方</summary>
+    <ul>
+     <li>実測値は試料と測定条件を確認します。例えば鉄損は同じ材料でも周波数や磁束密度で変わります。</li>
+     <li>計算値を比較するときは、結晶構造や計算手法、近似の違いを確認します。</li>
+     <li>機械学習の予測値は、学習データの範囲と、学習に使わなかったデータでの誤差を確認します。</li>
+    </ul>
+   </details>
    <div class="find">
     <input type="search" aria-label="データベースを検索" placeholder="検索　例　鉄損、XAFS、鋼" v-model="term">
     <span role="status">{{count}} 件</span>
@@ -82,6 +90,10 @@ summary:focus-visible{outline:2px solid var(--vp-c-brand-1);outline-offset:4px}
 .directory .data-entry a:hover{text-decoration:underline}
 .directory>details:not(#catalog) .lab-list{border-top:0;margin-top:0}.how{margin-top:10px;color:var(--muted)}
 .how a+a{margin-inline-start:12px}
+.data-guide{margin-top:10px}
+.data-guide summary{cursor:pointer;font-weight:600;color:var(--vp-c-brand-1)}
+.data-guide ul{padding-left:1.4em;list-style:disc;line-height:1.75}
+.data-guide li{margin-block:6px}
 .find{display:flex;gap:16px;align-items:center;margin:22px 0 14px}
 .find input{flex:1;min-width:0;border:1px solid var(--vp-c-divider);background:var(--wash);border-radius:8px;padding:12px 16px;font-size:16px}
 .find span{white-space:nowrap;font-weight:650}

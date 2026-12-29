@@ -1,4 +1,12 @@
 {
+  "実測値・計算値・予測値の見方": "How to compare measurements, calculations and predictions",
+  "実測値は試料と測定条件を確認します。例えば鉄損は同じ材料でも周波数や磁束密度で変わります。": "Check the sample and measurement conditions. For example, core loss varies with frequency and magnetic flux density even for the same material.",
+  "計算値を比較するときは、結晶構造や計算手法、近似の違いを確認します。": "When comparing calculated values, check the crystal structures, methods and approximations.",
+  "機械学習の予測値は、学習データの範囲と、学習に使わなかったデータでの誤差を確認します。": "For machine learning predictions, check the training data range and the error on data excluded from training.",
+  "原理を学ぶ": "Learn the theory",
+  "論文を読む": "Read the research",
+  "計算する": "Calculate",
+  "データを調べる": "Explore data",
   "吸着配置別の集計とCSVの読み方": "Counting adsorption configurations and reading the CSV",
   "単層・バルクの集計と回折指数の読み方": "Counting monolayer and bulk records and reading reflection indices",
   "物性別の予測性能": "Predictive performance by property",
@@ -1520,5 +1528,12 @@
   "自発的対称性の破れ": "Spontaneous symmetry breaking",
   "分率座標": "Fractional coordinates",
   "粉末X線回折": "Powder X-ray diffraction",
-  "量子フィッシャー情報": "Quantum Fisher information"
+  "量子フィッシャー情報": "Quantum Fisher information",
+  "マルテンサイト変態": "Martensitic transformation",
+  "モアレ周期": "Moiré period",
+  "圧電せん断係数": "Piezoelectric shear coefficient",
+  "逆圧電効果": "Converse piezoelectric effect",
+  "強弾性": "Ferroelasticity",
+  "固有ひずみ": "Eigenstrain",
+  "負性微分抵抗": "Negative differential resistance"
 }
