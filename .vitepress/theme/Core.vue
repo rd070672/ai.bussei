@@ -1,4 +1,5 @@
 <script setup>
+import PredictionPlot from './PredictionPlot.vue'
 import MlLink from './MlLink.vue'
 import {ref,computed,watch} from 'vue'
 import {save} from './research.mjs'
@@ -26,7 +27,8 @@ const curves=computed(()=>{
 const fields=['元データ行','周波数（kHz）','磁束密度（mT）','温度（°C）','直流磁場（A/m）','鉄損・実測（kW/m³）','鉄損・予測（kW/m³）','正側デューティ比','負側デューティ比']
 const y=computed(()=>axis.value===5?6:5)
 const dots=computed(()=>sample(rows.value).map(r=>[r[axis.value],r[y.value],r,'A',r[0]]))
-const mae=computed(()=>rows.value.reduce((s,r)=>s+Math.abs(r[5]-r[6]),0)/rows.value.length)
+const pairs=computed(()=>rows.value.map(r=>[r[5],r[6]]))
+const labels=computed(()=>rows.value.map(r=>'行 '+r[0]))
 function loadLoops(){temp.value='';axis.value=1;loops.value=true}
 function output(write=save){
  write('core',['material','wave','source_row','frequency_kHz','B_mT','T_C','Hdc_A_m','loss_kW_m3','test_prediction_kW_m3','duty_plus','duty_minus'],rows.value.map(r=>[material.value,wave.value,...r.slice(0,9)]),'quality_accepted / 5NN held-out predictions')
@@ -44,10 +46,11 @@ function output(write=save){
  <div class="checks"><label><input type="checkbox" v-model="loops">B–H 曲線を収録した測定のみ（この材種・波形で {{block[4]}} 件）</label></div>
  <div v-if="c" class="workspace">
   <section class="chart"><h3>{{axis===5?'未学習データでの予測精度':'体積あたりの鉄損'}}</h3>
-   <Figure :x="fields[axis]" :y="fields[y]" :dots="dots" :active="[c[axis],c[y]]" @choose="chosen=$event"/>
+   <PredictionPlot v-if="axis===5" :pairs="pairs" target="鉄損（kW/m³）" :labels="labels" :active="rows.indexOf(c)" @select="chosen=rows[$event]"/>
+   <Figure v-else :x="fields[axis]" :y="fields[y]" :dots="dots" :active="[c[axis],c[y]]" @choose="chosen=$event"/>
    <div class="readout">選択中の行 {{c[0]}}　{{c[1]}} kHz ・ {{num(c[2])}} mT ・ {{c[3]}} °C　{{num(c[5])}} kW/m³</div>
-   <p v-if="axis===5">平均絶対誤差 {{num(mae)}} kW/m³（評価用の {{rows.length}} 件）</p>
-   <p class="lab-note">点を押すと測定条件が切り替わります。図は元の行順から最大1,500件を等間隔で抽出し、CSVには条件に合う全件を保存します。予測は5近傍回帰による同じ材種・波形内の推定です。</p>
+
+   <p class="lab-note">点を押すと測定条件が切り替わります。予測の比較は評価用の全点を表示します。他の図は元の行順から最大1,500件を等間隔で抽出し、CSVには条件に合う全件を保存します。予測は5近傍回帰による同じ材種・波形内の推定です。</p>
   </section>
   <aside class="detail"><h3>実測 B–H 曲線</h3>
    <template v-if="c[9]">

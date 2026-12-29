@@ -5,7 +5,7 @@ description: 物性の予測精度と、PCA・UMAP・t-SNEで近い試料がど�
 
 # 材料データの機械学習を検証する
 
-<SurrogateNote/>
+<ToolNote/>
 
 2026-12-19 集計　｜　[試行別の結果をCSVで保存](/ml-trials.csv)　｜　[自分のデータで試す](/ml)　｜　[4つの解析例](/pilot)
 
@@ -97,7 +97,7 @@ PCAの累積寄与率は2軸で説明できる分散の割合です。近傍の�
 試行別CSVのn_source_tableは解析用の表の行数、n_validは有効行数、n_usedはその試行の使用行数です。入力ファイルのSHA-256を記録しています。標準条件と変更条件の比較は探索的なものです。実際の研究に使うときは、別の試料や論文で確かめてください。 [計算方法](/about#ml)
 
 <script setup>
-import SurrogateNote from '../.vitepress/theme/SurrogateNote.vue'
+import ToolNote from '../.vitepress/theme/ToolNote.vue'
 import References from "../.vitepress/theme/References.vue"
 </script>
 

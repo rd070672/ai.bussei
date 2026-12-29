@@ -1,7 +1,7 @@
 <script setup>
 import References from './References.vue'
 import StudyTrail from './StudyTrail.vue'
-import SurrogateNote from './SurrogateNote.vue'
+import ToolNote from './ToolNote.vue'
 import {examples,parentPage} from './directory.mjs'
 import ResetButton from './ResetButton.vue'
 import {shallowRef,ref,onMounted} from 'vue'
@@ -48,7 +48,7 @@ onMounted(load)
    <ResetButton v-if="data&&['phase','ml','local','properties','magnetostriction','core','transport','glass','glassmd','composites','xanes'].includes(name)" @reset="restore"
      :confirm-reset="hasFile ? '読み込んだCSVを画面から外します。元のファイルは変更されません。初期状態に戻しますか？' : ''" />
   </header>
-  <SurrogateNote/>
+  <ToolNote/>
   <References v-if="source && name!=='supercon'" :entries="[name]" details/>
   <nav v-if="periods.length>1" class="controls" aria-label="論文マップの収録期間">
    <button v-for="(p,i) in periods" :key="p.path" :aria-pressed="period===i" :class="period===i?'export':'secondary'" @click="switchPeriod(i)">{{p.from}} ～ {{p.to}}</button>

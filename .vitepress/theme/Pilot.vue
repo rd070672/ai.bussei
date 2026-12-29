@@ -1,4 +1,6 @@
 <script setup>
+import PredictionPlot from './PredictionPlot.vue'
+import ToolNote from './ToolNote.vue'
 import References from './References.vue'
 import Bayes from './Bayes.vue'
 import {examples} from './directory.mjs'
@@ -18,8 +20,10 @@ function openTab(i){
  reset(i)
  if(props.web) history.replaceState(history.state,'','?view='+examples[i][0])
 }
+const active=ref(0),reference=ref(false)
 const tab=ref(0),idx=ref(0),mode=ref(0),point=ref(0)
 function reset(i){
+ active.value=0;reference.value=false
  tab.value=i
  idx.value=0
  mode.value=0
@@ -29,6 +33,8 @@ function reset(i){
 const fmt=x=>Number(x.toPrecision(4)).toLocaleString('ja-JP',{maximumSignificantDigits:4})
 const pct=x=>(100*x).toFixed(1)+'%'
 const result=computed(()=>comparison[idx.value])
+const pairs=computed(()=>result.value.points.map(p=>[p[1],p[reference.value?3:2]]))
+const labels=computed(()=>result.value.points.map(p=>'元の表の行 '+p[0]))
 const sys=computed(()=>glass.systems[idx.value])
 const els=computed(()=>sys.value.key.split('-'))
 const sample=computed(()=>sys.value.points[point.value])
@@ -56,12 +62,18 @@ function download(){
  <h1>機械学習の解析例</h1>
  <p>公開データを使い、未知の試料での予測精度と、実験候補の選び方による探索の違いを調べます。</p></header>
  <div class="switches"><button v-for="(t,i) in tabs" :key="t" :aria-pressed="tab===i" @click="openTab(i)">{{t}}</button></div>
+ <ToolNote v-if="web" :topic="'pilot-'+examples[tab][0]"/>
  <div v-if="tab===0">
   <h2>どのモデルが未知の試料に強いか</h2>
-  <select aria-label="データ" v-model="idx"><option v-for="(d,i) in comparison" :value="i" :key="i">{{d.name}}</option></select>
+  <select aria-label="データ" v-model="idx" @change="active=0;reference=false"><option v-for="(d,i) in comparison" :value="i" :key="i">{{d.name}}</option></select>
   <p><a :href="'#cite-'+result.key">出典 [{{idx+1}}]</a>　{{result.target}}　学習 {{result.train}} 件 ／ 評価 {{result.test}} 件　分割単位　{{result.group}}</p>
   <div class="readout"><strong>{{result.selected}}</strong>　評価用データでの R² {{result.hold.r2.toFixed(3)}}<br>
   平均絶対誤差（MAE） {{fmt(result.hold.mae)}}　／　RF {{fmt(result.rf.mae)}}　／　学習平均 {{fmt(result.baseline)}}</div>
+  <div class="switches" v-if="result.selected!=='RF'">
+   <button :aria-pressed="!reference" @click="reference=false">{{result.selected}}</button>
+   <button :aria-pressed="reference" @click="reference=true">RF</button>
+  </div>
+  <PredictionPlot :pairs="pairs" :labels="labels" :active="active" :target="result.target+' ・ '+(reference?'RF':result.selected)" @select="active=$event"/>
   <h3>学習データ内の3分割交差検証</h3>
   <table><thead><tr><th>手法</th><th>MAE ↓</th><th>R²</th></tr></thead><tbody>
   <tr v-for="s in result.scores" :key="s.model"><th>{{s.model}}</th><td><span class="bar" :style="{width:70*s.mae/result.scores.at(-1).mae+'%'}"></span>{{fmt(s.mae)}}</td><td>{{s.r2.toFixed(3)}}</td></tr>

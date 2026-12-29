@@ -1,6 +1,7 @@
 import {supervised,regression,correlation} from './regression.mjs'
 import {Matrix,EigenvalueDecomposition} from 'ml-matrix'
 import {UMAP} from 'umap-js'
+import {coverage,subsets} from './prediction-diagnostics.mjs'
 import {forest} from './ml-forest.mjs'
 
 export const limits={elastic:250000,pls:250000,gam:250000,isomap:350,rf:5000,pca:250000,tsne:1000,umap:5000}
@@ -133,9 +134,30 @@ export function analyze({method,X,y,groups,seed,neighbors,minDist,maxDepth=8,...
  const rows=ids.map(i=>X[i]),m=rows.length
  if(m<(supervised(method)?20:method==='pca'?3:6))throw Error('有効な行が不足しています。選択した列の欠測を確認してください。')
  if(supervised(method)){
-  const train=method==='rf'?forest:(X,y,g,rng,notify)=>regression(X,y,g,rng,{method,...config},notify)
-  const res=train(rows,ids.map(i=>y[i]),ids.map(i=>groups[i]),rng,notify,maxDepth)
+  const Y=ids.map(i=>y[i]),G=ids.map(i=>groups[i])
+  const run=(split,randomSource,progress)=>method==='rf'
+   ?forest(rows,Y,G,randomSource,progress,maxDepth,split,config.curve)
+   :regression(rows,Y,G,randomSource,{method,...config},progress,split)
+  const start=performance.now()
+  const res=run(null,rng,x=>notify(x*(config.curve ? .4:1)))
+  if(config.curve!==undefined)res.elapsed=performance.now()-start
   if(!res.pred.every(Number.isFinite)||!Number.isFinite(res.rmse))throw Error('予測値が数値範囲外です。単位を調整してください。')
+  const held=new Set(res.test),train=rows.map((_,i)=>i).filter(i=>!held.has(i))
+  res.coverage=coverage(rows,train,res.test)
+  if(config.curve){
+   const sizes=subsets(train,G,random(seed))
+   res.curve=sizes.map((part,j)=>{
+    const finish=x=>notify(.4+.6*(j+x)/sizes.length)
+    try{
+     const fit=part.length===train.length?res:run({train:part,test:res.test},random(seed),finish)
+     if(!Number.isFinite(fit.mae)||!Number.isFinite(fit.trainMae)||fit.converged===false)return null
+     return {n:part.length,train:fit.trainMae,test:fit.mae}
+    }catch(error){
+     if(!/一定|分散|成分/.test(error.message))throw error
+     return null
+    }finally{finish(1)}
+   }).filter(Boolean)
+  }
   return {...res,R:correlation(res.pred,res.test.map(i=>y[ids[i]])),ids:res.test.map(i=>ids[i]),xy:res.test.map((i,k)=>[y[ids[i]],res.pred[k]])}
  }
  const {z,keep,omitted}=projectInput(rows)

@@ -42,8 +42,11 @@ for key in 'steel composites core magnets heusler ribbons process elastic dielec
     selected=scores[0]['model']
     def test(m):
         p=clone(models[m]).fit(x,t).predict(X[te])
-        return dict(mae=mean_absolute_error(y[te],p),r2=r2_score(y[te],p))
+        return dict(mae=mean_absolute_error(y[te],p),r2=r2_score(y[te],p),pred=p.tolist())
     res=dict(key=key,name=d['label'],target=d['target'],group=d['group'],features=d['features'],train=len(tr),test=len(te),scores=scores,selected=selected,hold=test(selected),rf=test('RF'),baseline=mean_absolute_error(y[te],np.full(len(te),t.mean())))
+    pred=res['hold'].pop('pred')
+    rf=res['rf'].pop('pred')
+    res['points']=[[d['sourceRows'][i],float(y[i]),pred[j],rf[j]] for j,i in enumerate(te)]
     out.append(res)
     print(key,selected,res['hold'],res['rf'],flush=True)
 save('comparison',out)

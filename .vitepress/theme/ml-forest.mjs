@@ -74,19 +74,21 @@ export function partition(groups,rng){
  if(train.length<10||test.length<2)throw Error('学習用10行、評価用2行以上になるようグループまたはデータを変更してください。')
  return {train,test}
 }
-export function forest(X,y,groups,rng,notify=()=>{},maxDepth=8){
+export function forest(X,y,groups,rng,notify=()=>{},maxDepth=8,split,curve=false){
  if(!Number.isInteger(maxDepth)||maxDepth<1||maxDepth>8)throw Error('木の深さは1〜8を指定してください。')
- const {train,test}=partition(groups,rng)
+ const {train,test}=split??partition(groups,rng)
  const p=X[0].length,nTrees=48
  if(!train.some(i=>y[i]!==y[train[0]]))throw Error('学習用の目的変数が一定です。別の列を指定してください。')
+ const fitted=curve?train.map(()=>0):null
  const pred=test.map(()=>0),shap=test.map(()=>Array(p).fill(0))
  let base=0
  for(let k=0;k<nTrees;k++){
   const root=tree(X,y,train.map(()=>train[Math.floor(rng()*train.length)]),0,rng,maxDepth)
+  if(curve)train.forEach((i,j)=>{fitted[j]+=predictTree(root,X[i])/nTrees})
   base+=root.value/nTrees
   test.forEach((i,j)=>{
    pred[j]+=predictTree(root,X[i])/nTrees
-   explain(root,X[i],shap[j])
+   if(!split)explain(root,X[i],shap[j])
   })
   if(k%4===3)notify((k+1)/nTrees)
  }
@@ -98,5 +100,5 @@ export function forest(X,y,groups,rng,notify=()=>{},maxDepth=8){
   ae+=Math.abs(y[i]-pred[j]);naive+=Math.abs(y[i]-training)
   shap[j].forEach((v,f)=>{shap[j][f]=v/nTrees;scores[f]+=Math.abs(v)/(test.length*nTrees)})
  })
- return {test,pred,shap,base,scores,train:train.length,r2:ss===0?null:1-err/ss,mae:ae/test.length,rmse:Math.sqrt(err/test.length),naive:naive/test.length}
+ return {trainMae:fitted&&fitted.reduce((sum,p,j)=>sum+Math.abs(p-y[train[j]]),0)/train.length,test,pred,shap,base,scores,train:train.length,r2:ss===0?null:1-err/ss,mae:ae/test.length,rmse:Math.sqrt(err/test.length),naive:naive/test.length}
 }

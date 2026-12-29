@@ -24,7 +24,7 @@ const hints={
  umap:'試料どうしの近さを二次元で表します。近傍数を変えて、まとまり方の変化を確認できます。'
 }
 const caps={elastic:250000,pls:250000,gam:250000,isomap:350,rf:5000,pca:250000,tsne:1000,umap:5000}
-const depth=ref(8),alpha=ref(.03),ratio=ref(.5),knots=ref(6),components=ref(3)
+const curve=ref(false),depth=ref(8),alpha=ref(.03),ratio=ref(.5),knots=ref(6),components=ref(3)
 const firstQuery=new URLSearchParams(globalThis.location?.search)
 const names={...fieldNames,property_value:"選択した物性",...labels,K_reference_eV:'K端基準 (eV)',Hc_measured_A_m:'保磁力（A/m）',J_T:'磁気分極（T）',loss_kW_m3:'鉄損（kW/m³）',mu_real:'透磁率の実部',K_VRH_GPa:'体積弾性率（GPa）',AM:'完全非晶質の有無',icosahedra:'正二十面体型の原子数',resistivity_uOhm_cm:'抵抗率（μΩ cm）',edge_eV:'微分最大のエネルギー（eV）'}
 const table=shallowRef(null),meta=shallowRef(null),answer=shallowRef(null)
@@ -45,7 +45,7 @@ function stop(){
  worker?.terminate();worker=null;busy.value=false;progress.value=0
 }
 function invalidate(){stop();answer.value=null;error.value=''}
-watch([method,target,features,seed,group,neighbors,minDist,depth,alpha,ratio,knots,components],invalidate,{flush:'sync'})
+watch([method,target,features,seed,group,neighbors,minDist,curve,depth,alpha,ratio,knots,components],invalidate,{flush:'sync'})
 watch(target,i=>{features.value=features.value.filter(f=>f!==i);if(group.value===i)group.value=-1},{flush:'sync'})
 onBeforeUnmount(()=>{ticket++;stop();ctrl?.abort()})
 function defaults(){
@@ -140,7 +140,7 @@ function execute(){
  const ds=valid.value
  if(predictive.value&&active.value.some((_,j)=>ds.X.every((r,i)=>r[j]===ds.y[i]))){error.value='目的変数と同じ値の説明変数があります。該当列を外してください。';return}
  busy.value=true
- const config={method:method.value,seed:method.value==='pca'?42:seed.value,neighbors:neighbors.value,minDist:minDist.value,maxDepth:depth.value,alpha:alpha.value,ratio:ratio.value,knots:knots.value,components:components.value}
+ const config={curve:predictive.value&&curve.value,method:method.value,seed:method.value==='pca'?42:seed.value,neighbors:neighbors.value,minDist:minDist.value,maxDepth:depth.value,alpha:alpha.value,ratio:ratio.value,knots:knots.value,components:components.value}
  try{
   const engine=new Worker(new URL('./ml.worker.mjs',import.meta.url),{type:'module'})
   worker=engine
@@ -221,6 +221,7 @@ onMounted(()=>{
     <label v-if="method==='umap'||method==='isomap'||method==='tsne'">{{method!=='tsne'?'近傍数':'Perplexity'}}<select v-model="neighbors"><option v-for="k in [3,5,10,15,30,50]" :key="k" :value="k">{{k}}</option></select></label>
     <label v-if="method==='umap'">min_dist<select v-model="minDist"><option v-for="x in [0,.05,.15,.3,.5,.8]" :key="x" :value="x">{{x}}</option></select></label>
     <label v-if="method!=='pca'">シード値<input type="number" min="0" max="4294967295" v-model.number="seed"></label>
+    <label v-if="predictive"><input type="checkbox" v-model="curve"> 学習曲線も計算</label>
     <button class="export push" @click="busy?stop():execute()">{{busy?'中断する':'解析を実行'}}</button>
    </div>
    <p class="lab-note" v-if="table.rows.length<20">この表は20行未満です。回帰の学習・評価には行数が不足するため、PCA・t-SNE・UMAPで比較してください。</p>

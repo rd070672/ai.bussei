@@ -1,4 +1,6 @@
 <script setup>
+import PredictionPlot from './PredictionPlot.vue'
+import LearningCurve from './LearningCurve.vue'
 import SourceZip from './SourceZip.vue'
 import {colors} from './property-meta.mjs'
 import {supervised} from './regression.mjs'
@@ -112,6 +114,7 @@ function importance(send=save){
   <p v-if="rf&&r.r2===null" class="lab-note">評価用の目的変数が一定のため、R²は計算できません。</p>
   <p v-if="r.k" class="lab-note">{{method==='tsne'?'Perplexity':'近傍数'}} は {{r.k}} です。点の近さは探索の目安です。離れた群の距離や面積には物理的な尺度がありません。</p>
   <p v-if="pca" class="lab-note">第2主成分までの累積寄与率は {{((r.variance[0]+r.variance[1])*100).toFixed(1)}}% です。各列を平均0、標準偏差1にそろえました。</p>
+  <p class="lab-note" v-if="rf&&r.coverage">学習範囲外 {{r.coverage.count}} / {{data.length}} 件（少なくとも1列で学習時の最小値・最大値を超過）。範囲内でも未知の組み合わせはあり得ます。学習・予測と寄与の算出 {{num(r.elapsed)}} ms（学習曲線の追加計算を除く）。</p>
   <div class="workspace">
    <section class="chart">
     <label v-if="rf">表示する関係<select v-model="column">
@@ -122,15 +125,16 @@ function importance(send=save){
      <button :aria-pressed="!byFamily" @click="byFamily=false">数値別</button>
      <button :aria-pressed="byFamily" @click="byFamily=true">材料系別</button>
     </div>
-    <div class="ml-plot">
+    <PredictionPlot v-if="compare" compact :pairs="r.xy" :target="yname" :active="current" :colors="paint" @select="current=$event"/>
+    <div v-else class="ml-plot">
      <Axes :x="xr" :y="yr" :x-ticks="ticks(xr)" :y-ticks="ticks(yr)" :xlabel="xlab.slice(0,42)" :ylabel="ylab">
-      <path v-if="compare" d="M80 390L654 45" stroke="currentColor" opacity=".6" stroke-dasharray="6 5"/>
+
      </Axes>
      <canvas ref="graph" width="1400" height="930" @click="pick" :aria-label="xlab+' と '+ylab+' の散布図'"/>
     </div>
     <div v-if="byFamily"><span v-for="(g,j) in legend" :key="g"><b :style="{color:colors[j%colors.length]}">●</b> {{g}}　</span></div>
     <div v-else-if="r.target>=0" class="ml-scale"><span>{{compare?'予測値 − 目的変数':yname}}</span>{{num(zlim[0])}}<i/>{{num(zlim[1])}}</div>
-    <p class="lab-note">点を選ぶと試料と値を確認できます。{{compare?'破線は予測値と目的変数が一致する位置です。':''}}</p>
+    <p v-if="!compare" class="lab-note">点を選ぶと試料と値を確認できます。</p>
     <div class="readout">
      <div class="row"><b>{{String(label(current)).slice(0,110)}}</b><span>{{current+1}} / {{fmt(data.length)}}</span>
       <div><button class="link" @click="current=(current+data.length-1)%data.length">前へ</button>　<button class="link" @click="current=(current+1)%data.length">次へ</button></div>
@@ -139,6 +143,8 @@ function importance(send=save){
      <span v-if="rf">予測 {{num(r.pred[current])}}　差 {{num(r.pred[current]-r.xy[current][0])}}</span>
      <span v-else>座標（{{num(r.xy[current][0])}}, {{num(r.xy[current][1])}}）</span>
     </div>
+    <p v-if="rf&&r.coverage?.outside[current]?.length" class="lab-note">選択行で学習範囲を外れる列　<span v-for="j in r.coverage.outside[current]" :key="j">{{names[j]}}（学習 {{num(r.coverage.bounds[j][0])}} ～ {{num(r.coverage.bounds[j][1])}}） </span></p>
+    <LearningCurve v-if="r.curve" :points="r.curve" :target="yname"/>
     <details v-if="rf||pca"><summary>選択した行の説明変数</summary><dl><div v-for="j in r.features" :key="j"><dt>{{header[j]}}</dt><dd>{{num(+selected[j])}}</dd></div></dl></details>
    </section>
    <aside class="detail">

@@ -6,12 +6,10 @@ description: モデルの自動比較、三元合金の非晶質形成予測、�
 ---
 <script setup>
 import StudyTrail from '../.vitepress/theme/StudyTrail.vue'
-import SurrogateNote from '../.vitepress/theme/SurrogateNote.vue'
 import Pilot from '../.vitepress/theme/Pilot.vue'
 </script>
 
 <div class="bussei-frame pilot-page">
  <StudyTrail name="pilot" title="解析例"/>
- <SurrogateNote/>
  <Pilot web />
 </div>

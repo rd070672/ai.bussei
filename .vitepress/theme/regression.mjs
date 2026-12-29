@@ -72,11 +72,11 @@ function fit(X,y,{method,alpha,ratio,knots},notify){
  for(const t of terms)beta[t.j]+=t.b
  return {steps:Math.min(steps+1,limit),converged,beta:gam?null:beta,terms}
 }
-export function regression(X,y,groups,rng,options,notify=()=>{}){
+export function regression(X,y,groups,rng,options,notify=()=>{},split){
  const {method,components=3,alpha=.03,ratio=.5,knots=6}=options
  if(!(alpha>0&&alpha<=10&&ratio>=0&&ratio<=1&&Number.isInteger(knots)&&knots>=3&&knots<=12&&Number.isInteger(components)&&components>=1&&components<=20))throw Error('モデルの設定を確認してください。')
  if(method==='gam'&&X[0].length>64)throw Error('一般化加法モデルでは説明変数を64列以内に絞ってください。')
- const {train,test}=partition(groups,rng)
+ const {train,test}=split??partition(groups,rng)
  const col=X[0].map((_,j)=>Float64Array.from(train,i=>X[i][j]))
  const mean=col.map(avg),dev=col.map((c,j)=>Math.sqrt(c.reduce((s,v)=>s+(v-mean[j])**2,0)/c.length))
  const base=avg(train.map(i=>y[i])),scale=Math.sqrt(train.reduce((s,i)=>s+(y[i]-base)**2,0)/train.length)
@@ -85,17 +85,19 @@ export function regression(X,y,groups,rng,options,notify=()=>{}){
  col.forEach((c,j)=>{for(let i=0;i<c.length;i++)c[i]=z(c[i],j)})
  const Y=Float64Array.from(train,i=>(y[i]-base)/scale)
  const model=method==='pls'?pls(col,Y,components):fit(col,Y,{method,alpha,ratio,knots},notify)
- const contributions=test.map(i=>{
+ const contribution=i=>{
   const result=col.map(()=>0)
   if(model.beta)return model.beta.map((b,j)=>scale*b*z(X[i][j],j))
   for(const t of model.terms)result[t.j]+=scale*t.b*(t.evalAt(z(X[i][t.j],t.j))-t.center)
   return result
- })
+ }
+ const contributions=test.map(contribution)
+ const trainMae=options.curve?avg(train.map(i=>Math.abs(y[i]-contribution(i).reduce((a,b)=>a+b,base)))):null
  const pred=contributions.map(r=>r.reduce((a,b)=>a+b,base))
  const scores=model.beta||col.map((_,j)=>avg(contributions.map(r=>Math.abs(r[j]))))
  const truth=test.map(i=>y[i]),meanY=avg(truth)
  const sse=truth.reduce((s,v,i)=>s+(v-pred[i])**2,0),sst=truth.reduce((s,v)=>s+(v-meanY)**2,0)
- return {test,pred,base,contributions,scores,train:train.length,steps:model.steps,converged:model.converged,
+ return {trainMae,test,pred,base,contributions,scores,train:train.length,steps:model.steps,converged:model.converged,
   mae:avg(truth.map((v,i)=>Math.abs(v-pred[i]))),rmse:Math.sqrt(sse/test.length),r2:sst?1-sse/sst:null,
   naive:avg(truth.map(v=>Math.abs(v-base)))}
 }

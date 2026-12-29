@@ -6,7 +6,8 @@ import {partition} from '../../.vitepress/theme/ml-forest.mjs'
 const out='.vitepress/.temp/pilot/'
 mkdirSync(out,{recursive:true})
 for(const [key,label] of Object.entries(catalog)){
- if(['trends','coatings','xafs'].includes(key))continue
+ // Only datasets used by compare.py, maps.py and bayes.py have a pilot split.
+ if(!'steel composites core magnets heusler ribbons process elastic dielectric thermoelectric glassmd transport phase papers glass xanes mn'.split(' ').includes(key))continue
  const hash=createHash('sha256')
  const t=await preset(key,k=>{
   const raw=readFileSync('src/public/data/'+k+'.json')
@@ -27,6 +28,7 @@ for(const [key,label] of Object.entries(catalog)){
  const get=a=>idx.map(i=>a[i])
  const groups=get(ds.groups)
  const d={key,label,hash:hash.digest('hex'),target:t.header[target],features:features.map(i=>t.header[i]),X:get(ds.X),y:get(ds.y),groups,group:t.header[group]||'同じ説明変数'}
+ d.sourceRows=get(ds.ids).map(i=>i+1)
  if(key==='glass'){
   const rows=JSON.parse(readFileSync('src/public/data/glass.json')).filter(r=>r[4]==='ok')
   d.meta=ds.ids.map((i,j)=>{
