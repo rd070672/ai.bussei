@@ -91,7 +91,7 @@ summary:focus-visible{outline:2px solid var(--vp-c-brand-1);outline-offset:4px}
 .directory>details:not(#catalog) .lab-list{border-top:0;margin-top:0}.how{margin-top:10px;color:var(--muted)}
 .how a+a{margin-inline-start:12px}
 .data-guide{margin-top:10px}
-.data-guide summary{cursor:pointer;font-weight:600;color:var(--vp-c-brand-1)}
+.data-guide summary{font-size:1rem;border:0;padding:4px 0;color:var(--vp-c-brand-1)}
 .data-guide ul{padding-left:1.4em;list-style:disc;line-height:1.75}
 .data-guide li{margin-block:6px}
 .find{display:flex;gap:16px;align-items:center;margin:22px 0 14px}
