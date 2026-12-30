@@ -1,4 +1,5 @@
 <script setup>
+import {downloadResult} from './interaction-events.mjs'
 import {computed,ref,shallowRef,watch,onMounted} from 'vue'
 import {segment,threshold,demo} from './micrograph.mjs'
 import {save} from './research.mjs'
@@ -81,7 +82,7 @@ function train(e){
 }
 function png(){
  canvas.value.toBlob(blob=>{
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='analysis.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='analysis.png';downloadResult(a);setTimeout(()=>URL.revokeObjectURL(a.href),5000)
  })
 }
 function download(){

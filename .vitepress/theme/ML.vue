@@ -1,4 +1,6 @@
 <script setup>
+import {runMeter,measure} from './interaction-events.mjs'
+const meter=runMeter()
 import {fieldNames} from './mp-tables.mjs'
 import {regressors,supervised} from './regression.mjs'
 import References from './References.vue'
@@ -41,7 +43,7 @@ const rowCount=computed(()=>valid.value?.X.length||0)
 const maximum=computed(()=>caps[method.value])
 const predictive=computed(()=>supervised(method.value))
 let worker,ctrl,ticket=0
-function stop(){
+function stop(){meter.end();
  worker?.terminate();worker=null;busy.value=false;progress.value=0
 }
 function invalidate(){stop();answer.value=null;error.value=''}
@@ -126,11 +128,11 @@ async function read(e){
   const header=h.map((v,i)=>v.trim()||'列'+(i+1))
   if(new Set(header).size!==h.length)throw Error('同じ見出しが複数あります。列ごとに別の名前を付けてください。')
   method.value=rows.length<20?'pca':'rf'
-  init({header,rows,key:'local'},false)
+  init({header,rows,key:'local'},false);measure('file_upload')
  }catch(e){if(id===ticket)error.value=e instanceof TypeError?'UTF-8のCSVを選択してください。':e.message}
  finally{if(id===ticket){loading.value='';file.value.value=''}}
 }
-function execute(){
+function execute(manual=false){
  invalidate()
  if(!active.value.length||(!predictive.value&&active.value.length<2)){error.value=predictive.value?'説明変数を1列以上選んでください。':'低次元化には説明変数を2列以上選んでください。';return}
  if(predictive.value&&target.value<0){error.value='予測する物性を選んでください。';return}
@@ -147,14 +149,14 @@ function execute(){
   engine.onmessage=({data})=>{
    if(engine!==worker)return
    if('progress' in data){progress.value=Math.round(data.progress*100);return}
-   stop()
+   meter.end(data.error?'error':'complete');stop()
    if(data.error){error.value=data.error;return}
    const used=data.result.keep?.map(i=>active.value[i])??active.value
    const omitted=data.result.omitted?.map(i=>columns.value[active.value[i]])??[]
    answer.value={...data.result,config,target:target.value,features:used,omitted,group:group.value,index:data.result.ids.map(i=>ds.ids[i]),total:rowCount.value}
   }
-  engine.onerror=()=>{if(engine===worker){stop();error.value='計算を完了できませんでした。行数または列数を減らしてください。'}}
-  engine.postMessage({...config,X:ds.X,y:ds.y,groups:ds.groups})
+  engine.onerror=()=>{if(engine===worker){meter.end('error');stop();error.value='計算を完了できませんでした。行数または列数を減らしてください。'}}
+  if(manual===true)meter.start();engine.postMessage({...config,X:ds.X,y:ds.y,groups:ds.groups})
  }catch(e){stop();error.value=e.message}
 }
 const props=defineProps({input:Object})
@@ -222,7 +224,7 @@ onMounted(()=>{
     <label v-if="method==='umap'">min_dist<select v-model="minDist"><option v-for="x in [0,.05,.15,.3,.5,.8]" :key="x" :value="x">{{x}}</option></select></label>
     <label v-if="method!=='pca'">シード値<input type="number" min="0" max="4294967295" v-model.number="seed"></label>
     <label v-if="predictive"><input type="checkbox" v-model="curve"> 学習曲線も計算</label>
-    <button class="export push" @click="busy?stop():execute()">{{busy?'中断する':'解析を実行'}}</button>
+    <button class="export push" @click="busy?stop():execute(true)">{{busy?'中断する':'解析を実行'}}</button>
    </div>
    <p class="lab-note" v-if="table.rows.length<20">この表は20行未満です。回帰の学習・評価には行数が不足するため、PCA・t-SNE・UMAPで比較してください。</p>
    <div class="ml-compare" v-if="predictive&&table.comparison">

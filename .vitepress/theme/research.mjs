@@ -1,3 +1,4 @@
+import {downloadResult} from './interaction-events.mjs'
 import {mpTables,mpLabel} from './mp-tables.mjs'
 export const cc='https://creativecommons.org/licenses/by/4.0/'
 const mit='https://ai.bussei.jp/matminer-license.txt'
@@ -46,7 +47,7 @@ export function save(key,header,rows,change){
  const a=document.createElement('a')
  a.download='bussei-'+key+'-'+rows.length+'.csv'
  a.href=URL.createObjectURL(new Blob([encode(header,rows,key,change)],{type:'text/csv;charset=utf-8'}))
- document.body.appendChild(a);a.click();a.remove()
+ document.body.appendChild(a);downloadResult(a);a.remove()
  setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
 

@@ -1,4 +1,5 @@
 <script setup>
+import {downloadResult} from './interaction-events.mjs'
 import {ref,shallowRef,computed,watch,onMounted,onBeforeUnmount,nextTick} from 'vue'
 import {pairedIds,credit,catalog,db,url,kind,family,elements,frontier,searches,rare} from './property-meta.mjs'
 import {columns,labels,corr} from './property-math.mjs'
@@ -191,7 +192,7 @@ async function exportRows(train=false){
   }else{
    const a=document.createElement('a')
    a.href=URL.createObjectURL(new Blob(parts,{type:'text/csv;charset=utf-8'}))
-   a.download='bussei-'+key.value+'-'+list.length+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+   a.download='bussei-'+key.value+'-'+list.length+'.csv';downloadResult(a);setTimeout(()=>URL.revokeObjectURL(a.href),30000)
   }
  }finally{preparing.value=''}
 }

@@ -1,3 +1,4 @@
+import {downloadResult} from './interaction-events.mjs'
 import {strToU8,zipSync} from 'fflate'
 import {sources,rights,reviewDate} from './magnetostriction-public.mjs'
 import xafsReferences from '../../data/xafs-references.json' with {type:'json'}
@@ -68,6 +69,6 @@ export function saveArchive(key,header,rows,processing,refs){
  const a=document.createElement('a')
  a.download=basename+'.zip'
  a.href=URL.createObjectURL(new Blob([bytes],{type:'application/zip'}))
- document.body.appendChild(a);a.click();a.remove()
+ document.body.appendChild(a);downloadResult(a);a.remove()
  setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }

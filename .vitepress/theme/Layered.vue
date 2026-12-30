@@ -1,4 +1,5 @@
 <script setup>
+import {downloadResult} from './interaction-events.mjs'
 import {computed,ref} from 'vue'
 import jarvis from './layered.json'
 import mc2d from './mc2d.json'
@@ -41,7 +42,7 @@ function save(){
  const headers=mc.value?['optimized_2D_structure_uuid','formula','space_group_number','space_group','binding_rVV10_meV_A2','binding_DF2_C09_meV_A2','PBE_gap_eV','species','atoms','source','license','processing']:['jid','formula','space_group_number','space_group','formation_eV_atom','exfoliation_meV_atom','gap_eV','magmom_uB_cell','atoms','mBJ_gap_eV','HSE_gap_eV','source','license','processing']
  const text=[headers,...rows.value.map(r=>[...r,mc.value?'D. Campi et al. / MC2D 10.24435/materialscloud:36-nd':'K. Choudhary / JARVIS-DFT 10.6084/m9.figshare.6815705.v8','https://creativecommons.org/licenses/by/4.0/',mc.value?'Bussei.jp optimized structures, eV/A2 to meV/A2, filtered':'Bussei.jp column selection and filtering'])]
  const a=document.createElement('a')
- a.href=URL.createObjectURL(new Blob(['\ufeff'+text.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n')],{type:'text/csv'}));a.download=mc.value?'mc2d-layered.csv':'jarvis-layered.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+ a.href=URL.createObjectURL(new Blob(['\ufeff'+text.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n')],{type:'text/csv'}));a.download=mc.value?'mc2d-layered.csv':'jarvis-layered.csv';downloadResult(a);setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 }
 </script>
 <template>

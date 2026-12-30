@@ -1,4 +1,5 @@
 <script setup>
+import {downloadResult} from './interaction-events.mjs'
 import PredictionPlot from './PredictionPlot.vue'
 import ToolNote from './ToolNote.vue'
 import References from './References.vue'
@@ -51,7 +52,7 @@ function download(){
  const a=document.createElement('a')
  a.download=['comparison','glass'][tab.value]+'.csv'
  a.href=URL.createObjectURL(new Blob(['\uFEFF'+text],{type:'text/csv;charset=utf-8'}))
- a.click()
+ downloadResult(a)
  setTimeout(()=>URL.revokeObjectURL(a.href),5000)
 }
 </script>

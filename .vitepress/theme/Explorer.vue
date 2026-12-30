@@ -1,4 +1,5 @@
 <script setup>
+import {downloadResult} from './interaction-events.mjs'
 import References from './References.vue'
 import StudyTrail from './StudyTrail.vue'
 import MlLink from './MlLink.vue'
@@ -59,7 +60,7 @@ function download() {
   const a=document.createElement('a')
   a.href=URL.createObjectURL(blob)
   a.download='bussei-elastic-'+results.value.length+'.csv'
-  document.body.appendChild(a);a.click();a.remove()
+  document.body.appendChild(a);downloadResult(a);a.remove()
   setTimeout(()=>URL.revokeObjectURL(a.href),10000)
 }
 function analyze(send){

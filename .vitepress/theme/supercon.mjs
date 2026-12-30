@@ -1,3 +1,4 @@
+import {downloadResult} from './interaction-events.mjs'
 export const databases={all:'標準集計',verified:'原論文確認済み',paired:'UCI ＋ Lee',uci:'UCI',lee:'SuperCon（Lee ら）',nims:'SuperCon2（NIMS）',ambient:'常圧のみ'}
 export const sourceNames={uci:'UCI',lee:'Lee',nims:'NIMS'}
 // Labels describe elemental composition only, not the pairing mechanism.
@@ -50,6 +51,6 @@ export function csv(rows){
 }
 export function exportCsv(file,rows){
  const url=URL.createObjectURL(new Blob([csv(rows)],{type:'text/csv;charset=utf-8'}))
- const a=document.createElement('a');a.href=url;a.download=file+'.csv';a.click()
+ const a=document.createElement('a');a.href=url;a.download=file+'.csv';downloadResult(a)
  setTimeout(()=>URL.revokeObjectURL(url),1000)
 }
