@@ -1,7 +1,7 @@
 import { elasticDataset, englishDatasetPages } from './elastic-datasets.mjs'
 import { withEnglish } from './theme/english/build.mjs'
 import { analyticsScript } from './theme/analytics.mjs'
-import { preprocessing, learning, benchmarks } from './theme/directory.mjs'
+import { preprocessing, learning, benchmarks, parentPage } from './theme/directory.mjs'
 import { defineConfig } from 'vitepress'
 const origin = 'https://ai.bussei.jp'
 const description = 'arXivの研究動向と材料の物性を可視化。二元系状態図、非晶質合金、軟磁性材料、結晶の弾性特性を検索し、選んだデータをCSVで取得できます。'
@@ -22,6 +22,15 @@ export default defineConfig(withEnglish({
     ['meta',{property:'og:site_name',content:'Data & AI | Bussei.jp'}],
     ['meta',{property:'og:image',content:origin+cover}]
   ],
+  transformPageData({relativePath, frontmatter}) {
+    const key = relativePath.replace(/\.md$/, '')
+    const entry = key === 'elastic-2015' ? 'elastic' : key
+    const [anchor, text, rows] = parentPage(entry)
+    // parentPage defaults to research even for pages outside the directory.
+    if (anchor !== 'catalog' && !rows.some(([id]) => id === entry)) return
+    frontmatter.parents = [{ text, link: '/#' + anchor }]
+    if (key === 'elastic-2015') frontmatter.parents.push({ text: '無機結晶の弾性特性', link: '/elastic' })
+  },
   transformHead({pageData}) {
     if(pageData.isNotFound) return [['meta',{name:'robots',content:'noindex'}]]
     const url=origin+'/'+pageData.relativePath.replace(/^(index)?\.md$|\.md$/,'')

@@ -21,6 +21,7 @@ export default {
       'layout-top': () => h(Bussei, {area:'top'}),
       'not-found': () => h(Bussei, {area:'404'}),
       'doc-before': () => h(Bussei, {area:'trail'}),
+      'page-top': () => h(Bussei, {area:'trail'}),
       'doc-after': () => h(Bussei, {area:'related'}),
       'page-bottom': () => h(Bussei, {area:'related'}),
   })
