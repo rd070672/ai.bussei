@@ -37,6 +37,9 @@ for(const file of readdirSync('data/lab').filter(f=>f.endsWith('.json.gz'))){
   const more=additions[file.match(/^prop-(gap|moment)\.json\.gz$/)?.[1]]
   writeFileSync(dir+file.slice(0,-3),more?JSON.stringify(JSON.parse(bytes).concat(more)):bytes)
 }
+// Keep the original Fe/Mn benchmark inputs unchanged.
+writeFileSync(dir+'xanes-all.json',JSON.stringify(['xanes','xanes-extra'].flatMap(
+  name=>JSON.parse(readFileSync(dir+name+'.json')))))
 copyFileSync('data/history.json',dir+'history.json')
 writeFileSync(dir+'elastic.json',JSON.stringify(database)+'\n')
 writeFileSync(dir+'elastic.csv',csv(database.records))
@@ -61,7 +64,7 @@ writeFileSync(dir+'paper-periods.json',JSON.stringify(versions))
 writeFileSync('src/public/digest.json',JSON.stringify([
  {title:'arXiv 論文マップ',path:'/papers',detail:papers[0].date+' までの '+papers.length.toLocaleString('ja-JP')+'件'},
  {title:'軟磁性材料の鉄損とB–H曲線',path:'/core',detail:'15材種の実測値と鉄損予測'},
- {title:'Fe・Mn K端のXANES',path:'/xanes',detail:'標準試料と手元の測定を比較'},
+ {title:'実測XANESの比較・解析',path:'/xanes',detail:'K端・L₃端の標準試料と手元の測定を比較'},
  {title:'二元系状態図',path:'/phase',detail:'熱力学計算 ・ '+index.length.toLocaleString('ja-JP')+'件'},
  {title:'三元合金の非晶質形成',path:'/glass',detail:'実験データと組成ごとの推定'}
 ],null,2)+'\n')

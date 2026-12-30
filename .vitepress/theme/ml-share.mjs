@@ -1,4 +1,4 @@
-export const hasSourceArchive=key=>['magnetostriction','xafs','xanes','mn'].includes(key)
+export const hasSourceArchive=key=>['magnetostriction','xafs','xanes','xanesMdr','xanesLisa','xanesCd','mn'].includes(key)
 let incoming
 export function stage(key,header,rows,note,presetName=key,sourceRefs,sourceKey){
  incoming={key,header,rows,note,presetName,sourceRefs,sourceKey,filtered:true}

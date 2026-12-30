@@ -1,8 +1,8 @@
 ---
 layout: page
 markdownStyles: false
-title: Fe・Mn K端のXANES
-description: 標準試料と手元の測定を重ね、吸収端の形状や一次微分、2つの標準試料を混ぜたときの一致度を調べます。
+title: 実測XANESの比較・解析
+description: 18元素の実測スペクトル140件を収録しています。K端またはL₃端を選び、手元のCSVと重ねて吸収端の位置と形状を比較できます。一次微分、2成分の線形結合と残差、主成分分析に対応しています。
 ---
 <script setup>
 import Lab from '../.vitepress/theme/Lab.vue'

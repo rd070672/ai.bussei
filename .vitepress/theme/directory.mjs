@@ -43,7 +43,7 @@ export const sections=[
  ]],
  ['分光・実験データ',[
   ['xafs','実測XAFSスペクトル','Ti・S・Fe K端の重ね描きと次元削減','XANES X線吸収分光 チタン 硫黄 鉄'],
-  ['xanes','Fe・Mn K端のXANES','標準試料のスペクトル比較・主成分分析・線形結合','XAFS X線吸収分光']
+  ['xanes','実測XANESの比較・解析','18元素のK端・L₃端と手元のCSVを比較。一次微分・線形結合・残差・主成分分析','XAFS X線吸収分光 Ti V Cr Mn Fe Co Ni Cu Zn Zr Nb Mo Cd Sn Ce W Pt Au 標準試料']
  ]]
 ]
 export const papers=[

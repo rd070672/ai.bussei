@@ -2,7 +2,7 @@ import {downloadResult} from './interaction-events.mjs'
 import {strToU8,zipSync} from 'fflate'
 import {sources,rights,reviewDate} from './magnetostriction-public.mjs'
 import xafsReferences from '../../data/xafs-references.json' with {type:'json'}
-import {encode} from './research.mjs'
+import {encode,sources as datasets} from './research.mjs'
 
 const cc='https://creativecommons.org/licenses/by/4.0/'
 const references={
@@ -20,7 +20,7 @@ const references={
 }
 export function sourceText(key,filename,count,processing,refs){
  const lines=['Bussei Data & AI   |   出典と利用条件 / Sources and terms','',filename,
-  'データ行数 / Data rows   '+count,'出典確認日 / Sources checked   '+reviewDate,
+  'データ行数 / Data rows   '+count,'出典確認日 / Sources checked   '+(['xanesMdr','xanesLisa','xanesCd'].includes(key)?'2026-12-31':reviewDate),
   '抽出・加工 / Processed by   Bussei.jp','https://ai.bussei.jp/about','',processing||key,'']
  if(key==='screening'){
   lines.push('Europe PMC   https://europepmc.org/','https://ai.bussei.jp/magnetostriction#sources',
@@ -30,6 +30,14 @@ export function sourceText(key,filename,count,processing,refs){
   lines.push('Bussei.jp   https://ai.bussei.jp/magnetostriction#ms-bruno','P. Bruno (1989)   https://doi.org/10.1103/PhysRevB.39.865',
    '入力例は説明用の仮定値です。利用者が入力したデータの利用条件は元の資料に従います。',
    'The template uses illustrative values. The original terms of use apply to your own input data.')
+ }else if(['xanesMdr','xanesLisa','xanesCd'].includes(key)){
+  if(!refs?.length)throw Error('Missing XANES source DOIs')
+  lines.push(datasets[key][0])
+  if(key==='xanesMdr')lines.push('Selected individual spectra from MDR XAFS DB, NIMS. https://doi.org/10.48505/nims.1447',
+   'https://doi.org/10.1080/27660400.2023.2197518')
+  lines.push('Linear interpolation at 0.5 eV intervals. First and last ten points normalized to means of 0 and 1.',
+   'CC BY 4.0   '+cc+'   (listed spectra only, excluding user measurements)',
+   ...[...new Set(refs)].map(id=>'https://doi.org/'+id),'')
  }else if(key.startsWith('magnetostriction')){
   lines.push('https://ai.bussei.jp/magnetostriction#sources',
    '文献値の抽出、単位と組成表記の整理を行いました。図からの概算値、換算値、計算値を含む場合があります。',

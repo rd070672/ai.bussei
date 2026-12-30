@@ -84,7 +84,7 @@ python -m venv .venv
 | --- | --- | --- |
 | /core | 波形のある行に絞り、比較用に曲線を固定して別の測定を選択 | MagNet、loops.py と core.py |
 | /magnets | 希土類なしで絞り、異方性、相安定性、UMAPを順に確認 | NovoMag、atlas.py magnets |
-| /xanes | FeまたはMnを指定し、エネルギーと吸収の2列CSVを開いて標準試料を選択 | 標準試料、atlas.py xanes |
+| /xanes | 18元素のK端・L₃端から選択。実測値と2列CSVの比較、一次微分、線形結合、残差、PCA | Fe・Mn は atlas.py xanes、追加16元素は scripts/xanes.py と data/xanes-sources.json |
 | /glassmd | 冷却条件と焼鈍温度を固定し、配置1と200の動径分布関数を比較 | ZrCu、structures.py と atlas.py glassmd |
 | /coatings | 被覆材を選択し、周波数や磁束密度を動かして鉄損を比較 | 図表データ、atlas.py coatings |
 | /process | 特性・単位を選択し、試料状態から原論文へ移動 | 鋼、atlas.py process |
@@ -101,6 +101,7 @@ python scripts/loops.py $cache
 python scripts/core.py $cache
 python scripts/structures.py $cache
 python scripts/atlas.py $cache magnets xanes glassmd coatings process transport
+python scripts/xanes.py $cache --fetch
 python scripts/history.py $cache
 .\test
 .\up --build

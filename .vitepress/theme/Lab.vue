@@ -30,7 +30,7 @@ async function load(){
    const list=await fetch('/data/paper-periods.json')
    if(list.ok)periods.value=await list.json()
   }
-  const path=periods.value[selected]?.path||((name==='trends'?'papers':name)+'.json')
+  const path=periods.value[selected]?.path||((name==='trends'?'papers':name==='xanes'?'xanes-all':name)+'.json')
   const response=await fetch('/data/'+path)
   if(!response.ok)throw Error('fetch')
   const rows=await response.json()
@@ -49,7 +49,7 @@ onMounted(load)
      :confirm-reset="hasFile ? '読み込んだCSVを画面から外します。元のファイルは変更されません。初期状態に戻しますか？' : ''" />
   </header>
   <ToolNote/>
-  <References v-if="source && name!=='supercon'" :entries="[name]" details/>
+  <References v-if="source && name!=='supercon' && name!=='xanes'" :entries="[name]" details/>
   <nav v-if="periods.length>1" class="controls" aria-label="論文マップの収録期間">
    <button v-for="(p,i) in periods" :key="p.path" :aria-pressed="period===i" :class="period===i?'export':'secondary'" @click="switchPeriod(i)">{{p.from}} ～ {{p.to}}</button>
   </nav>
@@ -62,6 +62,11 @@ onMounted(load)
     <template v-if="name==='ml'">
      <a href="/pilot">機械学習の解析例を見る →</a>
      <a href="/benchmark">データ別の精度を確認する →</a>
+    </template>
+    <template v-else-if="name==='xanes'">
+     <a href="/local?data=xanes">Fe K端の前処理 →</a>
+     <a href="/local?data=mn">Mn K端の前処理 →</a>
+     <a href="/local">手元のCSVを使う →</a>
     </template>
     <template v-else-if="name!=='magnetostriction'&&name!=='local'&&name!=='properties'">
      <a :href="'/local?data='+name">前処理で行・列を選ぶ →</a>
