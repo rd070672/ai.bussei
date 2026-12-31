@@ -64,7 +64,7 @@ writeFileSync(dir+'paper-periods.json',JSON.stringify(versions))
 writeFileSync('src/public/digest.json',JSON.stringify([
  {title:'arXiv 論文マップ',path:'/papers',detail:papers[0].date+' までの '+papers.length.toLocaleString('ja-JP')+'件'},
  {title:'軟磁性材料の鉄損とB–H曲線',path:'/core',detail:'15材種の実測値と鉄損予測'},
- {title:'実測XANESの比較・解析',path:'/xanes',detail:'K端・L₃端の標準試料と手元の測定を比較'},
+ {title:'実測XANESの比較・解析',path:'/xanes',detail:'18元素・140件の実測値と手元のCSVを比較'},
  {title:'二元系状態図',path:'/phase',detail:'熱力学計算 ・ '+index.length.toLocaleString('ja-JP')+'件'},
  {title:'三元合金の非晶質形成',path:'/glass',detail:'実験データと組成ごとの推定'}
 ],null,2)+'\n')

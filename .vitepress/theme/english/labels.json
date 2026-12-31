@@ -1651,7 +1651,7 @@
   "[実測XANESの比較・解析](/xanes) {#xanes}": "[Compare and analyze experimental XANES spectra](/xanes) {#xanes}",
   "18元素の実測スペクトル140件を収録しています。K端またはL₃端を選び、手元のCSVと重ねて吸収端の位置と形状を比較できます。一次微分、2成分の線形結合と残差、主成分分析に対応しています。": "Explore 140 measured spectra across 18 elements. Choose a K or L₃ edge and overlay a local CSV to compare edge positions and shapes. Inspect first derivatives, two-component fits, residuals and PCA scores.",
   "18元素のK端・L₃端と手元のCSVを比較。一次微分・線形結合・残差・主成分分析": "Compare your CSV with K or L₃ edges for 18 elements using derivatives, linear combinations, residuals and PCA",
-  "K端・L₃端の標準試料と手元の測定を比較": "Compare K and L₃ references with your own measurements",
+  "18元素・140件の実測値と手元のCSVを比較": "Compare your CSV with 140 spectra across 18 elements",
   "Fe K端の前処理": "Preprocess Fe K-edge scans",
   "Mn K端の前処理": "Preprocess Mn K-edge scans",
   "XAFS X線吸収分光 Ti V Cr Mn Fe Co Ni Cu Zn Zr Nb Mo Cd Sn Ce W Pt Au 標準試料": "XAFS X-ray absorption spectroscopy Ti V Cr Mn Fe Co Ni Cu Zn Zr Nb Mo Cd Sn Ce W Pt Au references",
