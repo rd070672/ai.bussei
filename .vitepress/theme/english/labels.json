@@ -1676,5 +1676,9 @@
   "同じ吸収端の測定一覧": "Measurements at this edge",
   "全測定をCSVで保存": "Export all scans as CSV",
   "規格化吸収のRMSEが小さい順です。差は各測定の微分最大エネルギーから比較対象の値を引いたものです。": "Sorted by increasing RMSE of normalized absorption. Differences are the derivative peak energies of the listed scans minus the target value.",
-  "0.5 eV間隔に線形補間し、両端各10点の平均を0と1に規格化しています。エネルギーの校正は事前に行ってください。": "Spectra are linearly interpolated at 0.5 eV intervals. The first and last ten points are normalized to means of zero and one. Calibrate the energy axis in advance."
+  "0.5 eV間隔に線形補間し、両端各10点の平均を0と1に規格化しています。エネルギーの校正は事前に行ってください。": "Spectra are linearly interpolated at 0.5 eV intervals. The first and last ten points are normalized to means of zero and one. Calibrate the energy axis in advance.",
+  "ネルンスト・アインシュタインの関係": "Nernst–Einstein relation",
+  "固体電解質": "Solid electrolyte",
+  "探索と活用": "Exploration and exploitation",
+  "平均最小距離": "Average minimum distances (AMD)"
 }
