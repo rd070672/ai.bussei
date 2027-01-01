@@ -1,4 +1,30 @@
 :root {--accent:#C24C0B}
+/* Match the Tools phone layout without moving the desktop launcher. */
+@media (width < 768px) {
+  .page-scroll {
+    --bussei-scroll-size:44px;
+    --bussei-launch-height:var(--bussei-scroll-size);
+    --bussei-launch-padding:0px;
+  }
+  :root body .page-scroll > button[type="button"] {display:grid}
+  :root .page-scroll .ask-site {
+    order:-1;
+    width:var(--bussei-scroll-size);
+    justify-content:center;
+    gap:0;
+    font-size:0;
+  }
+  /* Position the chat above the entire stack, including the arrows. */
+  .page-scroll:has(.ask-site[aria-expanded=true]) {z-index:calc(var(--vp-z-index-nav) + 1)}
+  :root .page-scroll .bussei-mini {
+    bottom:calc(100% + 10px);
+    max-height:calc(100dvh - var(--vp-layout-top-height) - 100% - var(--bussei-scroll-bottom) - 20px);
+  }
+  @media (max-height:600px) {
+    :root .page-scroll:has(.ask-site[aria-expanded=true]) > button[type="button"] {display:none}
+  }
+}
+
 /* タブレット幅では検索ボタンを縮め、右端のメニューまで表示する。 */
 @media (min-width:768px) and (max-width:1199px) {
   .VPNavBarSearch .DocSearch-Button-Keys {display:none}
